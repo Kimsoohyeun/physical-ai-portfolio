@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05] 원격 접속 세팅 시작 (by Claude)
+- 상태: 진행 중 (명령 실행은 사용자)
+- 한 일 / 바꾼 파일: 데스크톱 현재 상태 조회 — 사용자 `sh`, 호스트 `desktop`, tailscale·openssh-server·tmux 미설치, gh·저장소(~/Project) 있음(절차서 8단계 완료), 자동 절전 이미 꺼짐, GRUB_DEFAULT=0. 키보드 한/영: 오른쪽 Alt→Hangul, 오른쪽 Ctrl→Hanja(xkb 옵션) 설정.
+- 남은 이슈: 없음.
+- 다음 할 일: 사용자 — `P1_REMOTE_ACCESS.md` 1~3단계(Tailscale 계정·설치, SSH 서버).
+
 ## [2026-12-05 04:15] 데스크톱 설치 후 확인 · 기본 환경 설정 (by Claude)
 - 상태: 완료 (Windows 쪽 확인만 사용자 몫)
 - 한 일 / 바꾼 파일: 절차서 7·8단계 조회 → `ENV_LOCK.md` 2절 채움(24.04.5, 커널 7.0.0-44, 드라이버 **620.73.04 open**, `nvidia-smi` 정상, Secure Boot 꺼짐, `/` 230 GB). 데스크톱 사용자 설정: `~/.bashrc`에 `~/.local/bin` PATH 추가, Git 전역 작성자(Kimsoohyeun / noreply), GNOME 입력 소스를 `ibus hangul` 하나로 정리(한/영 = Hangul 키·Shift+Space). `PROGRESS.md` 갱신.
