@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05] 원격 접속 1~3단계 완료, 4단계는 맥북에서 (by Claude)
+- 상태: 진행 중 (4단계부터 사용자가 맥북 Claude와 진행)
+- 한 일 / 바꾼 파일: 사용자가 데스크톱에 Tailscale 설치·로그인(기기 이름 `desktop`, online), openssh-server·tmux 설치. `ssh`가 `inactive`로 보이는 건 정상 — 24.04는 소켓 활성화라 `ssh.socket`이 active/enabled이고 22번 포트가 `SSH-2.0-OpenSSH_9.6p1`로 응답함(확인). 노트북 `desktop-02fb9qj`는 Tailscale에 등록돼 있음(당시 offline), 맥북은 아직 등록 안 됨.
+- 남은 이슈: Tailscale **Disable key expiry** 켰는지 미확인. 데스크톱 Tailscale IP는 데스크톱에서 `tailscale ip -4`, 또는 Tailscale 관리 화면에서 확인(저장소에 적지 않음). 데스크톱 사용자 이름 `sh`.
+- 다음 할 일: `P1_REMOTE_ACCESS.md` 4단계(맥북·노트북 SSH 키 등록, `~/.ssh/config`에 `Host desktop` 별칭) → 두 기기 모두 키 접속 확인 후 5단계(비밀번호 로그인 끄기·ufw, 데스크톱 앞에서).
+
 ## [2026-12-05] 원격 접속 세팅 시작 (by Claude)
 - 상태: 진행 중 (명령 실행은 사용자)
 - 한 일 / 바꾼 파일: 데스크톱 현재 상태 조회 — 사용자 `sh`, 호스트 `desktop`, tailscale·openssh-server·tmux 미설치, gh·저장소(~/Project) 있음(절차서 8단계 완료), 자동 절전 이미 꺼짐, GRUB_DEFAULT=0. 키보드 한/영: 오른쪽 Alt→Hangul, 오른쪽 Ctrl→Hanja(xkb 옵션) 설정.
