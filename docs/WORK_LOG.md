@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05] 원격 접속 5단계·재부팅 테스트 (맥북 기준) (by Claude)
+- 상태: 진행 중 (사용자가 데스크톱 앞에서 실행)
+- 한 일 / 바꾼 파일: 결정 — 노트북은 학교에 있어 **월요일(12-07)에 연결**, 오늘은 맥북만 되면 완료로 본다. 데스크톱 `tailscaled`·`ssh.socket` 부팅 시 자동 시작(enabled) 확인.
+- 남은 이슈: 5단계 뒤에는 비밀번호 로그인이 막히므로 노트북 키는 `ssh-copy-id`가 아니라 **맥북 경유로 등록**(`ssh desktop "cat >> ~/.ssh/authorized_keys"`에 노트북 공개키 붙여 넣기).
+- 다음 할 일: 사용자 — 5단계(비밀번호 로그인 끄기·ufw) → 맥북에서 키 접속/비밀번호 거부 확인 → `sudo reboot` 후 로그인 없이 맥북 `ssh desktop`.
+
 ## [2026-12-05 04:35] 원격 접속 4단계 — 맥북 키 접속 성공 (by Claude)
 - 상태: 진행 중 (노트북 키 등록 남음)
 - 한 일 / 바꾼 파일: 맥북에 Tailscale 설치·로그인(사용자, 기기 `macbookpro`). 맥북 SSH 키(`~/.ssh/id_ed25519`, ed25519, 암호 없음) 생성, `~/.ssh/config`에 `Host desktop`(HostName `desktop` = MagicDNS, User `sh`) 추가, `ssh-copy-id`로 등록. `ssh -o BatchMode=yes desktop` 비밀번호 없이 접속 확인(24.04.5, RTX 4070 Ti SUPER, 드라이버 620.73.04).
