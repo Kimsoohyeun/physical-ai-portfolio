@@ -1,0 +1,63 @@
+# PROGRESS — 프로젝트 진행 현황판
+
+> 한눈에 보는 현황판이다. 시간순 작업 기록은 [`docs/WORK_LOG.md`](docs/WORK_LOG.md), 상세 계획은 [`docs/01_MAIN_SO101_CAD_TO_REAL_VLA.md`](docs/01_MAIN_SO101_CAD_TO_REAL_VLA.md) 2절.
+> **갱신 규칙**: 마일스톤이나 체크 항목의 상태가 바뀌면 그 커밋에서 이 파일도 같이 고친다(`AGENTS.md` 1절).
+> 상태 표시: ✅ 완료 · 🟡 진행 중 · ⏳ 대기 · ⏸ 보류(조건 충족 전) · ❌ 막힘
+
+**마지막 갱신:** 2026-12-04 · **지금 단계:** 1주차 (12.05~12.13) — P1 환경 세팅
+
+---
+
+## 1. 마일스톤 (우선순위 P2 > P1 > P3 > P4 > P5)
+
+| ID | 마일스톤 | 기간 | 상태 | 완료 기준 | 진척 |
+|---|---|---|---|---|---|
+| P0 | 프로젝트 기반 (문서·규칙·Git·GitHub) | 12.04 | ✅ | AGENTS/CLAUDE/WORK_LOG, GitHub 비공개 저장소 push | 100% |
+| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | 절차서 작성 중 |
+| P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | ⏳ | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 0% |
+| P3 | 3D 프린팅 부품 + SDG → YOLO, 실물 vs 합성 비교 | 12.05~12.27 | ⏳ | 부품 세트 + 라벨 데이터셋 + 비교표 | 0% |
+| Edge | Orin Nano TensorRT FP32/FP16/INT8 벤치 + Schema/MQTT | 12.17~12.27 | ⏸ | 벤치 표 채움, MQTT로 판정 전송 | Orin 미수령 |
+| P4 | SmolVLA(데스크톱) · π0.5 LoRA(Colab) | 12.28~01.10 | ⏳ | ACT / SmolVLA / π0.5 성공률 비교표 | 0% |
+| Team | 부트캠프 팀 프로젝트 (엣지 비전 + Isaac 트윈) | 01.11~01.25 | ⏳ | 팀 시연 | 0% |
+| P5 | 실물 SO-101 텔레옵 → 실물 ACT, 30회 비교 | 입수 후 | ⏸ | 실물 시연 | SO-101 미보유 |
+| Sub | 공장 멀티 로봇 디지털 트윈 | 메인 완료 후 | ⏸ | 02 문서 기준 | 0% |
+
+## 2. 이번 주 (1주차) — [`docs/03_WEEK1_CHECKLIST.md`](docs/03_WEEK1_CHECKLIST.md)
+
+| 항목 | 상태 | 메모 |
+|---|---|---|
+| 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
+| 1. P1 듀얼부팅 절차서 | 🟡 | Ubuntu 24.04로 결정 |
+| 1. P1 듀얼부팅 실행 (사용자) | ⏳ | 절차서 완료 후 |
+| 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
+| 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 |
+| 2. P3 부품 STL 선정·출력 | ⏳ | M2PJ 4종 + 불량판 + 비대칭 1~2종 |
+| 2. P3 웹캠 거치대 · ChArUco 보드 | ⏳ | |
+| 3. 모듈 03 실물 사진 데이터셋 · 웹캠 캘리브레이션 | ⏳ | |
+
+## 3. 장비
+
+| 장비 | 상태 |
+|---|---|
+| 데스크톱 4070 Ti Super 16 GB | ✅ 보유 · Ubuntu 24.04 듀얼부팅 예정 |
+| 노트북 4070 Laptop 8 GB | ✅ 보유 · WSL Ubuntu 22.04 + Humble |
+| 3D 프린터 · USB 웹캠 | ✅ 보유 |
+| Jetson Orin Nano 8 GB · Depth 카메라 | 📦 1~2주 내 수령 예정 |
+| SO-101 | ❌ 미보유 |
+
+## 4. 결정 대기 · 막힌 것
+
+| 항목 | 상태 |
+|---|---|
+| 개인 포트폴리오와 팀 과제를 나눌지 합칠지 | 결정 대기 |
+| 노트북 WSL `~/.bashrc`에 RMW·Domain 적용 | 사용자 적용 대기 |
+
+## 5. 핵심 수치 (채워지는 대로 갱신)
+
+| 지표 | 값 | 출처 |
+|---|---|---|
+| ACT 공식 예제 성공률 | — | P1 |
+| Isaac 규칙 기반 잡기 성공률 (N=100) | — | P2 |
+| Isaac ACT 성공률 (N=100) | — | P2 |
+| YOLO mAP50: 실물만 / 합성만 / 합성+실물 | — | P3 |
+| Orin TensorRT FP16 지연·FPS | — | Edge |
