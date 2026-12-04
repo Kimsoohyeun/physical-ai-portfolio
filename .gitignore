@@ -1,0 +1,49 @@
+# --- 비밀 ---
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- ROS 2 colcon ---
+**/ros2_ws/build/
+**/ros2_ws/install/
+**/ros2_ws/log/
+
+# --- 데이터셋 · 합성 데이터 · 녹화 ---
+datasets/
+**/sdg_isaac/output/
+**/sdg_isaac/_out*/
+*.bag
+*.mcap
+*.db3
+
+# --- 모델 가중치 · 엔진 · 학습 결과 ---
+*.pt
+*.pth
+*.onnx
+*.engine
+*.plan
+*.safetensors
+runs/
+outputs/
+checkpoints/
+wandb/
+
+# --- 3D 프린팅 슬라이서 출력 ---
+*.gcode
+*.bgcode
+
+# --- OS · 편집기 ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
