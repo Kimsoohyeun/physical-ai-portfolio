@@ -15,7 +15,7 @@
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ [Desktop: 5600X + RTX 4070 Ti Super 16 GB · Ubuntu 22.04 듀얼부팅]       │
+│ [Desktop: 5600X + RTX 4070 Ti Super 16 GB · Ubuntu 24.04 듀얼부팅]       │
 │  • Isaac Sim 6.2 (ROS 2 Jazzy + rmw_zenoh): 시뮬 작업 셀, 규칙 기반 잡기 │
 │  • Replicator SDG: CAD(STL) → 합성 이미지 3,000~5,000장 → YOLO 학습     │
 │  • LeRobot: 시연 데이터 저장, ACT / SmolVLA 학습·추론                   │
@@ -52,7 +52,7 @@
 
 | 기간 | 장비 상태 | 부트캠프 모듈 | 프로젝트 마일스톤 (완료 기준) |
 |---|---|---|---|
-| **1주 (12.05~12.13)** | 데스크톱 + 웹캠 + 3D 프린터 | 03 YOLO 데이터셋 → 04 시작(12.10) | **P1** Ubuntu 22.04 듀얼부팅, Isaac·LeRobot 세팅, LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다<br/>**P3 시작** 부품 STL 선정·출력, 웹캠 거치대, ChArUco 보드 |
+| **1주 (12.05~12.13)** | 데스크톱 + 웹캠 + 3D 프린터 | 03 YOLO 데이터셋 → 04 시작(12.10) | **P1** Ubuntu 24.04 듀얼부팅, Isaac·LeRobot 세팅, LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다<br/>**P3 시작** 부품 STL 선정·출력, 웹캠 거치대, ChArUco 보드 |
 | **2~3주 (12.14~12.27)** | Orin Nano 수령 예상 (1~2주 내) | 04 Schema·MQTT → 05 ONNX·TensorRT(12.17~) | **P2 (핵심)** Isaac 집기 장면을 작업 셀 형태로 정리 → 규칙 기반 잡기 성공률 측정 → 시연 수백 개 LeRobot 형식 저장 → ACT 학습 → 고정 시드 100회 성공률 + 실패 분석<br/>**P3 병행** CAD → Replicator SDG → YOLO 학습, 실물 사진 vs 합성 데이터 YOLO 비교(웹캠)<br/>**Edge** Orin에서 TensorRT FP32/FP16/INT8 벤치마크, Schema Adapter + MQTT |
 | **4~5주 (12.28~01.10)** | Depth 카메라 수령 예상 | 06 Robot Vision·Hand-Eye·ROS 2(12.24~31) | **P4** 같은 데이터로 SmolVLA(언어 지시) 데스크톱 학습, π0.5 LoRA는 Colab A100(선택)<br/>**Closed-Loop** YOLO 실패 감지기를 정책에 결합(시뮬)<br/>**Vision** 고정 카메라 Homography/`solvePnP` → Depth 3D 좌표로 업그레이드. Hand-Eye는 시뮬에서 먼저 연습 |
 | **01.11~01.25** | — | 팀 프로젝트 (88h) | 실물 엣지 비전 + Isaac 디지털 트윈 (05 문서 5절). 위 산출물(SDG, TensorRT, Schema/MQTT, ACT)을 재사용 |
@@ -132,4 +132,5 @@
 | 2026-12-04 | 큰 VLA는 데스크톱 추론 + 클라우드 학습, Jetson에는 작은 모델만 | 16 GB로 미세조정 불가, GR00T Jetson 경로는 JetPack 7.2 |
 | 2026-12-04 | 시험 부품은 M2PJ 규격(DISC·WASHER·BLOCK·ROD + 불량판) + 비대칭 부품 1~2종 | 팀 과제 재사용 + 자세(방향) 추정 검증을 함께 |
 | 2026-12-04 | Humble 장비(노트북 WSL, Orin)는 `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, `ROS_DOMAIN_ID=42` | 이미 설치된 RMW로 통일, 수업 장비와 도메인 분리 (`ENV_LOCK.md` 4절) |
+| 2026-12-04 | 데스크톱 듀얼부팅은 **Ubuntu 24.04** (+ ROS 2 Jazzy) — 05 문서 원안 22.04에서 변경 | Isaac Sim 6.2는 22.04 지원을 deprecated로 두고 24.04 + Jazzy를 권장. openpi(22.04 테스트)는 Colab에서 돌릴 계획이라 영향 적음 |
 | 미정 | 개인 포트폴리오와 팀 과제를 나눌지 합칠지 | 05 문서 8절 2번 |

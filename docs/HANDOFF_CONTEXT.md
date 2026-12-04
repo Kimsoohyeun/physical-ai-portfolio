@@ -40,7 +40,7 @@
 
 ## 4. 바로 이어서 진행할 다음 액션 (Week 1, 12.05~12.13)
 - 갱신된 `docs/03_WEEK1_CHECKLIST.md` 기준:
-  1. **P1**: 데스크톱 Ubuntu 22.04 듀얼부팅, Isaac·LeRobot 세팅, LeRobot 공식 sim 예제로 ACT 학습→평가
+  1. **P1**: 데스크톱 Ubuntu 24.04 듀얼부팅 (22.04에서 변경, 01 문서 5절), Isaac·LeRobot 세팅, LeRobot 공식 sim 예제로 ACT 학습→평가
   2. **P3 시작**: 시험 부품(M2PJ 규격 DISC·WASHER·BLOCK·ROD + 불량판 + 비대칭 1~2종, 3~6 cm) STL 선정·출력, 고정 웹캠 거치대, ChArUco 보드
   3. **모듈 03 연계**: 실물 사진 라벨 데이터셋(학습/테스트 분리), 웹캠 내부 캘리브레이션
 - Replicator SDG(`sdg_cad_parts.py`)와 Isaac 규칙 기반 vs ACT 비교(P2)는 2주차부터.

@@ -34,7 +34,8 @@
 
 ## 2. 데스크톱 — Ryzen 5600X + RTX 4070 Ti Super 16 GB (Isaac Sim, SDG, 학습)
 
-조회: _미조회_ — 1주차 P1(Ubuntu 22.04 듀얼부팅) 후 같은 항목을 채운다.
+조회: _미조회_ — 1주차 P1(Ubuntu 24.04 듀얼부팅) 후 같은 항목을 채운다.
+기준값(공식 문서, 2026-12-04 확인): Isaac Sim 6.2 테스트 드라이버 Linux 595.58.03, 권장 ROS 2 = Jazzy, Isaac 내장 Python 3.12.
 추가로 적을 것: Ubuntu 버전, 드라이버, CUDA, Isaac Sim 버전과 설치 방식, ROS 2(Jazzy) + `rmw_zenoh` 여부, LeRobot 버전·설치 방식, PyTorch·CUDA 빌드.
 
 ## 3. Jetson Orin Nano 8 GB

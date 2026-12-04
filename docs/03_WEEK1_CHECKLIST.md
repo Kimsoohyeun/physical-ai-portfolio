@@ -14,10 +14,11 @@
 - [ ] `ENV_LOCK.md` 작성: Windows 버전, GPU, WSL2 배포판, (듀얼부팅 후) Ubuntu·드라이버·CUDA·Isaac Sim·LeRobot 버전을 명령으로 조회해 기록
 - [ ] `.gitattributes`(LF 고정) + `.gitignore`(`build/`, `install/`, `log/`, 데이터셋, 체크포인트) + `git init`
 
-## 1. P1 — 데스크톱 Ubuntu 22.04 듀얼부팅 & 학습 환경 (Day 1~4) · 우선
-- [ ] **듀얼부팅 준비** (사용자가 직접 실행, Claude는 절차서만 작성)
+## 1. P1 — 데스크톱 Ubuntu 24.04 듀얼부팅 & 학습 환경 (Day 1~4) · 우선
+- [ ] **듀얼부팅** — 절차서 [`procedures/P1_DUALBOOT_UBUNTU2404.md`](procedures/P1_DUALBOOT_UBUNTU2404.md) (사용자가 직접 실행)
   - 중요 파일 백업, BitLocker 사용 시 복구 키 확보, 디스크 여유 공간 확인
-  - Windows에서 파티션 축소 → Ubuntu 22.04 설치 → 부팅 메뉴 확인
+  - Windows에서 파티션 축소 → Ubuntu 24.04 설치 → 부팅 메뉴 확인
+  - 24.04로 정한 이유: Isaac Sim 6.2가 22.04 지원을 deprecated로 두고 24.04 + Jazzy를 권장 (01 문서 5절)
 - [ ] NVIDIA 드라이버·CUDA 설치 후 `nvidia-smi`로 4070 Ti Super 인식 확인
 - [ ] Isaac Sim 6.2 실행 확인 (기존 Franka 집기 장면이 열리는지)
 - [ ] LeRobot 설치 (프로젝트 가상환경, 버전을 `requirements.txt`/`ENV_LOCK.md`에 기록)
