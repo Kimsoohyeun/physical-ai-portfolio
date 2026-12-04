@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 17:20] 맥북 이어가기 안내서 · ISO 출처 수정 (by Claude)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `docs/procedures/MACBOOK_CONTINUE.md` 작성(도구 설치, gh 로그인·작성자, clone, Claude 첫 메시지, 맥북에서 빠지는 것). 듀얼부팅 절차서 4단계 ISO 출처를 releases.ubuntu.com/24.04로 수정 — ubuntu.com 메인은 26.04 LTS만 보여 줌(Isaac 6.2 비지원). 최신 24.04 ISO는 `ubuntu-24.04.5.1-desktop-amd64.iso`.
+- 남은 이슈: 없음.
+- 다음 할 일: 사용자 — 설치 USB 만들기(학교) → 집에서 듀얼부팅 1·3단계. 에이전트 — P1 후속 절차서 또는 P3 부품 STL 선정 (맥북 세션에서 이어갈 수 있음).
+
 ## [2026-12-04 16:50] P1 원격 접속 절차서 (by Claude)
 - 상태: 완료 (실행은 사용자 대기)
 - 한 일 / 바꾼 파일: 작업 방식 결정 — 강의실에서 노트북·MacBook으로 집 데스크톱(Ubuntu 24.04)에 접속, 무거운 작업·에이전트는 데스크톱에서. `docs/procedures/P1_REMOTE_ACCESS.md`(Tailscale, SSH 키·별칭 `desktop`, 비밀번호 로그인 끄기·ufw, GRUB·절전·정전 복구, tmux, 데스크톱 clone, Isaac 화면 보기) 작성. 03 체크리스트·듀얼부팅 절차서·PROGRESS에 링크.

@@ -61,4 +61,6 @@ Project/
 - 서브 프로젝트 설계서: [`docs/02_SUB_FACTORY_DIGITAL_TWIN.md`](docs/02_SUB_FACTORY_DIGITAL_TWIN.md)
 - 1주차 즉시 실행 체크리스트: [`docs/03_WEEK1_CHECKLIST.md`](docs/03_WEEK1_CHECKLIST.md)
 - 엔지니어링 로그 & 벤치마크 양식: [`docs/04_ENGINEERING_LOG_TEMPLATE.md`](docs/04_ENGINEERING_LOG_TEMPLATE.md)
+- 진행 현황판: [`PROGRESS.md`](PROGRESS.md) · 작업 일지: [`docs/WORK_LOG.md`](docs/WORK_LOG.md)
+- 맥북에서 이어서 작업하기: [`docs/procedures/MACBOOK_CONTINUE.md`](docs/procedures/MACBOOK_CONTINUE.md)
 - WorkSpace 세션 인수인계 (채용 조사 · 큰 VLA 제약 · P1~P5 계획 · 팀 프로젝트 안): [`docs/05_HANDOFF_FROM_WORKSPACE.md`](docs/05_HANDOFF_FROM_WORKSPACE.md)
