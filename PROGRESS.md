@@ -13,7 +13,7 @@
 | ID | 마일스톤 | 기간 | 상태 | 완료 기준 | 진척 |
 |---|---|---|---|---|---|
 | P0 | 프로젝트 기반 (문서·규칙·Git·GitHub) | 12.04 | ✅ | AGENTS/CLAUDE/WORK_LOG, GitHub 비공개 저장소 push | 100% |
-| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | 절차서 작성 중 |
+| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | 듀얼부팅 절차서 완료, 실행 대기 |
 | P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | ⏳ | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 0% |
 | P3 | 3D 프린팅 부품 + SDG → YOLO, 실물 vs 합성 비교 | 12.05~12.27 | ⏳ | 부품 세트 + 라벨 데이터셋 + 비교표 | 0% |
 | Edge | Orin Nano TensorRT FP32/FP16/INT8 벤치 + Schema/MQTT | 12.17~12.27 | ⏸ | 벤치 표 채움, MQTT로 판정 전송 | Orin 미수령 |
@@ -27,8 +27,8 @@
 | 항목 | 상태 | 메모 |
 |---|---|---|
 | 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
-| 1. P1 듀얼부팅 절차서 | 🟡 | Ubuntu 24.04로 결정 |
-| 1. P1 듀얼부팅 실행 (사용자) | ⏳ | 절차서 완료 후 |
+| 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
+| 1. P1 듀얼부팅 실행 (사용자) | ⏳ | 데스크톱에서 1단계 사전 점검부터 |
 | 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
 | 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 |
 | 2. P3 부품 STL 선정·출력 | ⏳ | M2PJ 4종 + 불량판 + 비대칭 1~2종 |

@@ -5,11 +5,12 @@
 
 ---
 
-## [2026-12-04 16:00] P1 듀얼부팅 절차서 작성 (by Claude)
-- 상태: 진행 중 (사용자 결정 대기)
-- 확인한 것: Isaac Sim 6.2 공식 문서 — Ubuntu 22.04 지원은 deprecated(향후 제거), 권장은 Ubuntu 24.04 + Jazzy. 22.04는 Humble 기본, Jazzy apt 불가. Linux 드라이버 테스트 버전 595.58.03. Linux 번들에 Zenoh 미포함(Cyclone DDS 포함). 최소 사양 RAM 32GB·VRAM 16GB → 데스크톱은 최소 등급.
-- 결정 대기: 데스크톱 듀얼부팅을 Ubuntu 22.04(05 문서 원안, openpi 테스트 OS)로 할지 24.04(Isaac 권장)로 할지.
-- 다음 단계: 결정 후 `docs/procedures/P1_DUALBOOT_UBUNTU.md` 작성 → 03 체크리스트에 링크.
+## [2026-12-04 16:30] P1 듀얼부팅 절차서 작성 · Ubuntu 24.04 결정 · 진행 현황판 (by Claude)
+- 상태: 완료 (실행은 사용자 대기)
+- 한 일 / 바꾼 파일: `PROGRESS.md`(진행 현황판) 추가 + AGENTS 갱신 규칙. 데스크톱 OS를 **Ubuntu 24.04**로 결정(Isaac Sim 6.2가 22.04 deprecated, 24.04+Jazzy 권장 / LeRobot은 Python ≥3.12 요구 → 24.04 기본 Python과 일치) → 01·03·ENV_LOCK·HANDOFF·AGENTS 반영. `docs/procedures/P1_DUALBOOT_UBUNTU2404.md` 작성(사전 점검 명령은 노트북에서 동작 확인).
+- 확인한 기준값: Isaac 테스트 드라이버 595.58.03, LeRobot 휠 드라이버 ≥580.65, Isaac Linux 번들에 Zenoh 없음(Cyclone DDS 있음), LeRobot 공식 문서에 ACT의 sim 학습·평가 예제 명령은 못 찾음(LIBERO·ACT 문서 페이지 추가 확인 필요).
+- 남은 이슈: 데스크톱에서 사용자가 절차서 1단계(점검) 실행 → 결과 표를 채워 설치 위치(A 별도 SSD / B 같은 디스크) 결정.
+- 다음 할 일: 듀얼부팅 실행(사용자) 기다리는 동안 → P1 다음 절차서(ROS 2 Jazzy·Isaac Sim 6.2·LeRobot + ACT sim 예제) 작성, 또는 P3 부품 STL 선정.
 
 ## [2026-12-04 15:55] 릴레이 규칙에 pull·push 추가 (by Claude)
 - 상태: 완료
