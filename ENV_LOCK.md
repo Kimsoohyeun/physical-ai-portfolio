@@ -44,6 +44,14 @@
 
 ---
 
+## 3-1. Depth 카메라 — Orbbec Astra 계열
+
+조회: _미수령_ (~12.18 예정) — 정확한 모델명, 펌웨어 버전(v1.x = OpenNI / v2.x = UVC), USB 연결 방식, 사용 드라이버·버전을 채운다.
+참고(공식 저장소, 2026-12-04 확인):
+- `OrbbecSDK_ROS2` v2-main: Humble·Jazzy 지원, Jetson Orin Nano에서 테스트됨. 지원 Astra 모델은 **Astra 2, Astra Mini Pro, Astra Mini S Pro**.
+- Astra+ / Astra Pro Plus: SDK v1에서만 제한 유지보수, v2 미지원. 구형 Astra·Astra S·Astra Pro: v2 장치 목록에 없음 → 레거시 `ros2_astra_camera`(OpenNI 기반) 검토 필요.
+- 깊이 측정 범위·해상도는 모델 데이터시트에서 확인 필요 (탁상 작업 거리 30~60 cm가 최소 측정 거리 안쪽인지가 핵심).
+
 ## 4. 통신 설정 (프로젝트 규칙)
 
 | 항목 | 값 | 상태 |

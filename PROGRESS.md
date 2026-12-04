@@ -44,7 +44,8 @@
 | 데스크톱 4070 Ti Super 16 GB | ✅ 보유 · Ubuntu 24.04 듀얼부팅 예정 |
 | 노트북 4070 Laptop 8 GB | ✅ 보유 · WSL Ubuntu 22.04 + Humble |
 | 3D 프린터 · USB 웹캠 | ✅ 보유 |
-| Jetson Orin Nano 8 GB · Depth 카메라 | 📦 1~2주 내 수령 예정 |
+| Jetson Orin Nano 8 GB | 📦 1~2주 내 수령 예정 |
+| Depth 카메라: **Orbbec Astra 계열** (정확한 모델 확인 필요) | 📦 약 2주 뒤(~12.18) 수령 예정 |
 | SO-101 | ❌ 미보유 |
 
 ## 4. 결정 대기 · 막힌 것
@@ -52,6 +53,7 @@
 | 항목 | 상태 |
 |---|---|
 | 개인 포트폴리오와 팀 과제를 나눌지 합칠지 | 결정 대기 |
+| Orbbec Astra 정확한 모델명 (Astra 2 / Mini Pro / Mini S Pro / 구형 Astra·S·Pro 등) | 확인 대기 — 모델에 따라 ROS 2 드라이버와 최소 측정 거리가 다름 |
 | 노트북 WSL `~/.bashrc`에 RMW·Domain 적용 | 사용자 적용 대기 |
 
 ## 5. 핵심 수치 (채워지는 대로 갱신)
