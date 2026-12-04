@@ -8,6 +8,7 @@
 ## [2026-12-05 04:56] 원격 접속 1~5단계 완료 (맥북 기준) (by Claude)
 - 상태: 완료 (노트북만 남음)
 - 한 일 / 바꾼 파일: 사용자가 `sudo reboot`(04:53 부팅) → 데스크톱 로그인 없이 맥북에서 `ssh desktop` 접속 성공(04:54, Tailscale IP 경유). 이 Claude 세션도 맥북 SSH로 실행 중. 비밀번호 거부·ufw 활성화는 앞 항목. `PROGRESS.md` 갱신.
+- gh 토큰: 재부팅 후 SSH만으로는 키링이 잠겨 push 실패 → `gh auth login --insecure-storage`로 `~/.config/gh/hosts.yml`(600) 저장(사용자 실행 04:59), push 확인.
 - 남은 이슈: ufw 규칙 내용은 sudo 필요로 Claude 미확인(접속 성공으로 간접 확인). 6단계의 BIOS 정전 후 자동 켜짐은 미확인.
 - 다음 할 일: 월요일(12-07) 노트북 키를 맥북 경유로 등록. 에이전트 — P1 후속(ROS 2 Jazzy·Isaac Sim 6.2·LeRobot ACT 예제).
 
