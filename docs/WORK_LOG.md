@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 16:00] P1 듀얼부팅 절차서 작성 (by Claude)
+- 상태: 진행 중 (사용자 결정 대기)
+- 확인한 것: Isaac Sim 6.2 공식 문서 — Ubuntu 22.04 지원은 deprecated(향후 제거), 권장은 Ubuntu 24.04 + Jazzy. 22.04는 Humble 기본, Jazzy apt 불가. Linux 드라이버 테스트 버전 595.58.03. Linux 번들에 Zenoh 미포함(Cyclone DDS 포함). 최소 사양 RAM 32GB·VRAM 16GB → 데스크톱은 최소 등급.
+- 결정 대기: 데스크톱 듀얼부팅을 Ubuntu 22.04(05 문서 원안, openpi 테스트 OS)로 할지 24.04(Isaac 권장)로 할지.
+- 다음 단계: 결정 후 `docs/procedures/P1_DUALBOOT_UBUNTU.md` 작성 → 03 체크리스트에 링크.
+
 ## [2026-12-04 15:55] 릴레이 규칙에 pull·push 추가 (by Claude)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `AGENTS.md` 1절 — 시작 시 `git status` → `git pull --ff-only`, 작은 단위마다 commit 후 바로 push, push 규칙(비밀 확인, 거절 시 처리, force push·이력 변경 금지) 추가.
