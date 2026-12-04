@@ -29,6 +29,7 @@
 | Python (WSL) | 3.10.12 | `python3 --version` |
 | Python (Windows) | 3.15.2 | `python --version` |
 | Git (Windows) | 2.56.1 | `git --version` |
+| GitHub CLI | 2.106.1 (winget, 2026-12-04 설치) | `gh --version` |
 | Docker | 없음 | `docker --version` |
 
 ## 2. 데스크톱 — Ryzen 5600X + RTX 4070 Ti Super 16 GB (Isaac Sim, SDG, 학습)

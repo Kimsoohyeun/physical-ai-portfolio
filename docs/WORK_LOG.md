@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 15:45] GitHub 연동 (by Claude)
+- 상태: 완료
+- 한 일 / 바꾼 파일: GitHub CLI 2.106.1 설치, 사용자 로그인(Kimsoohyeun). Git 작성자 전역 설정(`Kimsoohyeun` / noreply 이메일), 기존 커밋 2개 작성자 교체. 비공개 저장소 `Kimsoohyeun/physical-ai-portfolio` 생성, `main` push(`origin` 추적). `ENV_LOCK.md`에 gh 버전 추가.
+- 남은 이슈: 없음 (아래 항목의 "Git 작성자 미설정" 해결). 이제 커밋 후 `git push`까지 해야 다른 PC·에이전트가 최신 상태를 본다.
+- 다음 할 일: `docs/03_WEEK1_CHECKLIST.md` 1절 P1 — 듀얼부팅 절차서.
+
 ## [2026-12-04 15:25] Antigravity에 공통 규칙 연결 (by Claude)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `agy changelog`로 Antigravity가 작업 폴더의 `AGENTS.md`·`GEMINI.md`를 규칙 파일로 읽는 것을 확인(위 항목의 이슈 ③ 해결). `AGENTS.md`에 YAML `description` 머리말 추가.
