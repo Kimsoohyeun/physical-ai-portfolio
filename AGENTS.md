@@ -1,3 +1,7 @@
+---
+description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴레이(WORK_LOG + 잦은 커밋), SO-101 미보유·시뮬 우선 전제, 로봇 구동·파티션 명령은 에이전트가 실행 금지
+---
+
 # AGENTS.md — 공통 작업 규칙 (Claude Code · Antigravity 공용)
 
 > 이 파일이 **유일한 공통 규칙**이다. 도구별 파일(`CLAUDE.md` 등)은 이 파일을 불러오거나 가리키기만 하고, 같은 규칙을 따로 적지 않는다.

@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 15:25] Antigravity에 공통 규칙 연결 (by Claude)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `agy changelog`로 Antigravity가 작업 폴더의 `AGENTS.md`·`GEMINI.md`를 규칙 파일로 읽는 것을 확인(위 항목의 이슈 ③ 해결). `AGENTS.md`에 YAML `description` 머리말 추가.
+- 남은 이슈: Antigravity가 실제로 규칙을 읽는지 사용자가 첫 세션에서 확인 필요. Git 작성자(`user.name`/`user.email`) 미설정 → Antigravity 커밋 전 설정 필요.
+- 다음 할 일: (변경 없음) `docs/03_WEEK1_CHECKLIST.md` 1절 P1 — 듀얼부팅 절차서.
+
 ## [2026-12-04 15:10] 공통 규칙·릴레이 체계 정리 (by Claude)
 - 상태: 완료
 - 한 일 / 바꾼 파일: SO-101 **미보유** 확인 → `docs/01`(시뮬 우선 로드맵·결정 기록), `docs/03`(1주차 통합 체크리스트 12.05~12.13), `README.md`, `docs/HANDOFF_CONTEXT.md`(정정 안내) 갱신. `ENV_LOCK.md`(노트북 환경 조회값, RMW `rmw_cyclonedds_cpp`·`ROS_DOMAIN_ID=42` 결정), `AGENTS.md`(공통 규칙), `.gitattributes`, `.gitignore`, `git init` + 첫 커밋.
