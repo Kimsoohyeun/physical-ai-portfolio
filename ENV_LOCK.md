@@ -34,7 +34,24 @@
 
 ## 2. 데스크톱 — Ryzen 5600X + RTX 4070 Ti Super 16 GB (Isaac Sim, SDG, 학습)
 
-조회: _미조회_ — 1주차 P1(Ubuntu 24.04 듀얼부팅) 후 같은 항목을 채운다.
+조회: 2026-12-05, 데스크톱 Ubuntu 터미널에서 명령으로 확인.
+
+| 항목 | 값 | 조회 명령 |
+|---|---|---|
+| OS | Ubuntu 24.04.5 LTS (듀얼부팅, Windows와 GRUB 공유) | `lsb_release -ds` |
+| 커널 | 7.0.0-44-generic (HWE) | `uname -r` |
+| CPU / RAM / 스왑 | Ryzen 5 5600X 6코어 / 31 GiB / 8 GiB | `lscpu`, `free -h` |
+| 디스크 `/` | `/dev/nvme0n1p5` ext4 230 GB (사용 18 GB) | `df -h /` |
+| GPU | RTX 4070 Ti SUPER, 16376 MiB | `nvidia-smi --query-gpu=...` |
+| NVIDIA 드라이버 | **620.73.04** (`nvidia-driver-620-open`, 설치 시 서드파티 옵션으로 들어감) — Isaac 테스트 버전 595.58.03과 다름 | `nvidia-smi`, `dpkg -l` |
+| 저장소 드라이버 후보 | 620/595/580 (각 open·proprietary·server) | `ubuntu-drivers list` |
+| Secure Boot | 꺼짐 (Setup Mode) | `mokutil --sb-state` |
+| 시계 | RTC = UTC (`RTC in local TZ: no`) | `timedatectl` |
+| Python | 3.12.3 (시스템) | `python3 --version` |
+| Git / gh | 2.43.0 / 2.45.0 (apt) | `--version` |
+| Claude Code | 2.1.337 (`~/.local/bin`) | `claude --version` |
+| 입력기 | IBus + ibus-hangul, 입력 소스 `hangul` 하나, 한/영 = Hangul 키 또는 Shift+Space | `gsettings get org.gnome.desktop.input-sources sources` |
+| CUDA Toolkit / ROS 2 / Isaac / LeRobot | 미설치 | — |
 기준값(공식 문서, 2026-12-04 확인): Isaac Sim 6.2 테스트 드라이버 Linux 595.58.03, 권장 ROS 2 = Jazzy, Isaac 내장 Python 3.12.
 추가로 적을 것: Ubuntu 버전, 드라이버, CUDA, Isaac Sim 버전과 설치 방식, ROS 2(Jazzy) + `rmw_zenoh` 여부, LeRobot 버전·설치 방식, PyTorch·CUDA 빌드.
 

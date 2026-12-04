@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05 04:15] 데스크톱 설치 후 확인 · 기본 환경 설정 (by Claude)
+- 상태: 완료 (Windows 쪽 확인만 사용자 몫)
+- 한 일 / 바꾼 파일: 절차서 7·8단계 조회 → `ENV_LOCK.md` 2절 채움(24.04.5, 커널 7.0.0-44, 드라이버 **620.73.04 open**, `nvidia-smi` 정상, Secure Boot 꺼짐, `/` 230 GB). 데스크톱 사용자 설정: `~/.bashrc`에 `~/.local/bin` PATH 추가, Git 전역 작성자(Kimsoohyeun / noreply), GNOME 입력 소스를 `ibus hangul` 하나로 정리(한/영 = Hangul 키·Shift+Space). `PROGRESS.md` 갱신.
+- 남은 이슈: ① 드라이버 620은 Isaac 6.2 테스트 버전(595.58.03)과 다름 — 일단 유지하고 Isaac 실행에 문제가 생기면 `nvidia-driver-595-open`으로 내림(사용자 실행). ② RTC가 UTC → Windows 시계가 9시간 어긋나면 `timedatectl set-local-rtc 1 --adjust-system-clock`(사용자 실행). ③ Windows 부팅 확인 안 됨.
+- 다음 할 일: `docs/procedures/P1_REMOTE_ACCESS.md` (Tailscale·SSH) — 사용자 실행.
+
 ## [2026-12-05] Ubuntu 24.04 설치 완료, GRUB 확인 (by Claude)
 - 상태: 진행 중 (설치 후 확인 단계)
 - 한 일 / 바꾼 파일: 사용자가 설치 — 라이브 USB 기본 그래픽이 깨져 **safe graphics**로 부팅, 대화형·기본 설치, 서드파티(그래픽·Wi-Fi) 체크, 수동 설치로 D:(Ubuntu 표시 251 GB) → ext4 `/`. EFI·C: 유지. 재부팅 후 GRUB에 Ubuntu·Windows Boot Manager 모두 보임.

@@ -13,7 +13,7 @@
 | ID | 마일스톤 | 기간 | 상태 | 완료 기준 | 진척 |
 |---|---|---|---|---|---|
 | P0 | 프로젝트 기반 (문서·규칙·Git·GitHub) | 12.04 | ✅ | AGENTS/CLAUDE/WORK_LOG, GitHub 비공개 저장소 push | 100% |
-| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | Ubuntu 설치 완료, 드라이버 확인 중 |
+| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | Ubuntu 설치·드라이버(620) 확인 완료, 원격 접속 다음 |
 | P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | ⏳ | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 0% |
 | P3 | 3D 프린팅 부품 + SDG → YOLO, 실물 vs 합성 비교 | 12.05~12.27 | ⏳ | 부품 세트 + 라벨 데이터셋 + 비교표 | 0% |
 | Edge | Orin Nano TensorRT FP32/FP16/INT8 벤치 + Schema/MQTT | 12.17~12.27 | ⏸ | 벤치 표 채움, MQTT로 판정 전송 | Orin 미수령 |
@@ -28,7 +28,7 @@
 |---|---|---|
 | 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
 | 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
-| 1. P1 듀얼부팅 실행 (사용자) | 🟡 | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 → 설치 완료, GRUB 정상 |
+| 1. P1 듀얼부팅 실행 (사용자) | 🟡 | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 → 설치 완료, GRUB 정상, 드라이버 620.73.04·`nvidia-smi` 정상 (Windows 부팅·시계 확인만 남음) |
 | 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |
 | 1. P1 원격 접속 세팅 (사용자) | ⏳ | 듀얼부팅 후, 데스크톱 앞에서 |
 | 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
@@ -41,7 +41,7 @@
 
 | 장비 | 상태 |
 |---|---|
-| 데스크톱 4070 Ti Super 16 GB | ✅ 보유 · Ubuntu 24.04 듀얼부팅 예정 |
+| 데스크톱 4070 Ti Super 16 GB | ✅ 보유 · Ubuntu 24.04.5 듀얼부팅 완료 (드라이버 620) |
 | 노트북 4070 Laptop 8 GB | ✅ 보유 · WSL Ubuntu 22.04 + Humble |
 | 3D 프린터 · USB 웹캠 | ✅ 보유 |
 | Jetson Orin Nano 8 GB | 📦 1~2주 내 수령 예정 |
