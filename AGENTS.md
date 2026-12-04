@@ -50,7 +50,8 @@ description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴
 - **SO-101 실물 로봇팔: 미보유** (2026-12-04 확인). 실물 로봇 단계는 모두 "입수 후"다.
 - **주 결과:** Isaac 시뮬에서 규칙 기반 / ACT / SmolVLA / Closed-Loop 잡기 성공률을 고정 시드 100회로 비교 (P2).
 - **우선순위:** P2(시뮬 ACT) > P1(환경 세팅) > P3(3D 프린팅 부품·SDG) > P4(SmolVLA·π0.5) > P5(실물 SO-101).
-- **장비:** 데스크톱 4070 Ti Super 16 GB = Isaac Sim·SDG·학습, **Ubuntu 24.04 + ROS 2 Jazzy 듀얼부팅 예정** / 노트북 4070 Laptop 8 GB = 보조 개발(이 저장소가 처음 만들어진 PC) / Jetson Orin Nano 8 GB·Depth 카메라(**Orbbec Astra 계열**, 모델 확인 필요, ~12.18 수령 예정) = 수령 전.
+- **장비:** 데스크톱 4070 Ti Super 16 GB = Isaac Sim·SDG·학습, **Ubuntu 24.04 + ROS 2 Jazzy 듀얼부팅 예정** / 노트북 4070 Laptop 8 GB = 보조 개발(이 저장소가 처음 만들어진 PC) / Jetson Orin Nano 8 GB·Depth 카메라(**Orbbec Astra S**, 깊이 0.4~2 m·640×480·USB 2.0, 구형 OpenNI 장치라 드라이버 지원 미확인, ~12.18 수령 예정) = 수령 전.
+  - 카메라는 부품에서 **40 cm 이상** 떨어져야 깊이가 잡힌다 → 탁상 위 고정 카메라(약 50~70 cm 높이)로 설계하고, 손목 카메라 근접 촬영에는 쓰지 않는다.
   - 무거운 작업(Isaac Sim, SDG, 학습)을 안내할 때는 어느 장비에서 돌릴지 밝힌다.
 - **통신:** 장비 사이는 MQTT + JSON, 장비 안은 ROS 2. (Orin = Humble, 데스크톱 Isaac = Jazzy + `rmw_zenoh`라 ROS 2 직접 통신 불가)
   - Humble 장비: `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, `ROS_DOMAIN_ID=42`.

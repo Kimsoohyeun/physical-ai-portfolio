@@ -45,7 +45,7 @@
 | 노트북 4070 Laptop 8 GB | ✅ 보유 · WSL Ubuntu 22.04 + Humble |
 | 3D 프린터 · USB 웹캠 | ✅ 보유 |
 | Jetson Orin Nano 8 GB | 📦 1~2주 내 수령 예정 |
-| Depth 카메라: **Orbbec Astra 계열** (정확한 모델 확인 필요) | 📦 약 2주 뒤(~12.18) 수령 예정 |
+| Depth 카메라: **Orbbec Astra S** (0.4~2 m, 640×480, USB 2.0) | 📦 약 2주 뒤(~12.18) 수령 예정 · 드라이버 지원 미확인 |
 | SO-101 | ❌ 미보유 |
 
 ## 4. 결정 대기 · 막힌 것
@@ -53,7 +53,7 @@
 | 항목 | 상태 |
 |---|---|
 | 개인 포트폴리오와 팀 과제를 나눌지 합칠지 | 결정 대기 |
-| Orbbec Astra 정확한 모델명 (Astra 2 / Mini Pro / Mini S Pro / 구형 Astra·S·Pro 등) | 확인 대기 — 모델에 따라 ROS 2 드라이버와 최소 측정 거리가 다름 |
+| Astra S 드라이버 (OrbbecSDK v1 / ros2_astra_camera)가 Jetson Humble·데스크톱 Jazzy에서 동작하는지 | 수령 후 첫 시험 — 안 되면 RGB + 평면 Homography로 진행 |
 | 노트북 WSL `~/.bashrc`에 RMW·Domain 적용 | 사용자 적용 대기 |
 
 ## 5. 핵심 수치 (채워지는 대로 갱신)

@@ -133,4 +133,5 @@
 | 2026-12-04 | 시험 부품은 M2PJ 규격(DISC·WASHER·BLOCK·ROD + 불량판) + 비대칭 부품 1~2종 | 팀 과제 재사용 + 자세(방향) 추정 검증을 함께 |
 | 2026-12-04 | Humble 장비(노트북 WSL, Orin)는 `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, `ROS_DOMAIN_ID=42` | 이미 설치된 RMW로 통일, 수업 장비와 도메인 분리 (`ENV_LOCK.md` 4절) |
 | 2026-12-04 | 데스크톱 듀얼부팅은 **Ubuntu 24.04** (+ ROS 2 Jazzy) — 05 문서 원안 22.04에서 변경 | Isaac Sim 6.2는 22.04 지원을 deprecated로 두고 24.04 + Jazzy를 권장. openpi(22.04 테스트)는 Colab에서 돌릴 계획이라 영향 적음 |
+| 2026-12-04 | Depth 카메라는 **Orbbec Astra S**, 탁상 위 고정 장착(부품까지 40 cm 이상) | 깊이 범위 0.4~2 m라 근접 촬영 불가. 구형 OpenNI 장치라 현행 SDK v2 미지원 → 수령 즉시 드라이버 시험, 실패 시 RGB + 평면 Homography 유지(3절 센서 어댑터 구조 덕분에 하위 코드 영향 없음) |
 | 미정 | 개인 포트폴리오와 팀 과제를 나눌지 합칠지 | 05 문서 8절 2번 |
