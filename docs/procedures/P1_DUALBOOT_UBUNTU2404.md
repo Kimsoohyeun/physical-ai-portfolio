@@ -70,10 +70,11 @@ manage-bde -status
 
 ## 4. 설치 USB 만들기 (8 GB 이상, 내용이 지워짐)
 
-1. https://ubuntu.com/download/desktop 에서 **Ubuntu 24.04 LTS** 데스크톱 ISO(최신 포인트 릴리스)를 받는다.
-2. 같은 페이지의 SHA256 값과 비교한다:
+1. **https://releases.ubuntu.com/24.04/** 에서 데스크톱 ISO를 받는다. 2026-12-04 기준 최신은 `ubuntu-24.04.5.1-desktop-amd64.iso`(5.8 GB, 2026-09-14)다.
+   - **ubuntu.com/download/desktop 메인 페이지는 쓰지 않는다.** 지금은 26.04 LTS만 보이는데, Isaac Sim 6.2가 지원하는 Ubuntu는 22.04·24.04다.
+2. 같은 폴더의 `SHA256SUMS` 파일에 적힌 값과 비교한다:
    ```powershell
-   Get-FileHash .\ubuntu-24.04*-desktop-amd64.iso -Algorithm SHA256
+   Get-FileHash $env:USERPROFILE\Downloads\ubuntu-24.04*-desktop-amd64.iso -Algorithm SHA256
    ```
 3. **Rufus**(파티션 방식 GPT, 대상 시스템 UEFI) 또는 **balenaEtcher**로 USB에 굽는다.
 
