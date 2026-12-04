@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05] Ubuntu 24.04 설치 완료, GRUB 확인 (by Claude)
+- 상태: 진행 중 (설치 후 확인 단계)
+- 한 일 / 바꾼 파일: 사용자가 설치 — 라이브 USB 기본 그래픽이 깨져 **safe graphics**로 부팅, 대화형·기본 설치, 서드파티(그래픽·Wi-Fi) 체크, 수동 설치로 D:(Ubuntu 표시 251 GB) → ext4 `/`. EFI·C: 유지. 재부팅 후 GRUB에 Ubuntu·Windows Boot Manager 모두 보임.
+- 남은 이슈: NVIDIA 드라이버 버전·`nvidia-smi`, Windows 부팅 확인, 시계 9시간 차이 여부, ENV_LOCK 2절 기록.
+- 다음 할 일: 절차서 7·8단계 → 원격 접속(`P1_REMOTE_ACCESS.md`).
+
 ## [2026-12-05 02:57] 맥북 세팅 · 듀얼부팅 사전 점검 결과와 설치 위치 결정 (by Claude)
 - 상태: 진행 중 (설치는 사용자가 실행)
 - 한 일 / 바꾼 파일: 맥북에 Homebrew·gh 설치, gh 로그인, `~/Project`로 clone. 데스크톱 1단계 점검 결과 — UEFI, Secure Boot **꺼짐**(MOK 단계 없음), BitLocker C:·D: 모두 꺼짐, 디스크 1개(Samsung 954 GB GPT), C: 718 GB(여유 241 GB), D: 234 GB(거의 빈 데이터 볼륨). → **B안, D:를 지우고 그 234 GB를 Ubuntu `/`로 사용**(사용자 결정, 부족하면 외장 디스크 추가). `PROGRESS.md` 갱신.
