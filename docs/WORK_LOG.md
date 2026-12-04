@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05 04:35] 원격 접속 4단계 — 맥북 키 접속 성공 (by Claude)
+- 상태: 진행 중 (노트북 키 등록 남음)
+- 한 일 / 바꾼 파일: 맥북에 Tailscale 설치·로그인(사용자, 기기 `macbookpro`). 맥북 SSH 키(`~/.ssh/id_ed25519`, ed25519, 암호 없음) 생성, `~/.ssh/config`에 `Host desktop`(HostName `desktop` = MagicDNS, User `sh`) 추가, `ssh-copy-id`로 등록. `ssh -o BatchMode=yes desktop` 비밀번호 없이 접속 확인(24.04.5, RTX 4070 Ti SUPER, 드라이버 620.73.04).
+- 남은 이슈: 노트북(`desktop-02fb9qj`, 당시 offline) 키 등록·별칭 미완. Disable key expiry 켰는지 미확인.
+- 다음 할 일: 노트북에서 4단계 → 두 기기 키 접속 확인 후 데스크톱 앞에서 5단계(비밀번호 로그인 끄기·ufw).
+
 ## [2026-12-05] 원격 접속 1~3단계 완료, 4단계는 맥북에서 (by Claude)
 - 상태: 진행 중 (4단계부터 사용자가 맥북 Claude와 진행)
 - 한 일 / 바꾼 파일: 사용자가 데스크톱에 Tailscale 설치·로그인(기기 이름 `desktop`, online), openssh-server·tmux 설치. `ssh`가 `inactive`로 보이는 건 정상 — 24.04는 소켓 활성화라 `ssh.socket`이 active/enabled이고 22번 포트가 `SSH-2.0-OpenSSH_9.6p1`로 응답함(확인). 노트북 `desktop-02fb9qj`는 Tailscale에 등록돼 있음(당시 offline), 맥북은 아직 등록 안 됨.
