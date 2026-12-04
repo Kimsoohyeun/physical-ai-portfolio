@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 16:50] P1 원격 접속 절차서 (by Claude)
+- 상태: 완료 (실행은 사용자 대기)
+- 한 일 / 바꾼 파일: 작업 방식 결정 — 강의실에서 노트북·MacBook으로 집 데스크톱(Ubuntu 24.04)에 접속, 무거운 작업·에이전트는 데스크톱에서. `docs/procedures/P1_REMOTE_ACCESS.md`(Tailscale, SSH 키·별칭 `desktop`, 비밀번호 로그인 끄기·ufw, GRUB·절전·정전 복구, tmux, 데스크톱 clone, Isaac 화면 보기) 작성. 03 체크리스트·듀얼부팅 절차서·PROGRESS에 링크.
+- 남은 이슈: Claude 앱 SSH 세션, Antigravity 원격 작업, Isaac 6.2 스트리밍 실행 방법은 데스크톱 준비 후 실제 확인 필요(절차서에 미확인 표시).
+- 다음 할 일: 사용자 — 데스크톱에서 듀얼부팅 1단계 사전 점검. 에이전트 — P1 후속 절차서(ROS 2 Jazzy·Isaac Sim 6.2·LeRobot + ACT sim 예제) 또는 P3 부품 STL 선정.
+
 ## [2026-12-04 16:30] P1 듀얼부팅 절차서 작성 · Ubuntu 24.04 결정 · 진행 현황판 (by Claude)
 - 상태: 완료 (실행은 사용자 대기)
 - 한 일 / 바꾼 파일: `PROGRESS.md`(진행 현황판) 추가 + AGENTS 갱신 규칙. 데스크톱 OS를 **Ubuntu 24.04**로 결정(Isaac Sim 6.2가 22.04 deprecated, 24.04+Jazzy 권장 / LeRobot은 Python ≥3.12 요구 → 24.04 기본 Python과 일치) → 01·03·ENV_LOCK·HANDOFF·AGENTS 반영. `docs/procedures/P1_DUALBOOT_UBUNTU2404.md` 작성(사전 점검 명령은 노트북에서 동작 확인).

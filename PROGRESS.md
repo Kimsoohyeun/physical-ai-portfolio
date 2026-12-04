@@ -29,6 +29,8 @@
 | 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
 | 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
 | 1. P1 듀얼부팅 실행 (사용자) | ⏳ | 데스크톱에서 1단계 사전 점검부터 |
+| 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |
+| 1. P1 원격 접속 세팅 (사용자) | ⏳ | 듀얼부팅 후, 데스크톱 앞에서 |
 | 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
 | 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 |
 | 2. P3 부품 STL 선정·출력 | ⏳ | M2PJ 4종 + 불량판 + 비대칭 1~2종 |

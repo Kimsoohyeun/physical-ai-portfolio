@@ -160,8 +160,11 @@ df -h /; free -h; python3 --version
 
 ---
 
-## 10. 다음 단계 (별도 절차서로 작성 예정)
+## 10. 다음 단계
 
+0. 원격 접속 세팅 → [`P1_REMOTE_ACCESS.md`](P1_REMOTE_ACCESS.md) (데스크톱 앞에 있을 때 이어서 하면 좋다)
+
+아래는 별도 절차서로 작성 예정:
 1. ROS 2 Jazzy 설치 (apt), `rmw_zenoh` 필요 여부 확인 — Isaac Sim Linux 번들에는 Zenoh가 없고 Cyclone DDS가 있다
 2. Isaac Sim 6.2 설치·실행 확인 (내장 Python 3.12)
 3. LeRobot — miniforge로 `python=3.12` 환경, `ffmpeg`, 시뮬 extra(`aloha`, `pusht`), ACT 공식 sim 예제 학습→평가 (P1 완료 기준)

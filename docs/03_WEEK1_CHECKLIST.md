@@ -19,6 +19,9 @@
   - 중요 파일 백업, BitLocker 사용 시 복구 키 확보, 디스크 여유 공간 확인
   - Windows에서 파티션 축소 → Ubuntu 24.04 설치 → 부팅 메뉴 확인
   - 24.04로 정한 이유: Isaac Sim 6.2가 22.04 지원을 deprecated로 두고 24.04 + Jazzy를 권장 (01 문서 5절)
+- [ ] **원격 접속 세팅** — 절차서 [`procedures/P1_REMOTE_ACCESS.md`](procedures/P1_REMOTE_ACCESS.md) (사용자가 직접 실행)
+  - Tailscale VPN + SSH 키 인증, 데스크톱 항상 Ubuntu로 켜짐(GRUB·절전·정전 복구), tmux, 데스크톱에 저장소 clone
+  - 이후 작업 방식: 강의실에서 노트북·MacBook으로 접속하고, 무거운 작업과 에이전트는 데스크톱에서 돌린다
 - [ ] NVIDIA 드라이버·CUDA 설치 후 `nvidia-smi`로 4070 Ti Super 인식 확인
 - [ ] Isaac Sim 6.2 실행 확인 (기존 Franka 집기 장면이 열리는지)
 - [ ] LeRobot 설치 (프로젝트 가상환경, 버전을 `requirements.txt`/`ENV_LOCK.md`에 기록)
