@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-04 15:55] 릴레이 규칙에 pull·push 추가 (by Claude)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `AGENTS.md` 1절 — 시작 시 `git status` → `git pull --ff-only`, 작은 단위마다 commit 후 바로 push, push 규칙(비밀 확인, 거절 시 처리, force push·이력 변경 금지) 추가.
+- 남은 이슈: 없음.
+- 다음 할 일: `docs/03_WEEK1_CHECKLIST.md` 1절 P1 — 듀얼부팅 절차서.
+
 ## [2026-12-04 15:45] GitHub 연동 (by Claude)
 - 상태: 완료
 - 한 일 / 바꾼 파일: GitHub CLI 2.106.1 설치, 사용자 로그인(Kimsoohyeun). Git 작성자 전역 설정(`Kimsoohyeun` / noreply 이메일), 기존 커밋 2개 작성자 교체. 비공개 저장소 `Kimsoohyeun/physical-ai-portfolio` 생성, `main` push(`origin` 추적). `ENV_LOCK.md`에 gh 버전 추가.

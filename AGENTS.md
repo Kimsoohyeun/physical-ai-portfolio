@@ -1,5 +1,5 @@
 ---
-description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴레이(WORK_LOG + 잦은 커밋), SO-101 미보유·시뮬 우선 전제, 로봇 구동·파티션 명령은 에이전트가 실행 금지
+description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴레이(시작 시 pull, WORK_LOG + 잦은 커밋·push), SO-101 미보유·시뮬 우선 전제, 로봇 구동·파티션 명령은 에이전트가 실행 금지
 ---
 
 # AGENTS.md — 공통 작업 규칙 (Claude Code · Antigravity 공용)
@@ -16,14 +16,22 @@ description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴
 - **프로젝트 순서:** `main_so101_cell/`(메인)을 먼저 끝낸 뒤 `sub_factory_twin/`(서브)로 넘어간다.
 
 ### 세션을 시작할 때
-1. `docs/WORK_LOG.md` 맨 위 항목 — 진행 중인 일, 다음 할 일
-2. `git log -5 --oneline`, `git status`, `git diff` — 마지막 커밋 이후 미커밋 변경(한도로 끊긴 작업)
-3. 필요할 때: `docs/01_MAIN_SO101_CAD_TO_REAL_VLA.md`(설계·로드맵·결정 기록), `docs/03_WEEK1_CHECKLIST.md`(이번 주 할 일), `ENV_LOCK.md`(장비별 환경)
+1. `git status` — 미커밋 변경이 있으면(같은 PC에서 한도로 끊긴 작업) `git diff`로 먼저 확인하고, pull 전에 이어서 마무리하거나 커밋한다.
+2. `git pull --ff-only` — 다른 PC·에이전트가 push한 최신 상태를 받는다. 실패하면(이력이 갈라짐) 병합·리베이스를 임의로 하지 말고 사용자에게 알린다.
+3. `docs/WORK_LOG.md` 맨 위 항목 — 진행 중인 일, 다음 할 일
+4. `git log -5 --oneline` — 최근 작업 흐름
+5. 필요할 때: `docs/01_MAIN_SO101_CAD_TO_REAL_VLA.md`(설계·로드맵·결정 기록), `docs/03_WEEK1_CHECKLIST.md`(이번 주 할 일), `ENV_LOCK.md`(장비별 환경)
 
 ### 작업하는 동안 (한도는 갑자기 걸리므로 끝날 때가 아니라 계속 저장한다)
 - **시작 전에** `WORK_LOG.md` 맨 위에 "진행 중: 무엇을, 다음 단계"를 한 줄 적는다.
-- **작은 단위 하나가 끝날 때마다** (스크립트 하나, 설정 하나, 실험 하나) `WORK_LOG.md`를 갱신하고 `git commit` 한다.
+- **작은 단위 하나가 끝날 때마다** (스크립트 하나, 설정 하나, 실험 하나) `WORK_LOG.md`를 갱신하고 `git commit` 한 뒤 **바로 `git push`** 한다. push해야 다른 PC(노트북 ↔ 데스크톱)와 다른 에이전트가 최신 상태를 본다.
 - 커밋 메시지에 어느 에이전트가 했는지 적는다. 예: `docs: Week1 체크리스트 갱신 (Claude)`
+
+### push 규칙
+- 원격: `origin` = `github.com/Kimsoohyeun/physical-ai-portfolio` (비공개), 브랜치 `main`.
+- push 전에 `git status`로 올라갈 파일을 보고, 비밀(`.env`, 키, 토큰)·데이터셋·모델 가중치가 섞이지 않았는지 확인한다.
+- push가 거절되면(원격이 앞섬) `git pull --ff-only`를 한 번 시도한다. 그래도 안 되면 멈추고 사용자에게 알린다.
+- **`git push --force`, `git reset --hard`, 이미 push한 커밋의 이력 변경(`--amend`, `rebase`)은 하지 않는다.** 꼭 필요하면 이유를 말하고 사용자의 승인을 받는다.
 
 ### WORK_LOG 항목 형식 (맨 위에 추가, 5줄 안팎)
 ```
