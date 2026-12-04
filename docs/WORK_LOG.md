@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-05 02:57] 맥북 세팅 · 듀얼부팅 사전 점검 결과와 설치 위치 결정 (by Claude)
+- 상태: 진행 중 (설치는 사용자가 실행)
+- 한 일 / 바꾼 파일: 맥북에 Homebrew·gh 설치, gh 로그인, `~/Project`로 clone. 데스크톱 1단계 점검 결과 — UEFI, Secure Boot **꺼짐**(MOK 단계 없음), BitLocker C:·D: 모두 꺼짐, 디스크 1개(Samsung 954 GB GPT), C: 718 GB(여유 241 GB), D: 234 GB(거의 빈 데이터 볼륨). → **B안, D:를 지우고 그 234 GB를 Ubuntu `/`로 사용**(사용자 결정, 부족하면 외장 디스크 추가). `PROGRESS.md` 갱신.
+- 남은 이슈: D: 내용·파티션 순서 최종 확인 후 삭제. 권장 500 GB보다 작음 → 데이터셋·체크포인트 위치는 나중에 외장 디스크 고려. EFI 파티션 96 MB(여유 약 61 MB).
+- 다음 할 일: 사용자 — D: 확인·삭제(할당되지 않음으로 둠), 빠른 시작 끄기, USB 부팅 → 수동 설치(빈 공간 ext4 `/`). 설치 후 7·8단계 결과를 ENV_LOCK에 기록.
+
 ## [2026-12-04 17:20] 맥북 이어가기 안내서 · ISO 출처 수정 (by Claude)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `docs/procedures/MACBOOK_CONTINUE.md` 작성(도구 설치, gh 로그인·작성자, clone, Claude 첫 메시지, 맥북에서 빠지는 것). 듀얼부팅 절차서 4단계 ISO 출처를 releases.ubuntu.com/24.04로 수정 — ubuntu.com 메인은 26.04 LTS만 보여 줌(Isaac 6.2 비지원). 최신 24.04 ISO는 `ubuntu-24.04.5.1-desktop-amd64.iso`.

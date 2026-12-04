@@ -4,7 +4,7 @@
 > **갱신 규칙**: 마일스톤이나 체크 항목의 상태가 바뀌면 그 커밋에서 이 파일도 같이 고친다(`AGENTS.md` 1절).
 > 상태 표시: ✅ 완료 · 🟡 진행 중 · ⏳ 대기 · ⏸ 보류(조건 충족 전) · ❌ 막힘
 
-**마지막 갱신:** 2026-12-04 · **지금 단계:** 1주차 (12.05~12.13) — P1 환경 세팅
+**마지막 갱신:** 2026-12-05 · **지금 단계:** 1주차 (12.05~12.13) — P1 환경 세팅
 
 ---
 
@@ -13,7 +13,7 @@
 | ID | 마일스톤 | 기간 | 상태 | 완료 기준 | 진척 |
 |---|---|---|---|---|---|
 | P0 | 프로젝트 기반 (문서·규칙·Git·GitHub) | 12.04 | ✅ | AGENTS/CLAUDE/WORK_LOG, GitHub 비공개 저장소 push | 100% |
-| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | 듀얼부팅 절차서 완료, 실행 대기 |
+| P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | 듀얼부팅 실행 중 (사전 점검 완료) |
 | P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | ⏳ | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 0% |
 | P3 | 3D 프린팅 부품 + SDG → YOLO, 실물 vs 합성 비교 | 12.05~12.27 | ⏳ | 부품 세트 + 라벨 데이터셋 + 비교표 | 0% |
 | Edge | Orin Nano TensorRT FP32/FP16/INT8 벤치 + Schema/MQTT | 12.17~12.27 | ⏸ | 벤치 표 채움, MQTT로 판정 전송 | Orin 미수령 |
@@ -28,7 +28,7 @@
 |---|---|---|
 | 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
 | 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
-| 1. P1 듀얼부팅 실행 (사용자) | ⏳ | 데스크톱에서 1단계 사전 점검부터 |
+| 1. P1 듀얼부팅 실행 (사용자) | 🟡 | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 |
 | 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |
 | 1. P1 원격 접속 세팅 (사용자) | ⏳ | 듀얼부팅 후, 데스크톱 앞에서 |
 | 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
