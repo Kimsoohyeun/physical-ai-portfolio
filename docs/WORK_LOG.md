@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-07] LeRobot + ACT 절차서 작성 (by Claude, 노트북)
+- 상태: 진행 중
+- 상황: 데스크톱이 꺼져 있고(Tailscale offline, 1일 전) 원격 전원도 안 켜짐 → 사용자가 귀가 후 스마트플러그 확인. 오늘 노트북 키 등록은 못 함.
+- 다음 단계: LeRobot 공식 문서에서 ACT sim 학습·평가 명령 확인 → `docs/procedures/P1_LEROBOT_ACT.md` 작성 → 03·PROGRESS 링크.
+
 ## [2026-12-05 04:56] 원격 접속 1~5단계 완료 (맥북 기준) (by Claude)
 - 상태: 완료 (노트북만 남음)
 - 한 일 / 바꾼 파일: 사용자가 `sudo reboot`(04:53 부팅) → 데스크톱 로그인 없이 맥북에서 `ssh desktop` 접속 성공(04:54, Tailscale IP 경유). 이 Claude 세션도 맥북 SSH로 실행 중. 비밀번호 거부·ufw 활성화는 앞 항목. `PROGRESS.md` 갱신.
