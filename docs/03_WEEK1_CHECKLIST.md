@@ -55,7 +55,7 @@
 | 기본 세팅 | `CLAUDE.md`, `ENV_LOCK.md`, `.gitattributes`, git 저장소 |
 
 ## 2주차 미리보기 (12.14~)
-- **P2 (핵심)**: Isaac 집기 장면을 작업 셀 형태로 정리 → 규칙 기반 잡기 성공률 측정 → 시연 수백 개를 LeRobot 형식으로 저장 → ACT 학습 → 고정 시드 100회 평가
+- **P2 (핵심)**: Isaac 집기 장면을 작업 셀 형태로 정리 → 규칙 기반 잡기 성공률 측정 → 시연 수백 개를 LeRobot 형식으로 저장 → ACT 학습 → 고정 시드 100회 평가 — 설계: [`06_P2_EXPERIMENT_DESIGN.md`](06_P2_EXPERIMENT_DESIGN.md)
 - **P3**: STL → USD 변환, `sdg_isaac/sdg_cad_parts.py` 작성
   - 도메인 랜덤화 6요소 (부품 위치·회전, 겹침/가림, 무라벨 방해물, 바닥 텍스처·색, 조명 세기·색·방향, 카메라 시점)
   - `clippingRange = (0.01, 100.0)` 적용
