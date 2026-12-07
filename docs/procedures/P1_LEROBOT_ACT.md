@@ -50,8 +50,9 @@ mkdir -p ~/tools && cd ~/tools
 git clone https://github.com/huggingface/lerobot.git
 cd lerobot
 git describe --tags      # 받은 버전 기록 → ENV_LOCK
-pip install -e ".[aloha]"
+pip install -e ".[aloha,training]"
 ```
+- **`training` 추가 필요 (12.07 확인):** `[aloha]`만 깔면 `lerobot-eval`은 되지만 `lerobot-train`이 `ImportError: 'accelerate' is required ... pip install 'lerobot[training]'`로 멈춘다.
 - 소스를 프로젝트 저장소 밖(`~/tools/lerobot`)에 둔다. 우리 저장소에는 결과·설정만 넣는다.
 
 **2-4. 설치 확인**
@@ -67,6 +68,15 @@ which lerobot-train lerobot-eval
 echo 'export MUJOCO_GL=egl' >> ~/.bashrc && source ~/.bashrc
 ```
 - ALOHA 시뮬은 MuJoCo로 그린다. SSH에는 화면이 없으므로 GPU(EGL)로 화면 없이 렌더링한다. LeRobot LIBERO 문서가 헤드리스 서버에 `MUJOCO_GL=egl`을 쓴다. ALOHA에도 같은지는 3단계에서 확인한다.
+
+## ✅ 실행 결과 (2026-12-07, 데스크톱, Claude가 SSH 세션에서 실행)
+
+- 설치: LeRobot 0.7.1 (`v0.7.0-66-g56d1c5b18`), PyTorch 2.15.0+cu132, CUDA 사용 가능. 상세는 `ENV_LOCK.md` 2절.
+- **아래 명령의 인자 이름은 모두 그대로 동작했다** (`--policy.path`, `--env.type=aloha`, `--env.task`, `--eval.n_episodes`, `--eval.batch_size`, `--policy.type=act`, `--dataset.repo_id`, `--policy.device`, `--policy.push_to_hub=false`, `--steps`, `--output_dir`, `--job_name`). `--policy.*`는 `--help`에 다 나오지 않지만 받아들여진다.
+- `MUJOCO_GL=egl`로 ALOHA 렌더링·영상 저장 정상.
+- 3단계 연기 시험: 사전학습 ACT **7/10 성공 (70%, Wilson 95% 39.7~89.2%)**, 19 s. 시드 1000~1009. 영상 `~/lerobot_runs/eval/pretrained_smoke/videos/`.
+- 4-1단계: 2,000 스텝 146 s(데이터셋 첫 다운로드 포함), **0.060 s/step**, 기본 batch size **8**, 학습 파라미터 52M, 학습 프로세스 메모리 `mem_gb` 2.09, GPU 전체 사용량 최대 3,088 MiB.
+- 4-2단계: 80k 본 학습을 tmux 세션 `act`에서 시작(12.07 22:00, 예상 약 1h20m + 중간 평가). 기본값 `env_eval_freq=20000`(시뮬 평가), `log_freq=200`.
 
 ## 3. 연기 시험 — 공식 사전학습 ACT 평가 (짧게)
 
@@ -112,10 +122,10 @@ lerobot-train \
 
 | 확인 항목 | 값 |
 |---|---|
-| 실제 인자 이름 (`--help`) | |
-| 기본 batch size / steps | |
-| 최대 VRAM | |
-| 2,000 스텝 걸린 시간 → 80k 예상 시간 | |
+| 실제 인자 이름 (`--help`) | 위 명령 그대로 동작 (12.07) |
+| 기본 batch size / steps | 8 / (지정한 값) |
+| 최대 VRAM | GPU 전체 3,088 MiB (`mem_gb` 2.09) |
+| 2,000 스텝 걸린 시간 → 80k 예상 시간 | 146 s (0.060 s/step) → 약 80분 + 평가 |
 
 **4-2. 본 학습 (tmux 안에서)** — 사용자 확인 후
 ```bash

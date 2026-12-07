@@ -34,7 +34,7 @@
 
 ## 2. 데스크톱 — Ryzen 5600X + RTX 4070 Ti Super 16 GB (Isaac Sim, SDG, 학습)
 
-조회: 2026-12-05, 데스크톱 Ubuntu 터미널에서 명령으로 확인.
+조회: 2026-12-05, 데스크톱 Ubuntu 터미널에서 명령으로 확인. LeRobot 행은 2026-12-07.
 
 | 항목 | 값 | 조회 명령 |
 |---|---|---|
@@ -51,7 +51,12 @@
 | Git / gh | 2.43.0 / 2.45.0 (apt) | `--version` |
 | Claude Code | 2.1.337 (`~/.local/bin`) | `claude --version` |
 | 입력기 | IBus + ibus-hangul, 입력 소스 `hangul` 하나, 한/영 = Hangul 키 또는 Shift+Space | `gsettings get org.gnome.desktop.input-sources sources` |
-| CUDA Toolkit / ROS 2 / Isaac / LeRobot | 미설치 | — |
+| CUDA Toolkit / ROS 2 / Isaac | 미설치 | — |
+| conda | Miniforge `~/miniforge3`, conda 26.9.4 (12.07 설치, `conda init bash` 적용) | `conda --version` |
+| LeRobot | **0.7.1**, 소스 설치 `~/tools/lerobot` (`git describe` = `v0.7.0-66-g56d1c5b18`, 커밋 2026-12-03), `pip install -e ".[aloha,training]"` | `lerobot.__version__`, `git describe --tags` |
+| LeRobot conda 환경 | `lerobot`: Python 3.12.16, ffmpeg 9.1(conda-forge), PyTorch **2.15.0+cu132** (`cuda.is_available()` = True), MuJoCo 3.8.1, gym-aloha 0.1.5, torchcodec 0.17.0, accelerate 1.16.0 | `python -c "import ..."` |
+| `MUJOCO_GL` | `egl` (`~/.bashrc`) — SSH 화면 없이 ALOHA 렌더링 동작 확인 | `echo $MUJOCO_GL` |
+| 루트 `.venv` | 미생성 — `python3.12-venv`(apt) 없음, 사용자 설치 필요 | `python3 -m venv` 오류 |
 기준값(공식 문서, 2026-12-04 확인): Isaac Sim 6.2 테스트 드라이버 Linux 595.58.03, 권장 ROS 2 = Jazzy, Isaac 내장 Python 3.12.
 추가로 적을 것: Ubuntu 버전, 드라이버, CUDA, Isaac Sim 버전과 설치 방식, ROS 2(Jazzy) + `rmw_zenoh` 여부, LeRobot 버전·설치 방식, PyTorch·CUDA 빌드.
 
