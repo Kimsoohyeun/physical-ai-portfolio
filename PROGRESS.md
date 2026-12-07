@@ -30,7 +30,7 @@
 | 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
 | 1. P1 듀얼부팅 실행 (사용자) | 🟡 | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 → 설치 완료, GRUB 정상, 드라이버 620.73.04·`nvidia-smi` 정상 (Windows 부팅·시계 확인만 남음) |
 | 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |
-| 1. P1 원격 접속 세팅 (사용자) | 🟡 | 맥북 기준 1~5단계·재부팅 후 접속 완료 → 노트북 키 등록(12.07, 맥북 경유) |
+| 1. P1 원격 접속 세팅 (사용자) | ✅ | 맥북 기준 1~5단계·재부팅 후 접속 완료, 노트북 키 데스크톱에서 직접 등록(12.07) |
 | 1. P1 LeRobot·ACT 절차서 | ✅ | [`docs/procedures/P1_LEROBOT_ACT.md`](docs/procedures/P1_LEROBOT_ACT.md) — 새 CLI 인자는 `--help`로 확인 필요 |
 | 1. P1 LeRobot 설치 (데스크톱) | ✅ | 12.07 — LeRobot 0.7.1, conda `lerobot`, PyTorch 2.15 CUDA 정상, 사전학습 ACT 연기 시험 7/10 |
 | 1. P1 Isaac Sim 6.2 설치 | ⏳ | 데스크톱 앞에서 |
