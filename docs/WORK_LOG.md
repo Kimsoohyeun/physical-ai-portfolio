@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-07] P2 실험 설계 문서 (by Claude, 노트북)
+- 상태: 진행 중
+- 한 일 / 바꾼 파일: `docs/06_P2_EXPERIMENT_DESIGN.md` 작성 시작 (과업·성공 정의·시드·조건·방식별 절차·지표·기록 형식·일정)
+- 다음 할 일: 문서 완성 → PROGRESS·03 체크리스트 링크
+
 ## [2026-12-07] 노트북 SSH 키 · P3 부품 STL (by Claude, 노트북)
 - 상태: 완료
 - 한 일 / 바꾼 파일: 노트북 SSH 키 생성(`~/.ssh/id_ed25519`, ed25519, 암호 없음, 주석 `laptop`) + `~/.ssh/config`에 `Host desktop`(HostName `desktop`, User `sh`). 공개키: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFR+A/j+Qqz3NFim1JbzbyEa4rAaJNTcGYgNmjrcVR+3 laptop`. P3 — `main_so101_cell/cad_parts/`(parts.py 형상 정의, build_stl.py, tests 25개, README 출력 안내), `stl/` 10종 생성(전부 watertight). 루트 `.venv` + `requirements.txt`(manifold3d 3.5.5, trimesh 5.2.2, pytest 9.2.0), CLAUDE.md 설치·실행·테스트 채움.
