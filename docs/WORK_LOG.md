@@ -21,7 +21,7 @@
 - 한 일 / 바꾼 파일: Miniforge `~/miniforge3` + conda `lerobot`(py3.12, ffmpeg) + LeRobot 0.7.1 소스 `~/tools/lerobot` `[aloha,training]`, `MUJOCO_GL=egl`. 사전학습 ACT 연기 시험 7/10, 2k 시험 학습 0.060 s/step·VRAM 3.1 GB. `ENV_LOCK` 2절, `P1_LEROBOT_ACT.md`(실행 결과, `training` 추가 필요), `PROGRESS`.
 - 루트 `.venv`: apt `python3.12-venv` 없이 conda `lerobot`의 Python 3.12.16으로 생성 → 테스트 69개 통과, `build_stl.py` 재생성 결과 git 차이 없음.
 - 노트북 SSH 키: 사용자가 직접 등록(12.07).
-- 진행 중: Isaac Sim 6.2 pip 설치 — conda `isaacsim`(py3.12.16) + torch 2.11.0+cu130(CUDA True) 완료, `isaacsim[all,extscache]==6.2.0.0` 설치 중. 다음: EULA·첫 실행·호환성 검사.
+- Isaac Sim 6.2 pip 설치 완료 — conda `isaacsim`(py3.12.16, 24 GB) + torch 2.11.0+cu130(CUDA True) + `isaacsim[all,extscache]==6.2.0.0`. 호환성 검사는 EULA 동의가 필요해 에이전트 실행이 막힘 → 사용자가 직접 실행. 공식 테스트 드라이버 595.58.03 ≠ 설치 620.73.04, RAM 31 GiB(최소 32 GB) 경계.
 - 다음 할 일: 학습 끝나면(`tmux attach -t act`, 로그 `~/lerobot_runs/act_tc_80k.log`) 절차서 5단계 50회 평가 + 사전학습 50회 → 6단계 표. 그 뒤 Isaac Sim 6.2 설치.
 
 ## [2026-12-07] 실물 팔 전제 변경 반영 — A안 (by Claude, 노트북)

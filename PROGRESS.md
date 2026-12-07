@@ -33,7 +33,7 @@
 | 1. P1 원격 접속 세팅 (사용자) | ✅ | 맥북 기준 1~5단계·재부팅 후 접속 완료, 노트북 키 데스크톱에서 직접 등록(12.07) |
 | 1. P1 LeRobot·ACT 절차서 | ✅ | [`docs/procedures/P1_LEROBOT_ACT.md`](docs/procedures/P1_LEROBOT_ACT.md) — 새 CLI 인자는 `--help`로 확인 필요 |
 | 1. P1 LeRobot 설치 (데스크톱) | ✅ | 12.07 — LeRobot 0.7.1, conda `lerobot`, PyTorch 2.15 CUDA 정상, 사전학습 ACT 연기 시험 7/10 |
-| 1. P1 Isaac Sim 6.2 설치 | ⏳ | 데스크톱 앞에서 |
+| 1. P1 Isaac Sim 6.2 설치 | 🟡 | 12.07 pip 설치 완료(conda `isaacsim`) → 호환성 검사·첫 GUI 실행(사용자, EULA 동의) |
 | 1. P1 ACT 공식 예제 학습→평가 | 🟡 | 12.07 80k 학습 중(tmux `act`, 0.060 s/step, VRAM 3.1 GB) → 끝나면 50회 평가 · 1주차 완료 기준 · ALOHA Transfer Cube, 기준선 83.0%(공식 500회) |
 | 2. P3 부품 STL 설계 | ✅ | [`main_so101_cell/cad_parts/`](main_so101_cell/cad_parts/README.md) — M2PJ 정상 4 + 불량 4 + L 브래킷 + 마커, 두께 8 mm, 테스트 25개 통과 |
 | 2. P2 실험 설계 문서 | ✅ | [`docs/06_P2_EXPERIMENT_DESIGN.md`](docs/06_P2_EXPERIMENT_DESIGN.md) — 과업·성공/실패 판정·시드·조건 4종·지표·기록 형식·단계별 완료 기준. 시뮬 로봇 Franka 확정(12.07) |
