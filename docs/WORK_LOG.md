@@ -6,9 +6,11 @@
 ---
 
 ## [2026-12-07] LeRobot + ACT 절차서 작성 (by Claude, 노트북)
-- 상태: 진행 중
+- 상태: 완료 (실행은 데스크톱 켜진 뒤)
 - 상황: 데스크톱이 꺼져 있고(Tailscale offline, 1일 전) 원격 전원도 안 켜짐 → 사용자가 귀가 후 스마트플러그 확인. 오늘 노트북 키 등록은 못 함.
-- 다음 단계: LeRobot 공식 문서에서 ACT sim 학습·평가 명령 확인 → `docs/procedures/P1_LEROBOT_ACT.md` 작성 → 03·PROGRESS 링크.
+- 한 일 / 바꾼 파일: `docs/procedures/P1_LEROBOT_ACT.md` 작성 — Miniforge·conda(py3.12)·ffmpeg·`pip install -e ".[aloha]"`, `MUJOCO_GL=egl`, 사전학습 ACT 연기 시험(10회) → 2k 스텝 시험 학습(VRAM·속도) → 80k 본 학습(tmux) → 50회 평가, 결과 표. 03·PROGRESS 링크.
+- 남은 이슈: **현재 LeRobot 문서에 ALOHA+ACT의 `lerobot-train`/`lerobot-eval` 명령이 없음** → 모델 카드의 예전 명령을 새 CLI로 옮김, 실행 전 `--help`로 인자 검증 필요. 사전학습 모델(예전 버전) 호환성, ALOHA의 `MUJOCO_GL=egl` 동작도 미확인. 기준선: 공식 사전학습 ACT 83.0%(500회, 80k 스텝, A100 약 1h45m).
+- 다음 할 일: 데스크톱 켜지면 — 노트북 키 등록(맥북 경유) → 이 절차서 1~3단계.
 
 ## [2026-12-05 04:56] 원격 접속 1~5단계 완료 (맥북 기준) (by Claude)
 - 상태: 완료 (노트북만 남음)

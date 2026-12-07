@@ -31,8 +31,10 @@
 | 1. P1 듀얼부팅 실행 (사용자) | 🟡 | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 → 설치 완료, GRUB 정상, 드라이버 620.73.04·`nvidia-smi` 정상 (Windows 부팅·시계 확인만 남음) |
 | 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |
 | 1. P1 원격 접속 세팅 (사용자) | 🟡 | 맥북 기준 1~5단계·재부팅 후 접속 완료 → 노트북 키 등록(12.07, 맥북 경유) |
-| 1. P1 드라이버·Isaac Sim·LeRobot 설치 | ⏳ | |
-| 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 |
+| 1. P1 LeRobot·ACT 절차서 | ✅ | [`docs/procedures/P1_LEROBOT_ACT.md`](docs/procedures/P1_LEROBOT_ACT.md) — 새 CLI 인자는 `--help`로 확인 필요 |
+| 1. P1 LeRobot 설치 (데스크톱) | ⏳ | 데스크톱 켜지면 SSH로 |
+| 1. P1 Isaac Sim 6.2 설치 | ⏳ | 데스크톱 앞에서 |
+| 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 · ALOHA Transfer Cube, 기준선 83.0%(공식 500회) |
 | 2. P3 부품 STL 선정·출력 | ⏳ | M2PJ 4종 + 불량판 + 비대칭 1~2종 |
 | 2. P3 웹캠 거치대 · ChArUco 보드 | ⏳ | |
 | 3. 모듈 03 실물 사진 데이터셋 · 웹캠 캘리브레이션 | ⏳ | |
@@ -60,7 +62,7 @@
 
 | 지표 | 값 | 출처 |
 |---|---|---|
-| ACT 공식 예제 성공률 | — | P1 |
+| ACT 공식 예제 성공률 (ALOHA Transfer Cube) | — (공식 사전학습 83.0%, 500회) | P1 |
 | Isaac 규칙 기반 잡기 성공률 (N=100) | — | P2 |
 | Isaac ACT 성공률 (N=100) | — | P2 |
 | YOLO mAP50: 실물만 / 합성만 / 합성+실물 | — | P3 |

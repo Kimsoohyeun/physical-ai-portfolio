@@ -24,7 +24,7 @@
   - 이후 작업 방식: 강의실에서 노트북·MacBook으로 접속하고, 무거운 작업과 에이전트는 데스크톱에서 돌린다
 - [ ] NVIDIA 드라이버·CUDA 설치 후 `nvidia-smi`로 4070 Ti Super 인식 확인
 - [ ] Isaac Sim 6.2 실행 확인 (기존 Franka 집기 장면이 열리는지)
-- [ ] LeRobot 설치 (프로젝트 가상환경, 버전을 `requirements.txt`/`ENV_LOCK.md`에 기록)
+- [ ] LeRobot 설치 + ACT 시뮬 학습·평가 — 절차서 [`procedures/P1_LEROBOT_ACT.md`](procedures/P1_LEROBOT_ACT.md) (데스크톱 SSH, 버전은 `ENV_LOCK.md`에 기록)
 - [ ] WorkSpace 세션의 **ACT 확인 질문 1~7** 마무리
 - [ ] **완료 기준**: LeRobot 공식 sim 예제로 ACT **학습 → 평가**가 한 번에 돈다. 성공률·학습 시간을 `04_ENGINEERING_LOG_TEMPLATE.md` 양식으로 기록
 
