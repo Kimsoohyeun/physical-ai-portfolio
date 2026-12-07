@@ -47,3 +47,6 @@ wandb/
 Thumbs.db
 .vscode/
 .idea/
+
+# Isaac Sim/Warp가 실행 폴더에 남기는 CUDA 덤프
+ucode.elf
