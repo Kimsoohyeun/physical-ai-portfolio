@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 00:40] P2 1단계 — Isaac 장면 구성 (by Claude, 데스크톱 원격)
+- 상태: 진행 중
+- 계획: `sim_p2/isaac/scene.py`(Franka + 테이블 + block(STL) + 트레이 + 탑뷰 카메라 + 조명, 시드 → 장면), `config/p2.yaml`, 순수 모듈 `p2core/stl_mesh.py`·`geometry.py` + 테스트. Isaac 6.2 신규 API(`isaacsim.core.experimental.*`, `RtxCamera`) 사용 — 패키지 내장 skills·예제로 확인.
+- 다음 단계: 시드 5개 스크린샷이 서로 다르고 같은 시드는 같은지 헤드리스로 확인.
+
 ## [2026-12-08 00:10] 원격(맥북 SSH) 동작 점검 (by Claude, 데스크톱)
 - 상태: 완료
 - 결과: 맥북 → Tailscale SSH 접속 정상. GPU 4070 Ti SUPER·드라이버 620.73.04 정상(유휴 461 MiB, 39℃), `/` 여유 159 GB, RAM 가용 27 GB, 절전 masked 유지, 시계 NTP 동기화. conda `lerobot`: LeRobot 0.7.1·torch 2.15.0+cu132 CUDA 행렬곱 정상. 루트 `.venv` pytest 69개 통과. **Isaac Sim 헤드리스 연기 시험**(`~/isaac_runs/smoke_headless.py`, 저장소 밖): 앱 시작 10.8 s, 바닥+큐브 물리 120스텝에서 큐브 1.000→0.025 m 낙하, 종료 코드 0, 총 114 s(장면 준비가 대부분 — 원인 미확인, 첫 에셋 로딩 추정).
