@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-07 22:20] 결정: 개인 포트폴리오와 팀 과제 분리 (by Claude, 데스크톱)
+- 상태: 완료
+- 한 일 / 바꾼 파일: 사용자 결정 — 이 저장소는 개인 포트폴리오(A안)로 진행, 팀 과제는 별도. `docs/01` 결정 기록, `PROGRESS.md` 4절·Team 행.
+- 남은 이슈: ACT 80k 학습(12%, 23:45 전후 종료 예상)·Isaac 설치는 그대로 진행 중(건드리지 않음).
+- 다음 할 일: 위 항목과 같음.
+
 ## [2026-12-07 22:05] 데스크톱 세팅 일괄 — LeRobot 설치·ACT 학습 시작 (by Claude, 데스크톱)
 - 상태: 진행 중 (80k 학습 tmux `act`에서 실행 중, 22:00 시작, 약 1h20m)
 - 한 일 / 바꾼 파일: Miniforge `~/miniforge3` + conda `lerobot`(py3.12, ffmpeg) + LeRobot 0.7.1 소스 `~/tools/lerobot` `[aloha,training]`, `MUJOCO_GL=egl`. 사전학습 ACT 연기 시험 7/10, 2k 시험 학습 0.060 s/step·VRAM 3.1 GB. `ENV_LOCK` 2절, `P1_LEROBOT_ACT.md`(실행 결과, `training` 추가 필요), `PROGRESS`.
