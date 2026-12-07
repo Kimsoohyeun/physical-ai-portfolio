@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-07] 실물 팔 전제 변경 반영 (by Claude, 노트북)
+- 상태: 진행 중
+- 할 일: 실물 = 개인 제작 팔(SO-101 아님, URDF 없음, ~12.14부터 사용 가능), A안(URDF 직접 작성 → 시뮬↔실물 같은 판정 비교), 아두이노 공급 셀을 AGENTS 2절·01·06·PROGRESS에 반영 + 실물 팔 첫날 점검 절차서
+- 다음 단계: 문서 갱신 → 커밋·push
+
 ## [2026-12-07] P2 p2core 순수 모듈 (by Claude, 노트북)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `main_so101_cell/sim_p2/` — `p2core/episode.py`(시드→부품 자세·조명·방해물, 용도별 난수 흐름 분리로 같은 시드면 조건이 달라도 목표 자세 동일), `judge.py`(궤적 (T,3+) → 성공/실패 6종), `records.py`(jsonl, 모르는 키 거부), `metrics.py`(Wilson, McNemar 정확 검정, 요약 표), `conftest.py`, 테스트 44개(전체 69개 통과). `requirements.txt`에 numpy 2.5.5 명시. 06 문서 3절 판정 순서 수정(GRASP_MISS가 PUSHED_AWAY를 가리던 문제), 9절 0단계 완료.
