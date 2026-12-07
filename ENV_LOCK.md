@@ -54,6 +54,7 @@
 | CUDA Toolkit / ROS 2 | 미설치 | — |
 | Isaac Sim | **6.2.0.0, pip 설치** (12.07), conda 환경 `isaacsim`(Python 3.12.16, 24 GB): `pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu130` → `pip install "isaacsim[all,extscache]==6.2.0.0" --extra-index-url https://pypi.nvidia.com`. torch 2.11.0+cu130 CUDA True. EULA는 사용자가 동의 | `pip show isaacsim` |
 | Isaac 호환성 검사 (12.07, 사용자 실행) | 빨간 항목 없음. 초록: 드라이버 620.73.4, GPU RTX 4070 Ti SUPER, VRAM 17.17 GB, CPU 5600X, 코어 12, OS 24.04.5, Display 사용 가능. **주황(최소 이상·권장 미만):** RAM 33.56 GB(권장 64), 저장 공간 여유 172.54 GB(권장 500), CPU governor `powersave` | `isaacsim isaacsim.exp.compatibility_check` |
+| Isaac 첫 GUI 실행 (12.07, 사용자) | 정상 실행 — `conda activate isaacsim && isaacsim isaacsim.exp.full` | 데스크톱 화면에서 확인 |
 | CPU 전원 | 드라이버 `amd-pstate-epp`, governor `powersave`, EPP `balance_performance`, `powerprofilesctl` = `balanced` | `/sys/.../cpufreq/*`, `powerprofilesctl get` |
 | conda | Miniforge `~/miniforge3`, conda 26.9.4 (12.07 설치, `conda init bash` 적용) | `conda --version` |
 | LeRobot | **0.7.1**, 소스 설치 `~/tools/lerobot` (`git describe` = `v0.7.0-66-g56d1c5b18`, 커밋 2026-12-03), `pip install -e ".[aloha,training]"` | `lerobot.__version__`, `git describe --tags` |
