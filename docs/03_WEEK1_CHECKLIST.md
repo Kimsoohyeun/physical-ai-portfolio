@@ -29,7 +29,7 @@
 - [ ] **완료 기준**: LeRobot 공식 sim 예제로 ACT **학습 → 평가**가 한 번에 돈다. 성공률·학습 시간을 `04_ENGINEERING_LOG_TEMPLATE.md` 양식으로 기록
 
 ## 2. P3 시작 — 3D 프린팅 시험 부품 & 거치대 (Day 1~7, 프린터 대기 시간 활용)
-- [ ] **부품 STL 선정 → `main_so101_cell/cad_parts/`**
+- [x] **부품 STL 선정 → `main_so101_cell/cad_parts/`** (2026-12-07, 코드로 설계 → `stl/` 10종, 출력 안내는 `cad_parts/README.md`)
   - M2PJ 규격 4종: DISC · WASHER · BLOCK · ROD
   - 불량판 1~2종 (깨짐·구멍 누락 등, NG 판정용)
   - 비대칭 부품 1~2종 (예: L자 브래킷 — 방향 추정 검증용)

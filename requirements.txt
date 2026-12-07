@@ -1,0 +1,6 @@
+# 저장소 루트 가상환경(.venv)용. 무거운 장비 전용 환경(LeRobot conda, Isaac Sim)은 각 절차서를 따른다.
+# P3 부품 CAD → STL
+manifold3d==3.5.5
+trimesh==5.2.2
+# 하드웨어 없이 도는 테스트
+pytest==9.2.0

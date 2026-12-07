@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-07] 노트북 SSH 키 · P3 부품 STL (by Claude, 노트북)
+- 상태: 완료
+- 한 일 / 바꾼 파일: 노트북 SSH 키 생성(`~/.ssh/id_ed25519`, ed25519, 암호 없음, 주석 `laptop`) + `~/.ssh/config`에 `Host desktop`(HostName `desktop`, User `sh`). 공개키: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFR+A/j+Qqz3NFim1JbzbyEa4rAaJNTcGYgNmjrcVR+3 laptop`. P3 — `main_so101_cell/cad_parts/`(parts.py 형상 정의, build_stl.py, tests 25개, README 출력 안내), `stl/` 10종 생성(전부 watertight). 루트 `.venv` + `requirements.txt`(manifold3d 3.5.5, trimesh 5.2.2, pytest 9.2.0), CLAUDE.md 설치·실행·테스트 채움.
+- 결정: 크기는 M2PJ 규격 그대로(사용자 선택), 두께 8 mm(깊이 카메라·그리퍼 고려), BLOCK 불량은 오목 V홈(모서리 절단은 볼록이라 M2PJ가 못 잡음).
+- 남은 이슈: 노트북 공개키를 데스크톱 `~/.ssh/authorized_keys`에 등록(맥북 경유) — 데스크톱 켜진 뒤.
+- 다음 할 일: 사용자 — 집에서 부품 출력(README 권장 개수), 데스크톱 전원 확인. 에이전트 — 데스크톱 켜지면 키 등록 → LeRobot 절차서 1~3단계.
+
 ## [2026-12-07] LeRobot + ACT 절차서 작성 (by Claude, 노트북)
 - 상태: 완료 (실행은 데스크톱 켜진 뒤)
 - 상황: 데스크톱이 꺼져 있고(Tailscale offline, 1일 전) 원격 전원도 안 켜짐 → 사용자가 귀가 후 스마트플러그 확인. 오늘 노트북 키 등록은 못 함.

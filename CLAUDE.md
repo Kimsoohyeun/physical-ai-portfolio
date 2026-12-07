@@ -12,8 +12,8 @@
 - 세션 안에서 Gemini에게 의견만 물을 때는 `agy-consult`(전역 규칙 7절)를 쓴다. 이것은 릴레이와 별개다.
 
 ## 설치 · 실행 · 테스트
-아직 코드가 없다. 첫 코드를 넣을 때 채운다.
-- 설치: _TBD_ (가상환경 위치, `requirements.txt`)
-- 실행: _TBD_
-- 테스트: _TBD_ (하드웨어 없이 PC에서 도는 `pytest`)
+- 설치 (저장소 루트 `.venv`): `python -m venv .venv` → `.venv/Scripts/python -m pip install -r requirements.txt` (Linux/macOS는 `.venv/bin/python`)
+- 부품 STL 생성: `.venv/Scripts/python main_so101_cell/cad_parts/build_stl.py`
+- 테스트 (하드웨어 불필요): `.venv/Scripts/python -m pytest main_so101_cell -q`
+- LeRobot·Isaac Sim은 루트 `.venv`가 아니라 데스크톱 전용 환경을 쓴다 (`docs/procedures/P1_LEROBOT_ACT.md`).
 - ROS 2 빌드 (WSL/Jetson): `cd main_so101_cell/ros2_ws && colcon build --symlink-install` (Jetson은 `--parallel-workers 1`)
