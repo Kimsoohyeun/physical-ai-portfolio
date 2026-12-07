@@ -34,7 +34,7 @@
 | 1. P1 LeRobot·ACT 절차서 | ✅ | [`docs/procedures/P1_LEROBOT_ACT.md`](docs/procedures/P1_LEROBOT_ACT.md) — 새 CLI 인자는 `--help`로 확인 필요 |
 | 1. P1 LeRobot 설치 (데스크톱) | ✅ | 12.07 — LeRobot 0.7.1, conda `lerobot`, PyTorch 2.15 CUDA 정상, 사전학습 ACT 연기 시험 7/10 |
 | 1. P1 Isaac Sim 6.2 설치 | ✅ | 12.07 pip 설치(conda `isaacsim`), 호환성 검사 통과(빨강 없음), 첫 GUI 실행 확인 |
-| 1. P1 ACT 공식 예제 학습→평가 | 🟡 | 12.07 80k 학습 중(tmux `act`, 0.060 s/step, VRAM 3.1 GB) → 끝나면 50회 평가 · 1주차 완료 기준 · ALOHA Transfer Cube, 기준선 83.0%(공식 500회) |
+| 1. P1 ACT 공식 예제 학습→평가 | ✅ | 12.08 내 ACT 80k 68% vs 사전학습 70% (각 50회, McNemar p=1.0), 1h28m, VRAM ~3.5 GB · 1주차 완료 기준 · ALOHA Transfer Cube, 기준선 83.0%(공식 500회) |
 | 2. P3 부품 STL 설계 | ✅ | [`main_so101_cell/cad_parts/`](main_so101_cell/cad_parts/README.md) — M2PJ 정상 4 + 불량 4 + L 브래킷 + 마커, 두께 8 mm, 테스트 25개 통과 |
 | 2. P2 실험 설계 문서 | ✅ | [`docs/06_P2_EXPERIMENT_DESIGN.md`](docs/06_P2_EXPERIMENT_DESIGN.md) — 과업·성공/실패 판정·시드·조건 4종·지표·기록 형식·단계별 완료 기준. 시뮬 로봇 Franka 확정(12.07) |
 | 2. P2 p2core (시드·판정·기록·지표) | ✅ | [`main_so101_cell/sim_p2/p2core/`](main_so101_cell/sim_p2/p2core/) — Isaac 없이 테스트 44개 통과 (06 문서 9절 0단계) |
@@ -68,7 +68,7 @@
 
 | 지표 | 값 | 출처 |
 |---|---|---|
-| ACT 공식 예제 성공률 (ALOHA Transfer Cube) | — (공식 사전학습 83.0%, 500회) | P1 |
+| ACT 공식 예제 성공률 (ALOHA Transfer Cube) | **내 ACT 68% (34/50)** · 사전학습 70% (35/50) · 공식 83.0%(500회) | P1 |
 | Isaac 규칙 기반 잡기 성공률 (N=100) | — | P2 |
 | Isaac ACT 성공률 (N=100) | — | P2 |
 | YOLO mAP50: 실물만 / 합성만 / 합성+실물 | — | P3 |

@@ -76,7 +76,10 @@ echo 'export MUJOCO_GL=egl' >> ~/.bashrc && source ~/.bashrc
 - `MUJOCO_GL=egl`로 ALOHA 렌더링·영상 저장 정상.
 - 3단계 연기 시험: 사전학습 ACT **7/10 성공 (70%, Wilson 95% 39.7~89.2%)**, 19 s. 시드 1000~1009. 영상 `~/lerobot_runs/eval/pretrained_smoke/videos/`.
 - 4-1단계: 2,000 스텝 146 s(데이터셋 첫 다운로드 포함), **0.060 s/step**, 기본 batch size **8**, 학습 파라미터 52M, 학습 프로세스 메모리 `mem_gb` 2.09, GPU 전체 사용량 최대 3,088 MiB.
-- 4-2단계: 80k 본 학습을 tmux 세션 `act`에서 시작(12.07 22:00, 예상 약 1h20m + 중간 평가). 기본값 `env_eval_freq=20000`(시뮬 평가), `log_freq=200`.
+- 4-2단계: 80k 본 학습 tmux `act`, 12.07 22:00~23:28 (**1h28m**, 중간 평가 4회 포함; 22:40쯤 Isaac GUI를 같이 띄운 동안 16.7 → 10.4 step/s로 느려짐). 기본값 `env_eval_freq=20000`, `log_freq=200`, lr `1e-5` 고정. loss 0.124(16k) → 0.064(51k).
+- 학습 중 자동 평가(각 50회, 시드 1000~1049): 20k **38%** → 40k **56%** → 60k **58%** → 80k **70%**.
+- 5단계(12.08): 내 ACT 80k **68% (34/50, Wilson 54.2~79.2%)**, 사전학습 ACT **70% (35/50, 56.2~80.9%)**, 같은 시드 1000~1049. 쌍 비교: 내 것만 성공 9, 사전학습만 성공 10 → McNemar 정확 검정 p = 1.0 → **차이 없음**. 학습 중 80k 평가(70%)와 단독 평가(68%)가 1회 다른 것은 같은 시드에서도 GPU 연산이 완전히 결정적이지 않기 때문으로 보임(미검증).
+- 영상: `~/lerobot_runs/eval/act_tc_80k/videos/`, `~/lerobot_runs/eval/pretrained_50/videos/`, 중간 평가 `~/lerobot_runs/outputs/train/act_tc_80k/eval/videos_step_0X0000/`.
 
 ## 3. 연기 시험 — 공식 사전학습 ACT 평가 (짧게)
 
@@ -165,11 +168,11 @@ lerobot-eval \
 
 | 항목 | 사전학습 ACT (공식) | 내 ACT (80k) |
 |---|---|---|
-| 평가 에피소드 수 | | |
-| 성공률 | (모델 카드 500회: 83.0%) | |
-| 학습 시간 | — | |
-| 최대 VRAM | — | |
-| batch size / steps | — | |
+| 평가 에피소드 수 | 50 (시드 1000~1049) | 50 (같은 시드) |
+| 성공률 | **70.0%** (56.2~80.9%) · 모델 카드 500회: 83.0% | **68.0%** (54.2~79.2%) |
+| 학습 시간 | — (모델 카드 A100 약 1h45m) | 1h28m (RTX 4070 Ti SUPER, 중간 평가 포함) |
+| 최대 VRAM | — | GPU 전체 약 3.1~3.6 GB |
+| batch size / steps | — | 8 / 80,000 |
 
 - 이 표를 `docs/04_ENGINEERING_LOG_TEMPLATE.md` 양식의 로그로 남기고, `PROGRESS.md` 5절 "ACT 공식 예제 성공률"을 채운다.
 - 설치 결과(LeRobot 버전·설치 방식, PyTorch·CUDA 빌드, conda 환경 이름)는 `ENV_LOCK.md` 2절에 적는다.

@@ -16,8 +16,14 @@
 - 남은 이슈: ACT 80k 학습(12%, 23:45 전후 종료 예상)·Isaac 설치는 그대로 진행 중(건드리지 않음).
 - 다음 할 일: 위 항목과 같음.
 
+## [2026-12-08 00:00] P1 ACT 학습·평가 완료 (by Claude, 데스크톱)
+- 상태: 완료
+- 결과: 80k 학습 1h28m. 중간 평가 38→56→58→70%. 단독 50회: 내 ACT 68% (34/50), 사전학습 70% (35/50), 같은 시드 쌍 비교 McNemar p=1.0 → 공식 예제 재현 성공. `P1_LEROBOT_ACT.md` 결과 절·6단계 표, `PROGRESS`.
+- 실수 정정: Isaac 실행 때 저장소 루트에 생긴 CUDA 덤프 `ucode.elf`가 `git add -A`로 커밋 2개(348c53f, b282f19)에 섞여 들어감 → 추적 해제 + `.gitignore`. 이력에는 남음(비밀 아님, 225 KB). 앞으로 `git add`는 파일 지정.
+- 다음 할 일: P2 1단계 — Isaac에 Franka + block + 트레이 장면 구성(06 문서 9절). Isaac 명령은 저장소 밖 폴더에서 실행.
+
 ## [2026-12-07 22:05] 데스크톱 세팅 일괄 — LeRobot 설치·ACT 학습 시작 (by Claude, 데스크톱)
-- 상태: 진행 중 (80k 학습 tmux `act`에서 실행 중, 22:00 시작, 약 1h20m)
+- 상태: 완료
 - 한 일 / 바꾼 파일: Miniforge `~/miniforge3` + conda `lerobot`(py3.12, ffmpeg) + LeRobot 0.7.1 소스 `~/tools/lerobot` `[aloha,training]`, `MUJOCO_GL=egl`. 사전학습 ACT 연기 시험 7/10, 2k 시험 학습 0.060 s/step·VRAM 3.1 GB. `ENV_LOCK` 2절, `P1_LEROBOT_ACT.md`(실행 결과, `training` 추가 필요), `PROGRESS`.
 - 루트 `.venv`: apt `python3.12-venv` 없이 conda `lerobot`의 Python 3.12.16으로 생성 → 테스트 69개 통과, `build_stl.py` 재생성 결과 git 차이 없음.
 - 노트북 SSH 키: 사용자가 직접 등록(12.07).
