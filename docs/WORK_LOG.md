@@ -5,10 +5,13 @@
 
 ---
 
-## [2026-12-08 00:40] P2 1단계 — Isaac 장면 구성 (by Claude, 데스크톱 원격)
-- 상태: 진행 중
-- 계획: `sim_p2/isaac/scene.py`(Franka + 테이블 + block(STL) + 트레이 + 탑뷰 카메라 + 조명, 시드 → 장면), `config/p2.yaml`, 순수 모듈 `p2core/stl_mesh.py`·`geometry.py` + 테스트. Isaac 6.2 신규 API(`isaacsim.core.experimental.*`, `RtxCamera`) 사용 — 패키지 내장 skills·예제로 확인.
-- 다음 단계: 시드 5개 스크린샷이 서로 다르고 같은 시드는 같은지 헤드리스로 확인.
+## [2026-12-08 01:10] P2 1단계 — Isaac 장면 구성 완료 (by Claude, 데스크톱 원격)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `sim_p2/isaac/scene.py`(P2Scene: 빈 장면 + 테이블·트레이 벽 4개·Franka(6.2 예제와 같은 에셋·변형·기본 자세)·block STL 강체(PLA 밀도, convexHull)·DistantLight+DomeLight·RtxCamera 640×480 탑뷰), `isaac/check_scene.py`, `config/p2.yaml`, 순수 모듈 `p2core/stl_mesh.py`·`geometry.py` + 테스트 7개(총 76 통과). 06 문서 9절 1단계 ✅·변경 기록, `PROGRESS`.
+- 결과: 헤드리스 장면 준비 10 s. 같은 시드 2회 위치 차 0.4 mm·이미지 평균 차 0.33/255, 다른 시드 최소 1.04 cm, 조명 조건에서 그림자·색온도 변화 확인. 스크린샷 `~/isaac_runs/p2_scene_check/`(저장소 밖).
+- 트러블슈팅: ① `default stage` 템플릿의 기본 조명이 겹쳐 과노출 → `empty` 템플릿 + 조명 직접. ② 부품을 0.5 mm 띄워 놓으면 착지 때 ~1 mm 미끄러짐 → 2 mm. ③ 부품 초기 위치가 월드 원점이면 로봇 받침과 겹침 → 영역 A 중심에서 시작.
+- 남은 이슈: 방해물 조건은 장면에 아직 없음(`NotImplementedError`). 홈 자세의 로봇 팔이 화면 아래쪽(테이블 x < −0.17 m)을 가림 — 미지 배치 띠(−0.15 m까지)는 보임. 카메라 화각 60°는 가정.
+- 다음 할 일: P2 2단계 — 규칙 기반 ①-a(정답 자세) 상태 기계 + 평가 스크립트. IK는 6.2 권장 `RmpFlowController`(cuMotion) 또는 예제 `pick_place` 컨트롤러를 먼저 확인.
 
 ## [2026-12-08 00:10] 원격(맥북 SSH) 동작 점검 (by Claude, 데스크톱)
 - 상태: 완료

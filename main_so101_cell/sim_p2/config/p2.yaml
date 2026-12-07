@@ -1,0 +1,58 @@
+# P2 Isaac 작업 셀 설정 (06 문서 2절). 단위: 길이 m, 각도 deg, 빛 세기는 Isaac(USD Lux) 단위.
+# 좌표: Isaac 월드 = Franka 받침 중심이 원점, +X = 로봇 정면, +Z = 위, 테이블 윗면 z = 0.
+# 테이블 좌표(p2core/episode.py) = 작업 영역 A 중심이 원점, 축 방향은 월드와 같다.
+
+physics:
+  dt_s: 0.016666667        # 60 Hz 물리. 제어 30 Hz(06 문서 2절)면 제어 1번에 물리 2스텝
+  device: cuda
+
+table:
+  size_m: [1.20, 1.00, 0.04]   # 테이블 상판 x, y, 두께. 윗면이 z = 0
+  center_xy_m: [0.40, 0.0]
+  color_rgb: [0.55, 0.55, 0.52]
+
+robot:
+  # 출처: Isaac Sim 6.2 isaacsim.robot_motion.examples/manipulation/robots.py 의 _FRANKA 설정
+  asset_path: /Isaac/Robots_Multiphysics/FrankaRobotics/FrankaPanda/franka/franka.usda
+  variants: [[Gripper, alternatefinger], [Mesh, performance]]
+  prim_path: /World/franka
+  base_position_m: [0.0, 0.0, 0.0]
+  home_joint_positions_rad:   # 손가락은 m (0.04 = 완전 열림)
+    panda_joint1: 0.012
+    panda_joint2: -0.568
+    panda_joint3: 0.0
+    panda_joint4: -2.811
+    panda_joint5: 0.0
+    panda_joint6: 3.037
+    panda_joint7: 0.741
+    panda_finger_joint1: 0.04
+    panda_finger_joint2: 0.04
+
+work_area:
+  center_world_m: [0.50, 0.0, 0.0]   # 영역 A(20×15 cm) 중심. Franka 도달 거리(약 0.85 m) 안쪽 여유
+
+tray:   # 판정의 TrayRegion과 같은 값. 바닥이 따로 없고 테이블 위에 벽만 세운다 → floor_z = 0
+  center_table_m: [0.0, -0.25]
+  inner_half_m: [0.06, 0.06]       # 안쪽 12 × 12 cm
+  wall_height_m: 0.015
+  wall_thickness_m: 0.005
+  color_rgb: [0.15, 0.35, 0.75]
+
+part:
+  stl_dir: main_so101_cell/cad_parts/stl   # 저장소 루트 기준
+  density_kg_m3: 1240.0    # PLA (100% 채움 가정 — 실물 무게를 재면 바꾼다)
+  drop_clearance_m: 0.002  # 놓을 때 테이블과 겹치지 않게 살짝 띄운다 (0.5 mm는 착지 때 1 mm 미끄러짐)
+  color_rgb: [0.95, 0.55, 0.10]
+
+camera:   # 고정 탑뷰 (06 문서 2절): 테이블 위 60 cm, 640×480
+  position_table_m: [0.0, -0.08, 0.60]   # 영역 A와 트레이가 함께 보이게 y를 트레이 쪽으로 조금 옮김
+  image_up_world_axis: +X                # 화면 위쪽 = 로봇에서 먼 쪽 (로봇이 화면 아래)
+  resolution_hw: [480, 640]
+  horizontal_fov_deg: 60.0   # (가정) Astra S 계열 깊이 카메라 수평 화각. 실물 캘리브레이션 뒤 K로 바꾼다
+  horizontal_aperture: 20.955  # 화각은 aperture/focal 비율로만 정해진다 → focal은 코드가 계산
+  clipping_m: [0.05, 5.0]
+  tick_rate_hz: 30.0
+
+lighting:   # episode.Lighting의 배율·색온도·방향이 이 기준값에 곱해지거나 그대로 쓰인다
+  key_light_intensity: 1500.0    # (가정) DistantLight 기준 세기 — 스크린샷 보고 조정 (3000은 과노출)
+  dome_light_intensity: 250.0    # 그림자 속도 보이게 하는 약한 주변광
