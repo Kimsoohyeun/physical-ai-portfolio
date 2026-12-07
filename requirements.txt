@@ -2,5 +2,7 @@
 # P3 부품 CAD → STL
 manifold3d==3.5.5
 trimesh==5.2.2
+# P2 p2core (시드·판정·지표) — trimesh 의존성으로 이미 설치된 버전을 직접 명시
+numpy==2.5.5
 # 하드웨어 없이 도는 테스트
 pytest==9.2.0

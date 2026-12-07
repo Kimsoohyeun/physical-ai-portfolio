@@ -6,9 +6,10 @@
 ---
 
 ## [2026-12-07] P2 p2core 순수 모듈 (by Claude, 노트북)
-- 상태: 진행 중
-- 한 일 / 바꾼 파일: `main_so101_cell/sim_p2/p2core/` — episode(시드→장면), judge(성공·실패 판정), records·metrics(jsonl, Wilson, McNemar) + 테스트
-- 다음 할 일: 테스트 통과 → 06 문서 0단계 체크
+- 상태: 완료
+- 한 일 / 바꾼 파일: `main_so101_cell/sim_p2/` — `p2core/episode.py`(시드→부품 자세·조명·방해물, 용도별 난수 흐름 분리로 같은 시드면 조건이 달라도 목표 자세 동일), `judge.py`(궤적 (T,3+) → 성공/실패 6종), `records.py`(jsonl, 모르는 키 거부), `metrics.py`(Wilson, McNemar 정확 검정, 요약 표), `conftest.py`, 테스트 44개(전체 69개 통과). `requirements.txt`에 numpy 2.5.5 명시. 06 문서 3절 판정 순서 수정(GRASP_MISS가 PUSHED_AWAY를 가리던 문제), 9절 0단계 완료.
+- 남은 이슈: 임계값은 아직 모듈 상수 — Isaac 코드 만들 때 `config/p2.yaml`로. 작업 영역 크기·미지 배치 띠가 Franka 도달 범위 안인지 장면에서 확인 필요.
+- 다음 할 일: 데스크톱 켜지면 키 등록 → LeRobot 절차서. P2 1단계(장면 구성)는 Isaac 설치 후.
 
 ## [2026-12-07] P2 실험 설계 문서 (by Claude, 노트북)
 - 상태: 완료

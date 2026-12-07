@@ -37,6 +37,7 @@
 | 1. P1 ACT 공식 예제 학습→평가 | ⏳ | 1주차 완료 기준 · ALOHA Transfer Cube, 기준선 83.0%(공식 500회) |
 | 2. P3 부품 STL 설계 | ✅ | [`main_so101_cell/cad_parts/`](main_so101_cell/cad_parts/README.md) — M2PJ 정상 4 + 불량 4 + L 브래킷 + 마커, 두께 8 mm, 테스트 25개 통과 |
 | 2. P2 실험 설계 문서 | ✅ | [`docs/06_P2_EXPERIMENT_DESIGN.md`](docs/06_P2_EXPERIMENT_DESIGN.md) — 과업·성공/실패 판정·시드·조건 4종·지표·기록 형식·단계별 완료 기준. 시뮬 로봇 Franka 확정(12.07) |
+| 2. P2 p2core (시드·판정·기록·지표) | ✅ | [`main_so101_cell/sim_p2/p2core/`](main_so101_cell/sim_p2/p2core/) — Isaac 없이 테스트 44개 통과 (06 문서 9절 0단계) |
 | 2. P3 부품 출력 (사용자) | ⏳ | README의 권장 개수·설정대로, 출력 후 캘리퍼스 측정 |
 | 2. P3 웹캠 거치대 · ChArUco 보드 | ⏳ | |
 | 3. 모듈 03 실물 사진 데이터셋 · 웹캠 캘리브레이션 | ⏳ | |
