@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-07] P2 p2core 순수 모듈 (by Claude, 노트북)
+- 상태: 진행 중
+- 한 일 / 바꾼 파일: `main_so101_cell/sim_p2/p2core/` — episode(시드→장면), judge(성공·실패 판정), records·metrics(jsonl, Wilson, McNemar) + 테스트
+- 다음 할 일: 테스트 통과 → 06 문서 0단계 체크
+
 ## [2026-12-07] P2 실험 설계 문서 (by Claude, 노트북)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `docs/06_P2_EXPERIMENT_DESIGN.md` — 과업(Franka, block → 트레이, 탑뷰 60 cm 640×480, 30 s), 성공 3조건 + 실패 유형 6종(코드 판정), 시드 분리(학습 0~99,999 / 평가 1,000,000~1,000,099, 전 방식 공통), 조건 4종(학습은 기본만), 규칙 기반 oracle/비전 분리, ACT 시연 200개, 지표(Wilson 95% 구간, McNemar), jsonl 기록, `sim_p2/p2core` 순수 모듈 구조, 단계별 완료 기준. PROGRESS·03·01 링크.
