@@ -8,7 +8,8 @@
 ## [2026-12-07 22:05] 데스크톱 세팅 일괄 — LeRobot 설치·ACT 학습 시작 (by Claude, 데스크톱)
 - 상태: 진행 중 (80k 학습 tmux `act`에서 실행 중, 22:00 시작, 약 1h20m)
 - 한 일 / 바꾼 파일: Miniforge `~/miniforge3` + conda `lerobot`(py3.12, ffmpeg) + LeRobot 0.7.1 소스 `~/tools/lerobot` `[aloha,training]`, `MUJOCO_GL=egl`. 사전학습 ACT 연기 시험 7/10, 2k 시험 학습 0.060 s/step·VRAM 3.1 GB. `ENV_LOCK` 2절, `P1_LEROBOT_ACT.md`(실행 결과, `training` 추가 필요), `PROGRESS`.
-- 남은 이슈: 루트 `.venv` — `python3.12-venv` 미설치(sudo 필요, 사용자). 노트북 SSH 키 등록 — 에이전트 권한에서 거부됨 → 사용자가 직접(`ssh-copy-id`나 authorized_keys에 추가).
+- 루트 `.venv`: apt `python3.12-venv` 없이 conda `lerobot`의 Python 3.12.16으로 생성 → 테스트 69개 통과, `build_stl.py` 재생성 결과 git 차이 없음.
+- 남은 이슈: 노트북 SSH 키 등록 — 에이전트 권한에서 거부됨 → 사용자가 직접(`ssh-copy-id`나 authorized_keys에 추가).
 - 다음 할 일: 학습 끝나면(`tmux attach -t act`, 로그 `~/lerobot_runs/act_tc_80k.log`) 절차서 5단계 50회 평가 + 사전학습 50회 → 6단계 표. 그 뒤 Isaac Sim 6.2 설치.
 
 ## [2026-12-07] 실물 팔 전제 변경 반영 — A안 (by Claude, 노트북)
