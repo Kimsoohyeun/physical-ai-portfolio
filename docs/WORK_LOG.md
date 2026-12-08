@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-08 15:28] P2 3단계 진행 — 5개 연기 시험 통과 · 시연 200개 본 수집 tmux 실행 중 (by Gemini)
+- 상태: 진행 중
+- 한 일 / 바꾼 파일: 데스크톱 `pytest` 79/79 통과. 5개 연기 시험(`record_demos.py` → `convert_to_lerobot.py`) 통과 — 5에피소드(1,018프레임, 30 fps, AV1 MP4), `LeRobotDataset` 로드 검증 완료(`observation.images.top` `(3,480,640)` `[0,1]`, `observation.state`·`action` `(8,)` float32, 그리퍼 0.0104~0.0400 m). 데스크톱 tmux `p2_demos_200`에서 200개 본 수집 → LeRobot 변환(`~/lerobot_datasets/p2_franka_block_200`, 로그 `~/isaac_runs/p2_demos_200.log`) 실행 시작 (~60~70분 예상).
+- 남은 이슈: `lerobot-dataset-viz` 실행 시 `rerun-sdk` 미설치(`pip install 'lerobot[viz]'` 필요). 무작위화 적용 시 일부 시드에서 `TIMEOUT` 발생하나 `judge_episode`가 자동 필터링하여 성공 에피소드만 저장.
+- 다음 할 일: ① `p2_demos_200` 완료 확인(`DEMOS_200_ALL_OK`) → `LeRobotDataset` 검증 + 필요 시 `rerun-sdk` 설치해 시각화 확인 → 06 문서 9절 3단계 ✅ ② P2 4단계 ACT 학습(`lerobot-train`) → 기본 조건 100회 평가.
+
 ## [2026-12-08 12:58] P2 3단계 진행 — 시연 수집·LeRobot 변환 스크립트 구현 및 연기 시험 (by Gemini)
 - 상태: 진행 중
 - 한 일 / 바꾼 파일: `config/p2.yaml`(`demo_collection` 절), 순수 모듈 `p2core/demo_format.py` + 테스트 `test_demo_format.py`, 데스크톱 수집기 `isaac/record_demos.py`(학습 시드 0~ · 30 Hz · 궤적 소폭 무작위화 · 성공 에피소드만 `.npz` 저장 · 중단 재개 지원), `convert_to_lerobot.py`(conda `lerobot` 환경에서 LeRobot 0.7.1 데이터셋 생성).

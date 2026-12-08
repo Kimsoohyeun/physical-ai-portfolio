@@ -40,6 +40,7 @@
 | 2. P2 p2core (시드·판정·기록·지표) | ✅ | [`main_so101_cell/sim_p2/p2core/`](main_so101_cell/sim_p2/p2core/) — Isaac 없이 테스트 44개 통과 (06 문서 9절 0단계) |
 | 2. P2 1단계 Isaac 장면 (Franka·block·트레이·탑뷰·조명) | ✅ | [`main_so101_cell/sim_p2/isaac/`](main_so101_cell/sim_p2/isaac/) — 시드 재현 확인(같은 시드 0.4 mm), 헤드리스 장면 준비 10 s |
 | 2. P2 2단계 규칙 기반 ①-a + 기본 100회 평가 + 재현성 | ✅ | `rule_oracle` 기본 **100/100** (95% 구간 96%~100%, 평균 6.6 s, [`rule_oracle_base.jsonl`](results/p2/rule_oracle_base.jsonl)), 재현성 10/10 일치([`_repro_summary.json`](results/p2/rule_oracle_base_repro_summary.json)) |
+| 2. P2 3단계 시연 200개 수집 → LeRobot 형식 | 🟡 | 5개 연기 시험·`LeRobotDataset` 로드 통과, 데스크톱 tmux `p2_demos_200`에서 200개 본 수집·변환 실행 중 |
 | 2. P3 부품 출력 (사용자) | ⏳ | README의 권장 개수·설정대로, 출력 후 캘리퍼스 측정 |
 | 2. P3 웹캠 거치대 · ChArUco 보드 | ⏳ | |
 | 2. 실물 팔 전제 변경 반영 (A안) · 첫날 점검 절차서 | ✅ | 개인 제작 팔(URDF 없음) — AGENTS 2절·01 결정 기록·06 결정 1 갱신, [`P5_CUSTOM_ARM_FIRST_DAY.md`](docs/procedures/P5_CUSTOM_ARM_FIRST_DAY.md) |
