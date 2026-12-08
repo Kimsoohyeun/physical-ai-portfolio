@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 15:34] Antigravity 전용 규칙 `GEMINI.md` 추가 (by Gemini)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `GEMINI.md` 신설 (`AGENTS.md` 참조, 도구 승인 요약 한국어 고정, 토큰·할당량 잔여 80%/50%/20% 알림 규칙). 데스크톱 tmux `p2_demos_200` 시연 200개 수집은 백그라운드 계속 진행 중.
+- 다음 할 일: 데스크톱 `p2_demos_200` 완료 확인 → P2 3단계 마무리 및 4단계 ACT 학습.
+
 ## [2026-12-08 15:28] P2 3단계 진행 — 5개 연기 시험 통과 · 시연 200개 본 수집 tmux 실행 중 (by Gemini)
 - 상태: 진행 중
 - 한 일 / 바꾼 파일: 데스크톱 `pytest` 79/79 통과. 5개 연기 시험(`record_demos.py` → `convert_to_lerobot.py`) 통과 — 5에피소드(1,018프레임, 30 fps, AV1 MP4), `LeRobotDataset` 로드 검증 완료(`observation.images.top` `(3,480,640)` `[0,1]`, `observation.state`·`action` `(8,)` float32, 그리퍼 0.0104~0.0400 m). 데스크톱 tmux `p2_demos_200`에서 200개 본 수집 → LeRobot 변환(`~/lerobot_datasets/p2_franka_block_200`, 로그 `~/isaac_runs/p2_demos_200.log`) 실행 시작 (~60~70분 예상).
