@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 17:38] P2 4단계 — ACT 80,000스텝 본 학습 시작 (by Gemini)
+- 상태: 진행 중 (데스크톱 tmux `p2_act_80k` 실행 중, 예상 소요 ~1시간 20분 → ~19:00 완료 예정)
+- 한 일 / 바꾼 파일: 데스크톱 `lerobot-train` 로컬 데이터셋 옵션(`--dataset.root`, `--env_eval_freq=0`) 확인 및 200스텝 스모크 학습 통과(28초, `0.060 s/step`, `16.7 step/s`, `mem_gb=2.09`, loss `4.807 → 3.547`, 체크포인트 저장 확인). 이어서 80,000스텝 본 학습 시작(`~/lerobot_runs/outputs/train/p2_act_block_200_80k`, `--save_freq=20000`, GPU 93%, VRAM 3,022 MiB).
+- 다음 할 일: 학습 완료(`ACT_80K_ALL_OK`) 확인 → `act_server.py` + `evaluate.py --method act --condition base` 100회 평가 → `p2core/report.py`로 `rule_oracle` vs `act` McNemar 비교.
+
 ## [2026-12-08 17:25] P2 3단계 완료 — 성공 시연 200개 수집·LeRobot 데이터셋 변환 및 검증 (by Gemini)
 - 상태: 완료
 - 한 일 / 바꾼 파일: 데스크톱 tmux `p2_demos_200` 정상 종료(`DEMOS_200_ALL_OK`). 성공 시연 200에피소드 · 40,598프레임(30 fps, AV1 MP4, 132 MB)을 `~/lerobot_datasets/p2_franka_block_200`에 생성 완료. `LeRobotDataset` 로드 검증 통과(`observation.images.top` `(3,480,640)`, `observation.state`/`action` `(8,)`, `last_ep=199`, 그리퍼 0.0104~0.0404 m). `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 3단계 ✅, `PROGRESS.md` 갱신.
