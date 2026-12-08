@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-08 12:50] 인계 — 규칙 기반 100회 평가 실행 중 (by Claude → Gemini, 한도 임박)
+- 상태: 진행 중
+- 실행 중: 데스크톱에서 `evaluate.py --method rule_oracle --condition base` (평가 시드 100개, ~11 s/에피소드). 로그 `~/isaac_runs/eval_rule_base.log`, 결과 `results/p2/rule_oracle_base.jsonl`(에피소드마다 갱신, **아직 커밋 안 함**), 실패 GIF `~/isaac_runs/p2_eval_media/`. 46/100까지 전부 성공. Claude 세션이 끝나면 이 프로세스도 끊길 수 있음 → `ps aux | grep evaluate.py`로 확인, 끊겼으면 아래 명령으로 다시(tmux 안에서).
+  `cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python ~/Project/main_so101_cell/sim_p2/isaac/evaluate.py --headless --method rule_oracle --condition base`
+- 다음 할 일: ① 100회 끝나면 jsonl의 요약 표(로그 끝 `[eval] summary`)를 06 문서 9절 2단계·`PROGRESS`에 적고 jsonl 커밋. ② 재현성: 같은 명령에 `--repro 10` (시드 10개 × 2회) → `_repro_summary.json`. ③ 90% 이상이면 3단계(시연 200개 → LeRobot 형식).
+- Isaac 명령은 저장소 밖(`~/isaac_runs`)에서 실행. `git add`는 파일을 지정해서(Isaac 덤프 `ucode.elf` 사고 재발 방지).
+
 ## [2026-12-08] P2 2단계 진행 — 규칙 기반 ①-a 첫 성공 (by Claude, 데스크톱 원격)
 - 상태: 진행 중
 - 한 일: `isaac/rule_policy.py`(Isaac 6.2 예제 `PickPlaceController` + cuMotion RMPflow + 손가락 관절 그리퍼를 우리 장면에 연결, block yaw를 ±45°로 접어 잡기 방향), `isaac/episode_runner.py`(시드 → 실행 → 궤적 → `judge`), `isaac/try_rule.py`, `config/p2.yaml` `episode`·`rule_policy` 절. 시드 0~4 **5/5 성공**, 트레이 중심 오차 < 1 mm, 에피소드 6.6 s(벽시계 ~12 s).
