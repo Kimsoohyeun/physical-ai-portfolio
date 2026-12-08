@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-08] P2 2단계 진행 — 규칙 기반 ①-a 첫 성공 (by Claude, 데스크톱 원격)
+- 상태: 진행 중
+- 한 일: `isaac/rule_policy.py`(Isaac 6.2 예제 `PickPlaceController` + cuMotion RMPflow + 손가락 관절 그리퍼를 우리 장면에 연결, block yaw를 ±45°로 접어 잡기 방향), `isaac/episode_runner.py`(시드 → 실행 → 궤적 → `judge`), `isaac/try_rule.py`, `config/p2.yaml` `episode`·`rule_policy` 절. 시드 0~4 **5/5 성공**, 트레이 중심 오차 < 1 mm, 에피소드 6.6 s(벽시계 ~12 s).
+- 트러블슈팅: ① 잡기 지점을 부품 중심(4 mm)에 두면 손가락 끝이 테이블에 닿아 9.1 mm에서 하강 멈춤. ② 10 mm면 손가락 끝이 테이블 마찰에 걸려 간격 49 mm에서 못 닫힘 → **12 mm**(`grasp_z_offset_m` 0.008). ③ 예제 `gripper_dwell` 0.2 s면 손가락이 다 닫히기 전에 "완료" 판정(Franka 설정 속도 허용치 0.1 m/s > 실제 손가락 속도) → 0.6 s.
+- 다음 할 일: `isaac/evaluate.py` → 기본 조건 평가 시드 100회(목표 90% 이상) + 재현성(시드 10개 × 2회).
+
 ## [2026-12-08 01:10] P2 1단계 — Isaac 장면 구성 완료 (by Claude, 데스크톱 원격)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `sim_p2/isaac/scene.py`(P2Scene: 빈 장면 + 테이블·트레이 벽 4개·Franka(6.2 예제와 같은 에셋·변형·기본 자세)·block STL 강체(PLA 밀도, convexHull)·DistantLight+DomeLight·RtxCamera 640×480 탑뷰), `isaac/check_scene.py`, `config/p2.yaml`, 순수 모듈 `p2core/stl_mesh.py`·`geometry.py` + 테스트 7개(총 76 통과). 06 문서 9절 1단계 ✅·변경 기록, `PROGRESS`.
