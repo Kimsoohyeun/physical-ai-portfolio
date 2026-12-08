@@ -5,11 +5,12 @@
 
 ---
 
-## [2026-12-08] SO-101 팔로워 캘리브레이션 완료 (by Claude, 노트북)
-- 상태: 완료 (리더는 남음)
+## [2026-12-08] SO-101 팔로워·리더 캘리브레이션 완료 (by Claude, 노트북)
+- 상태: 완료 (텔레옵은 보드 2개 필요 → 대기)
+- 리더(흰 팔, 정상 보드 COM6, 6.1~6.2 V 확인 후): `--teleop.type=so101_leader --teleop.id=leader_arm` 정상 — pan 985~3008, lift 957~3167, elbow 794~2649, wrist_flex 897~3240, wrist_roll 0~4095, gripper 2033~3499. 파일 `~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/leader_arm.json`(노트북).
 - 한 일: 정상 보드(`5B61034266`, COM6) + 12 V로 `lerobot-calibrate --robot.type=so101_follower --robot.id=follower_arm`. 첫 시도는 4번 모터 토크 켜기 시간 초과(읽기 200/200은 정상 → 일시적), 두 번째는 기준 자세가 가운데가 아니라 lift·elbow·wrist_flex 범위가 0~4095로 넘어감 → 기준 자세(위팔 수직, 아래팔 수평, 손목 일직선)로 다시 해서 정상: pan 809~3304, lift 802~3045, elbow 867~2948, wrist_flex 748~3164, wrist_roll 0~4095(전체 회전 관절), gripper 2014~3099. 파일 `~/.cache/huggingface/lerobot/calibration/robots/so_follower/follower_arm.json`(노트북).
 - 남은 이슈: 보드 `5B3D042175` 무응답 미해결. 캘리브레이션 파일은 노트북에만 있음(다른 PC에서 쓰려면 복사).
-- 다음 할 일: 정상 보드에 리더 + **6 V**로 바꿔 `--teleop.type=so101_leader --teleop.id=leader_arm` 캘리브레이션 → 보드 2개가 되면 텔레옵(사용자 실행).
+- 다음 할 일: 문제 보드 `5B3D042175` 해결(점퍼·캡 교환·다른 커넥터, 안 되면 교체) → 보드 2개로 텔레옵(사용자 실행).
 
 ## [2026-12-08] SO-101 팔로워 무응답 원인 — Waveshare 보드 1개 문제 (by Claude, 노트북)
 - 상태: 진행 중 (사용자 하드웨어 점검)
