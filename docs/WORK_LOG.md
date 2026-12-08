@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 12:48] P2 2단계 — 규칙 기반 ①-a 기본 조건 100/100 달성 · 재현성 시험 실행 중 (by Gemini)
+- 상태: 진행 중
+- 한 일 / 바꾼 파일: 데스크톱 `evaluate.py --headless --method rule_oracle --condition base` 완료 확인 → **100/100** (95% 구간 96%~100%, 잡기 100/100, 실패 0, 평균 사이클 6.6 s, 총 1089 s). `results/p2/rule_oracle_base.jsonl` 수집 및 `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 2단계·`PROGRESS.md` 갱신. 데스크톱 tmux `p2_repro`에서 `--repro 10`(시드 10개 × 2회, 로그 `~/isaac_runs/eval_rule_base_repro.log`) 실행 시작.
+- 다음 할 일: ① `--repro 10` 완료 후 `_repro_summary.json` 확인·문서 반영 및 P2 2단계 완료 처리 ② 3단계(시연 200개 → LeRobot 형식 `record_demos.py`) 설계·구현.
+
 ## [2026-12-08 12:50] 인계 — 규칙 기반 100회 평가 실행 중 (by Claude → Gemini, 한도 임박)
 - 상태: 진행 중
 - 실행 중: 데스크톱에서 `evaluate.py --method rule_oracle --condition base` (평가 시드 100개, ~11 s/에피소드). 로그 `~/isaac_runs/eval_rule_base.log`, 결과 `results/p2/rule_oracle_base.jsonl`(에피소드마다 갱신, **아직 커밋 안 함**), 실패 GIF `~/isaac_runs/p2_eval_media/`. 46/100까지 전부 성공. Claude 세션이 끝나면 이 프로세스도 끊길 수 있음 → `ps aux | grep evaluate.py`로 확인, 끊겼으면 아래 명령으로 다시(tmux 안에서).
