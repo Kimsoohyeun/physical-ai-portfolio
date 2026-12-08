@@ -180,7 +180,7 @@ main_so101_cell/sim_p2/
 | 0 ✅ (12.07) | `p2core` 시드·판정·기록·지표 + 테스트 44개 | `pytest` 통과, 가짜 궤적으로 실패 유형 6종 판정 확인 |
 | 1 ✅ (12.08) | 장면 구성 + 시드 → 장면 (`isaac/scene.py`, `config/p2.yaml`, 확인 `isaac/check_scene.py`) | 시드 5개 스크린샷이 서로 다르고, 같은 시드는 같다 — 같은 시드 위치 차 0.4 mm·이미지 차 0.33/255, 다른 시드 최소 1.04 cm |
 | 2 ✅ (12.08) | 규칙 기반 ①-a + 평가 스크립트 (`isaac/rule_policy.py`, `episode_runner.py`, `evaluate.py`) | 기본 조건 100회 **100/100** (95% 구간 96%~100%, 잡기 100/100, 평균 6.6 s, `results/p2/rule_oracle_base.jsonl`), 재현성 10/10 일치 (`rule_oracle_base_repro_summary.json`) |
-| 3 | 시연 200개 수집 → LeRobot 형식 | 데이터셋을 LeRobot 시각화 도구로 열어 영상·관절값 확인 |
+| 3 ✅ (12.08) | 시연 200개 수집 → LeRobot 형식 (`isaac/record_demos.py`, `convert_to_lerobot.py`) | 200에피소드 · 40,598프레임(30 fps, 132 MB, `~/lerobot_datasets/p2_franka_block_200`), `LeRobotDataset` 로드·형태·관절범위 검증 완료 (그리퍼 0.0104~0.0404 m) |
 | 4 | ACT 학습 → 기본 조건 100회 | 성공률 + 실패 유형 표 |
 | 5 | 나머지 조건 3개 (규칙 기반 + ACT) | 01 문서 4절 (3) 표의 ①②행 |
 | 6 | 실패 분석 + 엔지니어링 로그 | `04_ENGINEERING_LOG_TEMPLATE.md` 양식 1건 이상 |

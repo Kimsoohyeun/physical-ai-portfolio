@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 17:25] P2 3단계 완료 — 성공 시연 200개 수집·LeRobot 데이터셋 변환 및 검증 (by Gemini)
+- 상태: 완료
+- 한 일 / 바꾼 파일: 데스크톱 tmux `p2_demos_200` 정상 종료(`DEMOS_200_ALL_OK`). 성공 시연 200에피소드 · 40,598프레임(30 fps, AV1 MP4, 132 MB)을 `~/lerobot_datasets/p2_franka_block_200`에 생성 완료. `LeRobotDataset` 로드 검증 통과(`observation.images.top` `(3,480,640)`, `observation.state`/`action` `(8,)`, `last_ep=199`, 그리퍼 0.0104~0.0404 m). `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 3단계 ✅, `PROGRESS.md` 갱신.
+- 다음 할 일: P2 4단계 — 데스크톱 `lerobot-train`으로 P2 ACT 학습(2k 시험 학습으로 속도·VRAM 확인 → 80k 본 학습, tmux) → `act_server.py` + `evaluate.py --method act --condition base` 100회 평가.
+
 ## [2026-12-08 16:12] P5 실물 셀 1단계 — ESP32 센서 읽기 전용 스케치·안전 배선·MQTT 파서 작성 (by Gemini)
 - 상태: 완료 (실물 ESP32 업로드·센서 동작은 사용자가 배선 점검 후 직접 검증)
 - 한 일 / 바꾼 파일: `main_so101_cell/cell_esp32/` 신설 — `README.md`(E18-D80NK 3.3V 출력 전압 사전 측정 경고, 핀 배치, MQTT 스키마, Arduino IDE 업로드 절차), `esp32_sensors_readonly/esp32_sensors_readonly.ino`(서보/PWM 출력 없는 100% 읽기 전용, E18-D80NK 디바운스 + VL53L0X mm 읽기 + 시리얼/MQTT JSON), `secrets.example.h`, `.gitignore`(`secrets.h` 추가), `sensor_schema.py` + 테스트 `test_sensor_schema.py`.

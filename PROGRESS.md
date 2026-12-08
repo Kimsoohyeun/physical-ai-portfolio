@@ -14,7 +14,7 @@
 |---|---|---|---|---|---|
 | P0 | 프로젝트 기반 (문서·규칙·Git·GitHub) | 12.04 | ✅ | AGENTS/CLAUDE/WORK_LOG, GitHub 비공개 저장소 push | 100% |
 | P1 | 데스크톱 Ubuntu 24.04 듀얼부팅 + Isaac·LeRobot + ACT 예제 | 12.05~12.13 | 🟡 | LeRobot 공식 sim 예제로 ACT 학습→평가가 한 번에 돈다 | Ubuntu 설치·드라이버(620) 확인 완료, 원격 접속 맥북 기준 완료(노트북 12.07) |
-| P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | 🟡 | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 설계 문서 완료([`06`](docs/06_P2_EXPERIMENT_DESIGN.md)), 1단계 장면 완료, 2단계 규칙 기반 ①-a 기본 **100/100**·재현성 10/10 완료(12.08) → 3단계 시연 200개 수집 |
+| P2 | **Isaac 셀: 규칙 기반 vs ACT 100회 비교 (핵심)** | 12.14~12.27 | 🟡 | "규칙 기반 X% vs ACT Y%" + 실패 분석 | 1단계 장면 · 2단계 규칙 100/100 · 3단계 시연 200개(40,598프레임) 완료(12.08) → 4단계 ACT 학습 준비 완료 |
 | P3 | 3D 프린팅 부품 + SDG → YOLO, 실물 vs 합성 비교 | 12.05~12.27 | 🟡 | 부품 세트 + 라벨 데이터셋 + 비교표 | STL 10종 완성, 출력 대기 |
 | Edge | Orin Nano TensorRT FP32/FP16/INT8 벤치 + Schema/MQTT | 12.17~12.27 | ⏸ | 벤치 표 채움, MQTT로 판정 전송 | Orin 미수령 |
 | P4 | SmolVLA(데스크톱) · π0.5 LoRA(Colab) | 12.28~01.10 | ⏳ | ACT / SmolVLA / π0.5 성공률 비교표 | 0% |
@@ -40,7 +40,7 @@
 | 2. P2 p2core (시드·판정·기록·지표) | ✅ | [`main_so101_cell/sim_p2/p2core/`](main_so101_cell/sim_p2/p2core/) — Isaac 없이 테스트 44개 통과 (06 문서 9절 0단계) |
 | 2. P2 1단계 Isaac 장면 (Franka·block·트레이·탑뷰·조명) | ✅ | [`main_so101_cell/sim_p2/isaac/`](main_so101_cell/sim_p2/isaac/) — 시드 재현 확인(같은 시드 0.4 mm), 헤드리스 장면 준비 10 s |
 | 2. P2 2단계 규칙 기반 ①-a + 기본 100회 평가 + 재현성 | ✅ | `rule_oracle` 기본 **100/100** (95% 구간 96%~100%, 평균 6.6 s, [`rule_oracle_base.jsonl`](results/p2/rule_oracle_base.jsonl)), 재현성 10/10 일치([`_repro_summary.json`](results/p2/rule_oracle_base_repro_summary.json)) |
-| 2. P2 3단계 시연 200개 수집 → LeRobot 형식 | 🟡 | 5개 연기 시험·`LeRobotDataset` 로드 통과, 데스크톱 tmux `p2_demos_200`에서 200개 본 수집·변환 실행 중 |
+| 2. P2 3단계 시연 200개 수집 → LeRobot 형식 | ✅ | 200에피소드 · 40,598프레임(30 fps, 132 MB, `~/lerobot_datasets/p2_franka_block_200`), `LeRobotDataset` 로드 검증 완료 |
 | 2. P3 부품 출력 (사용자) | ⏳ | README의 권장 개수·설정대로, 출력 후 캘리퍼스 측정 |
 | 2. P3 웹캠 거치대 · ChArUco 보드 | ⏳ | |
 | 2. 실물 팔 전제 변경 반영 (A안) · 첫날 점검 절차서 | ✅ | 개인 제작 팔(URDF 없음) — AGENTS 2절·01 결정 기록·06 결정 1 갱신, [`P5_CUSTOM_ARM_FIRST_DAY.md`](docs/procedures/P5_CUSTOM_ARM_FIRST_DAY.md) |
