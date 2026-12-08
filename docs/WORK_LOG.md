@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 12:53] P2 2단계 완료 — 규칙 기반 ①-a 100/100 + 재현성 10/10 일치 (by Gemini)
+- 상태: 완료
+- 한 일 / 바꾼 파일: 데스크톱 `--repro 10`(시드 1000000~1000009 × 2회, 225 s) 완료 → **10/10 완전 일치** (`differing_seeds: []`). `results/p2/rule_oracle_base_repro.jsonl`, `results/p2/rule_oracle_base_repro_summary.json` 수집, `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 2단계 ✅·`PROGRESS.md` 갱신.
+- 다음 할 일: P2 3단계 — 시연 200개 수집(`isaac/record_demos.py`, 학습 시드 0~ + 접근 높이·경유점 소폭 무작위화) → LeRobot 0.7.1 형식 변환(`convert_to_lerobot.py`, `lerobot` conda 환경 분리) → `lerobot-dataset-viz` 확인.
+
 ## [2026-12-08 12:48] P2 2단계 — 규칙 기반 ①-a 기본 조건 100/100 달성 · 재현성 시험 실행 중 (by Gemini)
 - 상태: 진행 중
 - 한 일 / 바꾼 파일: 데스크톱 `evaluate.py --headless --method rule_oracle --condition base` 완료 확인 → **100/100** (95% 구간 96%~100%, 잡기 100/100, 실패 0, 평균 사이클 6.6 s, 총 1089 s). `results/p2/rule_oracle_base.jsonl` 수집 및 `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 2단계·`PROGRESS.md` 갱신. 데스크톱 tmux `p2_repro`에서 `--repro 10`(시드 10개 × 2회, 로그 `~/isaac_runs/eval_rule_base_repro.log`) 실행 시작.
