@@ -43,6 +43,11 @@ part:
   density_kg_m3: 1240.0    # PLA (100% 채움 가정 — 실물 무게를 재면 바꾼다)
   drop_clearance_m: 0.002  # 놓을 때 테이블과 겹치지 않게 살짝 띄운다 (0.5 mm는 착지 때 1 mm 미끄러짐)
   color_rgb: [0.95, 0.55, 0.10]
+  distractor_pool_per_type: 3   # 방해물 조건(최대 3개, 중복 허용)용 사전 생성 풀
+  distractor_colors_rgb:
+    disc: [0.25, 0.70, 0.35]
+    washer: [0.75, 0.75, 0.78]
+    rod: [0.75, 0.25, 0.30]
 
 camera:   # 고정 탑뷰 (06 문서 2절): 테이블 위 60 cm, 640×480
   position_table_m: [0.0, -0.08, 0.60]   # 영역 A와 트레이가 함께 보이게 y를 트레이 쪽으로 조금 옮김

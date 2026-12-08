@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-08 15:56] P2 5단계 준비 — 방해물(distractors) 조건 장면·판정 연동 구현 (by Gemini)
+- 상태: 구현 완료 (Isaac 실행 검증은 200개 수집 종료 후)
+- 한 일 / 바꾼 파일: `config/p2.yaml`(방해물 색상·풀 크기 3), `isaac/scene.py`(`build(with_distractors=True)` 시 `disc`·`washer`·`rod` 각 3개 풀을 카메라 밖 대기 선반에 생성, `apply_episode`에서 활성 방해물 배치·미사용분 회수), `isaac/episode_runner.py`(활성 방해물 궤적 기록 → `judge_episode(..., distractor_xyz=...)`로 `WRONG_OBJECT` 판정 연동), `isaac/evaluate.py`(`--condition distractors` 활성화).
+- 남은 이슈: 데스크톱 `p2_demos_200` 실행 중이라 Isaac 방해물 장면 실행 검증은 수집 종료 후 수행 (미검증).
+- 다음 할 일: ① 데스크톱 `p2_demos_200` 완료 확인 → 3단계 마무리 ② P2 4단계 ACT 학습·평가 ③ 5단계 나머지 조건(`lighting`, `distractors`, `unseen_placement`) 평가.
+
 ## [2026-12-08 15:52] P2 4단계 준비 — ACT 추론 서버·Isaac 평가 연동 구현 (by Gemini)
 - 상태: 진행 중 (데스크톱 시연 200개 수집 완료 대기)
 - 한 일 / 바꾼 파일: `p2core/act_protocol.py` + 테스트 `test_act_protocol.py`(로컬 TCP 바이너리 프로토콜), `act_server.py`(conda `lerobot` 환경에서 LeRobot 0.7.1 `ACTPolicy` + `make_pre_post_processors` GPU 추론·지연 ms 측정), `isaac/act_policy.py`(30 Hz 클라이언트), `isaac/episode_runner.py`·`evaluate.py`(`--method act`, `--policy-ckpt`, 성공 시 조기 종료 지원). `rule_oracle` 경로는 변경 없음.

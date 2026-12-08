@@ -58,6 +58,9 @@ def run_episode(
     rest_z = tray.floor_z_m + part.half_height_m
     max_steps = int(round(ec["time_limit_s"] / dt))
     traj = [start]
+    distractor_trajs: dict[str, list[np.ndarray]] = {
+        name: [scene.prim_pose_table(prim)] for name, prim in scene.active_distractors.items()
+    }
     phase_log = [(0.0, policy.phase)]
     frames: list[np.ndarray] = []
     done_at: float | None = None
@@ -68,6 +71,8 @@ def run_episode(
         sim_app.update()
         pose_now = scene.part_pose_table(ep.target.part)
         traj.append(pose_now)
+        for dname, dprim in scene.active_distractors.items():
+            distractor_trajs[dname].append(scene.prim_pose_table(dprim))
         if policy.phase != phase_log[-1][1]:
             phase_log.append((round(i * dt, 3), policy.phase))
         if frame_every and i % frame_every == 0:
@@ -91,13 +96,18 @@ def run_episode(
                 for _ in range(post_done_steps):
                     sim_app.update()
                     traj.append(scene.part_pose_table(ep.target.part))
+                    for dname, dprim in scene.active_distractors.items():
+                        distractor_trajs[dname].append(scene.prim_pose_table(dprim))
             break
 
     traj_arr = np.asarray(traj)
+    distractor_arrs = {k: np.asarray(v) for k, v in distractor_trajs.items()} if distractor_trajs else None
     final_xyz = table_to_world(*traj_arr[-1, :3], area)
     fingers_open = bool(np.all(policy.finger_positions_m() >= ec["gripper_open_min_m"]))
     away = float(np.linalg.norm(policy.grasp_point_world() - final_xyz)) >= ec["gripper_clear_min_m"]
-    outcome = judge_episode(traj_arr, 2.0 * part.half_height_m, tray_region(cfg), fingers_open and away)
+    outcome = judge_episode(
+        traj_arr, 2.0 * part.half_height_m, tray_region(cfg), fingers_open and away, distractor_xyz=distractor_arrs
+    )
     return EpisodeResult(
         outcome=outcome,
         duration_s=round(done_at if done_at is not None else len(traj_arr) * dt, 3),

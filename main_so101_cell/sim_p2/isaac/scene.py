@@ -54,12 +54,14 @@ class P2Scene:
         self.cfg = cfg
         self.area_center = tuple(cfg["work_area"]["center_world_m"])
         self.parts: dict[str, PartPrim] = {}
+        self.distractor_pool: dict[str, list[PartPrim]] = {}
+        self.active_distractors: dict[str, PartPrim] = {}
         self.robot: Articulation | None = None
         self.key_light: DistantLight | None = None
         self.camera_sensor: CameraSensor | None = None
 
     # ---------- 만들기 (play 전에 한 번) ----------
-    def build(self) -> None:
+    def build(self, with_distractors: bool = False) -> None:
         phys = self.cfg["physics"]
         SimulationManager.setup_simulation(dt=phys["dt_s"], device=phys["device"])
         stage_utils.create_new_stage(template="empty")  # 기본 조명·바닥이 섞이지 않게 빈 장면에서 시작
@@ -68,6 +70,8 @@ class P2Scene:
         self._build_lights()
         self._build_robot()
         self._build_part("block")
+        if with_distractors:
+            self._build_distractor_pool()
         self._build_camera()
 
     def _build_table(self) -> None:
@@ -114,10 +118,13 @@ class P2Scene:
                   reset_xform_op_properties=True)
         self.robot = Articulation(rc["prim_path"])
 
-    def _build_part(self, name: str) -> None:
+    def _build_part(
+        self, name: str, prim_name: str | None = None, color_rgb: list[float] | None = None,
+        start_world: np.ndarray | None = None, register_target: bool = True,
+    ) -> PartPrim:
         pc = self.cfg["part"]
         mesh = load_centered_mesh(REPO_ROOT / pc["stl_dir"] / f"{name}.stl")
-        path = f"{PART_ROOT}/{name}"
+        path = f"{PART_ROOT}/{prim_name or name}"
         stage = stage_utils.get_current_stage(backend="usd")
         UsdGeom.Xform.Define(stage, path)
         geom = UsdGeom.Mesh.Define(stage, f"{path}/mesh")
@@ -125,14 +132,41 @@ class P2Scene:
         geom.CreateFaceVertexCountsAttr(Vt.IntArray([3] * len(mesh.faces)))
         geom.CreateFaceVertexIndicesAttr(Vt.IntArray([int(i) for i in mesh.faces.reshape(-1)]))
         geom.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)  # 각진 부품: 부드럽게 만들지 않는다
-        self._bind_color(stage, geom.GetPrim(), f"{path}/material", pc["color_rgb"])
+        self._bind_color(stage, geom.GetPrim(), f"{path}/material", color_rgb or pc["color_rgb"])
 
         collider = GeomPrim(f"{path}/mesh", apply_collision_apis=True)
-        collider.set_collision_approximations("convexHull")  # block·disc는 볼록. washer·rod 추가 때 다시 정한다
+        collider.set_collision_approximations("convexHull")
+        half_h = float(mesh.size_m[2]) / 2.0
         # 처음 위치를 작업 영역 중심 위로 둔다 (원점에 두면 로봇 받침과 겹친 채로 물리가 시작된다)
-        start = table_to_world(0.0, 0.0, float(mesh.size_m[2]) / 2.0 + pc["drop_clearance_m"], self.area_center)
+        start = start_world if start_world is not None else table_to_world(
+            0.0, 0.0, half_h + pc["drop_clearance_m"], self.area_center
+        )
         rigid = RigidPrim(path, densities=pc["density_kg_m3"], positions=[start.tolist()], reset_xform_op_properties=True)
-        self.parts[name] = PartPrim(path, rigid, float(mesh.size_m[2]) / 2.0)
+        part_prim = PartPrim(path, rigid, half_h)
+        if register_target:
+            self.parts[name] = part_prim
+        return part_prim
+
+    def _build_distractor_pool(self) -> None:
+        """방해물 조건(P2 5단계): 카메라·로봇 밖 대기 선반에 방해물 풀을 미리 생성한다."""
+        pc = self.cfg["part"]
+        pool_n = int(pc.get("distractor_pool_per_type", 3))
+        colors = pc.get("distractor_colors_rgb", {})
+        # 카메라 시야·로봇 도달 범위 밖(x=2.0, y=2.0)에 대기 선반 생성
+        Cube("/World/distractor_shelf", sizes=1.0, positions=[2.0, 2.0, -0.02], scales=[1.5, 1.5, 0.04],
+             colors=[[0.3, 0.3, 0.3]])
+        GeomPrim("/World/distractor_shelf", apply_collision_apis=True)
+        slot = 0
+        for ptype in ("disc", "washer", "rod"):
+            self.distractor_pool[ptype] = []
+            for k in range(pool_n):
+                park = np.array([1.6 + 0.12 * (slot % 5), 1.6 + 0.12 * (slot // 5), 0.01], dtype=np.float64)
+                prim = self._build_part(
+                    ptype, prim_name=f"distractor_{ptype}_{k}",
+                    color_rgb=colors.get(ptype), start_world=park, register_target=False,
+                )
+                self.distractor_pool[ptype].append(prim)
+                slot += 1
 
     @staticmethod
     def _bind_color(stage, prim, mat_path: str, rgb: list[float]) -> None:
@@ -176,8 +210,37 @@ class P2Scene:
         """시드로 만든 초기 상태를 장면에 옮긴다: 로봇 기본 자세, 부품 자세, 조명."""
         self.robot.reset_to_default_state()
         self.robot.set_dof_position_targets(self.robot.get_dof_positions())
+        self.active_distractors = {}
         if ep.distractors:
-            raise NotImplementedError("방해물 조건은 아직 장면에 없다 (P2 5단계에서 추가)")
+            if not self.distractor_pool:
+                raise RuntimeError("방해물 조건을 쓰려면 scene.build(with_distractors=True)로 생성해야 한다")
+            used_per_type: dict[str, int] = {}
+            for idx, d in enumerate(ep.distractors):
+                k = used_per_type.get(d.part, 0)
+                used_per_type[d.part] = k + 1
+                prim = self.distractor_pool[d.part][k]
+                dz = prim.half_height_m + self.cfg["part"]["drop_clearance_m"]
+                dpos = table_to_world(d.pose.x_m, d.pose.y_m, dz, self.area_center)
+                prim.rigid.set_world_poses(positions=[dpos.tolist()], orientations=[yaw_quat_wxyz(d.pose.yaw_rad).tolist()])
+                prim.rigid.set_velocities(linear_velocities=[[0.0, 0.0, 0.0]], angular_velocities=[[0.0, 0.0, 0.0]])
+                self.active_distractors[f"{d.part}_{idx}"] = prim
+            # 쓰지 않는 풀 부품은 대기 선반으로 돌려놓는다
+            slot = 0
+            for ptype, prims in self.distractor_pool.items():
+                used_n = used_per_type.get(ptype, 0)
+                for prim in prims[used_n:]:
+                    park = [1.6 + 0.12 * (slot % 5), 1.6 + 0.12 * (slot // 5), prim.half_height_m + 0.002]
+                    prim.rigid.set_world_poses(positions=[park], orientations=[[1.0, 0.0, 0.0, 0.0]])
+                    prim.rigid.set_velocities(linear_velocities=[[0.0, 0.0, 0.0]], angular_velocities=[[0.0, 0.0, 0.0]])
+                    slot += 1
+        elif self.distractor_pool:
+            slot = 0
+            for prims in self.distractor_pool.values():
+                for prim in prims:
+                    park = [1.6 + 0.12 * (slot % 5), 1.6 + 0.12 * (slot // 5), prim.half_height_m + 0.002]
+                    prim.rigid.set_world_poses(positions=[park], orientations=[[1.0, 0.0, 0.0, 0.0]])
+                    prim.rigid.set_velocities(linear_velocities=[[0.0, 0.0, 0.0]], angular_velocities=[[0.0, 0.0, 0.0]])
+                    slot += 1
         part = self.parts[ep.target.part]
         p = ep.target.pose
         z = part.half_height_m + self.cfg["part"]["drop_clearance_m"]
@@ -192,7 +255,10 @@ class P2Scene:
 
     def part_pose_table(self, name: str = "block") -> np.ndarray:
         """부품 자세 (7,) = 테이블 좌표 xyz (m) + 쿼터니언 wxyz. 판정(`judge.py`) 입력과 같은 형태."""
-        pos, quat = self.parts[name].rigid.get_world_poses()
+        return self.prim_pose_table(self.parts[name])
+
+    def prim_pose_table(self, prim: PartPrim) -> np.ndarray:
+        pos, quat = prim.rigid.get_world_poses()
         pos = pos.numpy()[0] - np.asarray(self.area_center)
         return np.concatenate([pos, quat.numpy()[0]])
 
