@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 16:05] P2 결과 비교·McNemar 리포트 스크립트 구현 (by Gemini)
+- 상태: 완료
+- 한 일 / 바꾼 파일: `p2core/report.py` + 테스트 `test_report.py`(`results/p2/*.jsonl` 자동 집계, `*_repro.jsonl` 제외, 4조건 성공률 매트릭스·실패 유형 상세 표·기준 방식 대비 같은 시드 McNemar 정확 검정 표 자동 생성). 실제 `results/p2`에서 실행 확인(`rule_oracle` base 100/100 출력).
+- 다음 할 일: 데스크톱 `p2_demos_200` 수집 완료 대기(그사이 P5 ESP32 센서 읽기 스케치 초안 가능).
+
 ## [2026-12-08 15:56] P2 5단계 준비 — 방해물(distractors) 조건 장면·판정 연동 구현 (by Gemini)
 - 상태: 구현 완료 (Isaac 실행 검증은 200개 수집 종료 후)
 - 한 일 / 바꾼 파일: `config/p2.yaml`(방해물 색상·풀 크기 3), `isaac/scene.py`(`build(with_distractors=True)` 시 `disc`·`washer`·`rod` 각 3개 풀을 카메라 밖 대기 선반에 생성, `apply_episode`에서 활성 방해물 배치·미사용분 회수), `isaac/episode_runner.py`(활성 방해물 궤적 기록 → `judge_episode(..., distractor_xyz=...)`로 `WRONG_OBJECT` 판정 연동), `isaac/evaluate.py`(`--condition distractors` 활성화).
