@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 12:58] P2 3단계 진행 — 시연 수집·LeRobot 변환 스크립트 구현 및 연기 시험 (by Gemini)
+- 상태: 진행 중
+- 한 일 / 바꾼 파일: `config/p2.yaml`(`demo_collection` 절), 순수 모듈 `p2core/demo_format.py` + 테스트 `test_demo_format.py`, 데스크톱 수집기 `isaac/record_demos.py`(학습 시드 0~ · 30 Hz · 궤적 소폭 무작위화 · 성공 에피소드만 `.npz` 저장 · 중단 재개 지원), `convert_to_lerobot.py`(conda `lerobot` 환경에서 LeRobot 0.7.1 데이터셋 생성).
+- 다음 할 일: ① 데스크톱 pytest + 5개 연기 시험(`record_demos.py` → `convert_to_lerobot.py` → `lerobot-dataset-viz`) 검증 ② 통과하면 tmux에서 200개 본 수집 → LeRobot 변환.
+
 ## [2026-12-08 12:53] P2 2단계 완료 — 규칙 기반 ①-a 100/100 + 재현성 10/10 일치 (by Gemini)
 - 상태: 완료
 - 한 일 / 바꾼 파일: 데스크톱 `--repro 10`(시드 1000000~1000009 × 2회, 225 s) 완료 → **10/10 완전 일치** (`differing_seeds: []`). `results/p2/rule_oracle_base_repro.jsonl`, `results/p2/rule_oracle_base_repro_summary.json` 수집, `docs/06_P2_EXPERIMENT_DESIGN.md` 9절 2단계 ✅·`PROGRESS.md` 갱신.
