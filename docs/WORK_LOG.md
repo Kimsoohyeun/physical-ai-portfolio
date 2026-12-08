@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-08] SO-101 팔로워 무응답 원인 — Waveshare 보드 1개 문제 (by Claude, 노트북)
+- 상태: 진행 중 (사용자 하드웨어 점검)
+- 증상: `lerobot-calibrate --robot.type=so101_follower` → "Missing motor IDs 1~6, found {}".
+- 확인 (읽기 전용 스캔·전압 읽기, 팔 움직임 없음): 보드 `5B61034266`은 리더에 꽂았을 때도, 팔로워(12 V)로 바꿔 꽂았을 때도 1 Mbaud에서 ID 1~6(모델 777 = STS3215) 응답, 팔로워에서 전압 12.2 V. 보드 `5B3D042175`은 어느 팔에 꽂아도 19.2k~1M 모든 속도에서 무응답 → **팔·어댑터·드라이버가 아니라 보드 `5B3D042175`(또는 그 점퍼·커넥터) 문제.**
+- 남은 이슈: ENV_LOCK의 보드↔팔 표는 바꿔 꽂기 전 기준. 리더는 ID 1~6 이미 설정됨(`setup-motors` 불필요).
+- 다음 할 일: 문제 보드 점퍼를 정상 보드와 같게, 다른 3핀 커넥터 시도, 점퍼 캡 교환 → 그래도 안 되면 보드 교체 요청. 그동안 정상 보드로 팔로워·리더 캘리브레이션을 하나씩 진행 가능.
+
 ## [2026-12-08] 노트북(Windows) LeRobot 설치 — SO-101 실물 연결 준비 (by Claude, 노트북)
 - 상태: 완료 (팔 연결 전)
 - 한 일: conda 환경 `lerobot`(conda-forge만, Python 3.12, ffmpeg 9.1) + PyTorch 2.15.0+cu132(CUDA True) + LeRobot 0.7.1 소스(데스크톱과 같은 커밋) `[feetech,core_scripts]` → `lerobot-find-port`·`calibrate`·`teleoperate`·`record` 실행 파일 확인. `ENV_LOCK.md` 1절에 기록.
