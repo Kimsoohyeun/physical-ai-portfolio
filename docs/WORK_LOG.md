@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08] SO-101 캘리브레이션 백업 · 진단 도구 (by Claude, 노트북)
+- 상태: 진행 중
+- 할 일: 캘리브레이션 json 2개를 `main_so101_cell/real_so101/calibration/`에 백업, 읽기 전용 진단 스크립트(버스 스캔·전압·통신 품질)를 `real_so101/tools/so101_diag.py`로 정리 + README
+- 다음 단계: 복사·정리 → 실행 확인 → 커밋·push
+
 ## [2026-12-08 19:48] SO-101 첫 텔레옵 성공 (by Claude, 노트북 · 실행은 사용자)
 - 상태: 완료
 - 명령(사용자 실행): `lerobot-teleoperate --robot.type=so101_follower --robot.port=COM7 --robot.id=follower_arm --robot.max_relative_target=10 --teleop.type=so101_leader --teleop.port=COM6 --teleop.id=leader_arm`
