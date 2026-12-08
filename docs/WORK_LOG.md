@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 15:52] P2 4단계 준비 — ACT 추론 서버·Isaac 평가 연동 구현 (by Gemini)
+- 상태: 진행 중 (데스크톱 시연 200개 수집 완료 대기)
+- 한 일 / 바꾼 파일: `p2core/act_protocol.py` + 테스트 `test_act_protocol.py`(로컬 TCP 바이너리 프로토콜), `act_server.py`(conda `lerobot` 환경에서 LeRobot 0.7.1 `ACTPolicy` + `make_pre_post_processors` GPU 추론·지연 ms 측정), `isaac/act_policy.py`(30 Hz 클라이언트), `isaac/episode_runner.py`·`evaluate.py`(`--method act`, `--policy-ckpt`, 성공 시 조기 종료 지원). `rule_oracle` 경로는 변경 없음.
+- 다음 할 일: ① 데스크톱 `p2_demos_200` 완료 확인 → `LeRobotDataset` 검증 → 06 문서 9절 3단계 ✅ ② `lerobot-train`으로 P2 ACT 학습(2k 시험 학습 후 80k 본 학습) ③ `act_server.py` + `evaluate.py --method act --condition base` 100회 평가.
+
 ## [2026-12-08 15:34] Antigravity 전용 규칙 `GEMINI.md` 추가 (by Gemini)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `GEMINI.md` 신설 (`AGENTS.md` 참조, 도구 승인 요약 한국어 고정, 토큰·할당량 잔여 80%/50%/20% 알림 규칙). 데스크톱 tmux `p2_demos_200` 시연 200개 수집은 백그라운드 계속 진행 중.

@@ -33,8 +33,14 @@ def tray_region(cfg: dict) -> TrayRegion:
     return TrayRegion(cx, cy, hx, hy, floor_z_m=0.0)
 
 
-def run_episode(sim_app, scene, policy, ep: EpisodeConfig, cfg: dict, frame_every: int = 0) -> EpisodeResult:
-    """frame_every > 0 이면 그 스텝 간격으로 탑뷰 RGB를 모은다 (영상·확인용)."""
+def run_episode(
+    sim_app, scene, policy, ep: EpisodeConfig, cfg: dict, frame_every: int = 0, early_success_stop: bool = False
+) -> EpisodeResult:
+    """frame_every > 0 이면 그 스텝 간격으로 탑뷰 RGB를 모은다 (영상·확인용).
+
+    early_success_stop=True(ACT 등 자체 DONE 신호가 없는 정책용)이면 부품이 트레이 안에
+    놓이고 그리퍼가 열려 떨어진 상태가 감지될 때 `done_at`을 기록한다.
+    """
     dt = cfg["physics"]["dt_s"]
     ec = cfg["episode"]
     scene.apply_episode(ep)
@@ -48,6 +54,8 @@ def run_episode(sim_app, scene, policy, ep: EpisodeConfig, cfg: dict, frame_ever
     place_world = table_to_world(tray_c[0], tray_c[1], part.half_height_m, area)
     policy.reset(table_to_world(*start[:3], area), ep.target.pose.yaw_rad, place_world)
 
+    tray = tray_region(cfg)
+    rest_z = tray.floor_z_m + part.half_height_m
     max_steps = int(round(ec["time_limit_s"] / dt))
     traj = [start]
     phase_log = [(0.0, policy.phase)]
@@ -58,7 +66,8 @@ def run_episode(sim_app, scene, policy, ep: EpisodeConfig, cfg: dict, frame_ever
         if done_at is None and not policy.failed:
             policy.step(dt)
         sim_app.update()
-        traj.append(scene.part_pose_table(ep.target.part))
+        pose_now = scene.part_pose_table(ep.target.part)
+        traj.append(pose_now)
         if policy.phase != phase_log[-1][1]:
             phase_log.append((round(i * dt, 3), policy.phase))
         if frame_every and i % frame_every == 0:
@@ -67,6 +76,15 @@ def run_episode(sim_app, scene, policy, ep: EpisodeConfig, cfg: dict, frame_ever
                 frames.append(img)
         if done_at is None and policy.done:
             done_at = i * dt
+        elif early_success_stop and done_at is None and i % 12 == 0:
+            in_tray = tray.contains(float(pose_now[0]), float(pose_now[1]))
+            resting = abs(float(pose_now[2]) - rest_z) <= 0.005
+            if in_tray and resting:
+                cur_xyz = table_to_world(*pose_now[:3], area)
+                f_open = bool(np.all(policy.finger_positions_m() >= ec["gripper_open_min_m"]))
+                f_away = float(np.linalg.norm(policy.grasp_point_world() - cur_xyz)) >= ec["gripper_clear_min_m"]
+                if f_open and f_away:
+                    done_at = i * dt
         if (done_at is not None and i * dt >= done_at + post_done_steps * dt) or policy.failed:
             # 실패해도 부품이 떨어져 멈출 시간을 조금 준 뒤 판정한다
             if policy.failed:
