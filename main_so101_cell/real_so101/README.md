@@ -1,0 +1,56 @@
+# real_so101 — 실물 SO-101 (리더·팔로워) 운용
+
+실물 SO-101 세트(개인이 출력·조립)를 LeRobot으로 쓰기 위한 캘리브레이션 백업과 진단 도구.
+환경: 노트북 Windows conda `lerobot` (LeRobot 0.7.1, `ENV_LOCK.md` 1절).
+
+## 장비 표 (12.08 확인)
+
+| 팔 | 어댑터 | 보드 시리얼 | LeRobot id |
+|---|---|---|---|
+| 리더 (흰 팔, 손잡이·방아쇠) | **6 V 3 A** | `5B61034266` | `leader_arm` (`so101_leader`) |
+| 팔로워 (검은 팔, 그리퍼) | **12 V 5 A** ("팔로워암" 라벨) | `5B3D046653` | `follower_arm` (`so101_follower`) |
+
+- Waveshare 보드는 입력 전압을 그대로 서보로 넘긴다 → **어댑터를 바꿔 꽂지 않는다.**
+- 점퍼는 B(USB) 쪽. 불량 보드 `5B3D042175`(서보 무응답)는 쓰지 않는다.
+- COM 번호는 다시 꽂으면 바뀐다 → 시리얼 번호로 찾는다:
+  `C:\Users\Admin\miniconda3\envs\lerobot\python.exe -m serial.tools.list_ports -v`
+
+## 매일 시작할 때
+
+1. 두 팔 클램프 고정 → 어댑터(12 V 팔로워 / 6 V 리더) → USB
+2. 위 명령으로 COM 번호 확인
+3. 텔레옵 (**팔로워가 실제로 움직인다 — 사용자가 실행**, 비상 정지 = Ctrl+C 또는 12 V 어댑터 뽑기):
+   ```
+   lerobot-teleoperate --robot.type=so101_follower --robot.port=<팔로워 COM> --robot.id=follower_arm --robot.max_relative_target=10 --teleop.type=so101_leader --teleop.port=<리더 COM> --teleop.id=leader_arm
+   ```
+   "Press ENTER to use provided calibration file…"이 나오면 **그냥 Enter** (`c`는 새로 캘리브레이션).
+
+## 캘리브레이션 백업 (`calibration/`)
+
+LeRobot 캐시 폴더와 같은 구조로 복사해 두었다 (12.08, 기준 자세: 위팔 수직·아래팔 수평·손목 일직선).
+
+| 파일 | 캐시 위치 |
+|---|---|
+| `calibration/robots/so_follower/follower_arm.json` | `~/.cache/huggingface/lerobot/calibration/robots/so_follower/` |
+| `calibration/teleoperators/so_leader/leader_arm.json` | `~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/` |
+
+- **다시 캘리브레이션이 필요한 때:** 관절 나사를 풀어 분해·재조립, 서보 교체, 세게 부딪혀 기어가 튐. USB·어댑터를 뺐다 꽂거나 클램프를 풀었다 고정하는 것은 필요 없다.
+- **다른 PC에서 쓸 때:** 위 두 파일을 그 PC의 캐시 위치로 복사한다 (다시 캘리브레이션하지 않는다).
+- 새로 캘리브레이션하면 이 폴더도 다시 복사해 커밋한다 (모터 안의 값과 파일이 같아야 한다).
+
+## 진단 도구 (`tools/so101_diag.py`, 읽기 전용 — 팔이 움직이지 않는다)
+
+```
+python tools/so101_diag.py scan COM6      # 통신 속도별로 응답한 모터 ID (정상: 1000000 baud에서 {1..6: 777})
+python tools/so101_diag.py voltage COM6   # 서보 전압 → 6 V면 리더, 12 V면 팔로워
+python tools/so101_diag.py link COM6      # 위치 200번 읽기 실패 횟수 → 케이블 접촉
+```
+
+| 증상 | 먼저 볼 것 |
+|---|---|
+| `Missing motor IDs 1~6`, 어떤 속도에서도 무응답 | 어댑터 전원 → 점퍼 B → 보드↔베이스 서보 케이블 → 보드를 정상 보드와 바꿔 끼워 보기 |
+| 일부 모터만 무응답 | 그 모터 앞뒤 케이블 (데이지 체인) |
+| `Failed to enable torque ... timed out` (가끔) | `link`가 200/200이면 일시적 → 다시 실행 |
+| 캘리브레이션 범위가 0~4095에 붙음 (wrist_roll 제외) | 첫 Enter 때 기준 자세가 아니었음 → `c`로 다시 |
+
+하드웨어가 있어야 돌아가므로 pytest 대상이 아니다.
