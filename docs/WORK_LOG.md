@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-08] 노트북(Windows) LeRobot 설치 — SO-101 실물 연결 준비 (by Claude, 노트북)
+- 상태: 완료 (팔 연결 전)
+- 한 일: conda 환경 `lerobot`(conda-forge만, Python 3.12, ffmpeg 9.1) + PyTorch 2.15.0+cu132(CUDA True) + LeRobot 0.7.1 소스(데스크톱과 같은 커밋) `[feetech,core_scripts]` → `lerobot-find-port`·`calibrate`·`teleoperate`·`record` 실행 파일 확인. `ENV_LOCK.md` 1절에 기록.
+- 확인한 하드웨어: 어댑터 **12 V 5 A = 팔로워(검은 팔)**, **6 V 3 A = 리더(흰 팔)** — 바꿔 꽂지 않기. 점퍼 위치(B = USB)는 사진으로 확정 못 해 사용자 확인 대기.
+- 주의: `lerobot-find-port`는 `--help`를 받지 않고 바로 대화형으로 실행된다(EOF로 종료, 장치 없음).
+- 다음 할 일: 보드 2개 USB 연결 → `lerobot-find-port`로 COM 포트 → 캘리브레이션(사용자가 팔을 잡고).
+
 ## [2026-12-08 18:49] 실물 = SO-101 확인 → 계획 문서 전제 수정 (by Claude, 노트북)
 - 상태: 완료
 - 결정 (사용자): 실물은 개인이 출력·조립한 **SO-101 리더·팔로워 세트**(사진 확인: 흰 리더 손잡이·트리거, 검은 팔로워, Waveshare Bus Servo Adapter (A), 어댑터 2개 중 하나 "팔로워암" 라벨, 클램프 2, USB 카메라). **A안 유지** — 시뮬도 공식 SO-101 URDF, 핵심 질문 "실물 50 vs 실물 50 + 시뮬 200". **개인 단독 프로젝트.**
