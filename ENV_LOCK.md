@@ -33,6 +33,7 @@
 | Docker | 없음 | `docker --version` |
 | LeRobot (Windows, 12.08) | **0.7.1**, 소스 설치 `C:\Users\Admin\tools\lerobot` (데스크톱과 같은 커밋 `v0.7.0-66-g56d1c5b18`), `pip install -e ".[feetech,core_scripts]"` — SO-101 실물 연결용 | `lerobot.__version__`, `git describe --tags` |
 | LeRobot conda 환경 (Windows) | `lerobot` (Miniconda 26.9.4, **conda-forge만** — defaults 약관 회피): Python 3.12, ffmpeg 9.1, PyTorch **2.15.0+cu132** (cu132 인덱스, `cuda.is_available()` = True), torchvision 0.29.2+cu132, torchcodec 0.17.0+cpu, rustypot 1.16.0, pyserial 3.5 | `python -c "import ..."` |
+| SO-101 보드 ↔ 팔 (12.08, USB 하나씩 빼서 확인) | **팔로워(검은 팔, 12 V)** = 시리얼 `5B3D042175` → COM5 / **리더(흰 팔, 6 V)** = 시리얼 `5B61034266` → COM6. 둘 다 WCH CH343(1A86:55D3). COM 번호는 다시 꽂으면 바뀔 수 있다 → 시리얼 번호로 다시 맞춘다 | `python -m serial.tools.list_ports -v` |
 
 ## 2. 데스크톱 — Ryzen 5600X + RTX 4070 Ti Super 16 GB (Isaac Sim, SDG, 학습)
 
