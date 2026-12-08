@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-08 16:12] P5 실물 셀 1단계 — ESP32 센서 읽기 전용 스케치·안전 배선·MQTT 파서 작성 (by Gemini)
+- 상태: 완료 (실물 ESP32 업로드·센서 동작은 사용자가 배선 점검 후 직접 검증)
+- 한 일 / 바꾼 파일: `main_so101_cell/cell_esp32/` 신설 — `README.md`(E18-D80NK 3.3V 출력 전압 사전 측정 경고, 핀 배치, MQTT 스키마, Arduino IDE 업로드 절차), `esp32_sensors_readonly/esp32_sensors_readonly.ino`(서보/PWM 출력 없는 100% 읽기 전용, E18-D80NK 디바운스 + VL53L0X mm 읽기 + 시리얼/MQTT JSON), `secrets.example.h`, `.gitignore`(`secrets.h` 추가), `sensor_schema.py` + 테스트 `test_sensor_schema.py`.
+- 다음 할 일: 데스크톱 `p2_demos_200` 시연 200개 수집 완료 확인 → P2 3단계 마무리 → P2 4단계 ACT 학습.
+
 ## [2026-12-08 16:05] P2 결과 비교·McNemar 리포트 스크립트 구현 (by Gemini)
 - 상태: 완료
 - 한 일 / 바꾼 파일: `p2core/report.py` + 테스트 `test_report.py`(`results/p2/*.jsonl` 자동 집계, `*_repro.jsonl` 제외, 4조건 성공률 매트릭스·실패 유형 상세 표·기준 방식 대비 같은 시드 McNemar 정확 검정 표 자동 생성). 실제 `results/p2`에서 실행 확인(`rule_oracle` base 100/100 출력).

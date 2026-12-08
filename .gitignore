@@ -4,6 +4,7 @@
 *.pem
 *.key
 credentials*.json
+secrets.h
 
 # --- Python ---
 __pycache__/
