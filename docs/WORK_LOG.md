@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-08 19:48] SO-101 첫 텔레옵 성공 (by Claude, 노트북 · 실행은 사용자)
+- 상태: 완료
+- 명령(사용자 실행): `lerobot-teleoperate --robot.type=so101_follower --robot.port=COM7 --robot.id=follower_arm --robot.max_relative_target=10 --teleop.type=so101_leader --teleop.port=COM6 --teleop.id=leader_arm`
+- 측정(LeRobot 요약): 68.8 s, 4,101틱, 실제 **59.6 Hz**(목표 60), 틱당 작업 평균 3.2 ms·최악 4.9 ms(읽기 1.05 / 리더 1.01 / 쓰기 1.11 ms), 예산 초과 0%.
+- 관찰: 끝 무렵 elbow_flex 목표 113.7°가 매 틱 101.5°로 잘림(`max_relative_target` 10°) → 팔로워 팔꿈치가 따라가지 못한 자세(팔로워 범위 끝 또는 하중) 추정, 미확인.
+- 다음 할 일: 카메라 연결·`lerobot-find-cameras` → 실물 셀 배치 → `lerobot-record`로 시연 수집 시험.
+
 ## [2026-12-08] Waveshare 보드 `5B3D042175` 불량 판정 → 교체 보드로 해결 (by Claude, 노트북)
 - 상태: 완료 — 다른 보드 `5B3D046653`(COM7)에서 팔로워 모터 6개 응답·12.1 V, 리더는 `5B61034266`(COM6)·6.2 V. 두 팔 동시 연결 가능 → 텔레옵 준비 완료(사용자 실행).
 - 점검: 점퍼 위치를 정상 보드와 같게 + 점퍼 캡 교환 + 서보 커넥터 반대 자리 → 세 경우 모두 19.2k~1M 무응답. 같은 시각 정상 보드 `5B61034266`은 모터 6개 응답. USB 쪽 CH343은 인식됨 → 서보 신호·전원 쪽 회로 문제로 판단.
