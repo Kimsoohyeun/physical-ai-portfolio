@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-08] Waveshare 보드 `5B3D042175` 불량 판정 (by Claude, 노트북)
+- 상태: 막힘 (교체 대기)
+- 점검: 점퍼 위치를 정상 보드와 같게 + 점퍼 캡 교환 + 서보 커넥터 반대 자리 → 세 경우 모두 19.2k~1M 무응답. 같은 시각 정상 보드 `5B61034266`은 모터 6개 응답. USB 쪽 CH343은 인식됨 → 서보 신호·전원 쪽 회로 문제로 판단.
+- 영향: 캘리브레이션은 두 팔 모두 끝났지만 텔레옵(두 팔 동시 연결)은 보드 2개가 있어야 가능.
+- 다음 할 일: 사용자 — 보드 교체 요청(Waveshare Bus Servo Adapter (A)). 그동안 시뮬(P2 ACT 평가, SO-101 URDF Isaac 셀).
+
 ## [2026-12-08] SO-101 팔로워·리더 캘리브레이션 완료 (by Claude, 노트북)
 - 상태: 완료 (텔레옵은 보드 2개 필요 → 대기)
 - 리더(흰 팔, 정상 보드 COM6, 6.1~6.2 V 확인 후): `--teleop.type=so101_leader --teleop.id=leader_arm` 정상 — pan 985~3008, lift 957~3167, elbow 794~2649, wrist_flex 897~3240, wrist_roll 0~4095, gripper 2033~3499. 파일 `~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/leader_arm.json`(노트북).
