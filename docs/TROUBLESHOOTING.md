@@ -16,6 +16,7 @@
 | LOG-009 | 2026-12-09 | P2 시뮬 / ACT | ACT 50/100, 실패 50개 전부 잡기 실패 | 원인 확인 중 |
 | LOG-010 | 2026-12-09 | SO-101 / 카메라 | USB 카메라가 고정용이 아니라 손목용 | 해결 |
 | LOG-011 | 2026-12-09 | 환경 (Windows) | `--display_data`에서 Rerun 뷰어를 못 찾음 | 해결 |
+| LOG-012 | 2026-12-09 | SO-101 / 녹화 | 토크 시간 초과·폴더 중복·빈 에피소드 오류 | 해결 / 원인 추정 |
 
 ---
 
@@ -93,3 +94,13 @@
 - **원인**: 터미널이 `(base)` 환경이었다. `lerobot-teleoperate.exe`는 전체 경로로 실행해 찾았지만, 그 안에서 띄우는 `rerun.exe`(rerun-sdk 0.44.0, `envs\lerobot\Scripts`)는 PATH에서 찾는다. 전날은 `--display_data`를 쓰지 않아 드러나지 않았다.
 - **해결 조치**: `conda activate lerobot` 후 실행.
 - **결과**: 카메라 2대 + Rerun 표시 텔레옵 111.6 s, 실효 58.93 Hz(목표 60), 틱 작업 평균 5.9 ms·최악 9.5 ms(카메라 없을 때 3.2 ms). 표시(telemetry) 단계 최악 594 ms 한 번.
+
+### [LOG-012] 날짜: 2026-12-09 | 영역: SO-101 / 녹화 (`lerobot-record`)
+- **증상 1**: 녹화 시작 때 `Failed to enable torque after 1 tries on 'wrist_roll' (motor ID 5): Operation timed out`.
+- **검증**: 읽기 전용 점검(`so101_diag.py`) — 6개 모터 12.1~12.2 V, 위치 읽기 300/300 성공 → 배선·접촉 불량 아님. LOG-004(ID 4)와 같은 일시적 실패로 판단. LeRobot은 연결 때 토크 켜기를 1번만 시도한다.
+- **조치 1**: 다시 실행해 통과. 반복되면 손목 카메라 장착 때 건드렸을 수 있는 4·5·6번 사이 커넥터를 확인한다.
+- **증상 2**: 다시 실행하자 `FileExistsError` — 실패한 첫 실행이 팔 연결 전에 데이터 폴더(`meta/info.json`만)를 먼저 만들어 두었다.
+- **조치 2**: 빈 폴더를 지우고 다시 실행. 이어서 녹화할 때는 `--dataset.resume=true`.
+- **증상 3**: 2번째 에피소드가 6.5 s 만에 끝나고, 3번째가 시작하자마자 멈추며 `ValueError: You must add one or several frames with add_frame before calling add_episode`.
+- **원인 (추정)**: 녹화 키 입력(→/n 다음, ←/r 다시, Esc/q 끝)은 pynput **전역** 리스너라 다른 창에서 누른 키도 잡힌다. 프레임이 하나도 없는 에피소드를 끝내면 LeRobot이 빈 에피소드를 저장하려다 오류를 낸다. 앞의 에피소드 2개(30.0 s·6.5 s, 1,095프레임)는 정상 저장·로드 확인.
+- **재발 방지**: 녹화 중에는 다른 창에 글자를 입력하지 않는다.
