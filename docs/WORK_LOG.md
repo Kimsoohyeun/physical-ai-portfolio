@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-09] P2 4단계 — ACT 100회 평가 (by Claude, 데스크톱)
+- 상태: 진행 중
+- 계획: ACT 80k 학습 정상 종료 확인(`ACT_80K_ALL_OK`, 1h20m, L1 0.042) → `act_server.py`(conda `lerobot`) + `evaluate.py --method act` 시드 3개 연기 시험 → 기본 조건 100회 → `report.py`로 rule_oracle vs act McNemar.
+
 ## [2026-12-08] SO-101 캘리브레이션 백업 · 진단 도구 (by Claude, 노트북)
 - 상태: 완료
 - 한 일: `main_so101_cell/real_so101/` 신설 — `calibration/`(LeRobot 캐시와 같은 구조로 `follower_arm.json`·`leader_arm.json` 복사, 원본과 동일 확인), `tools/so101_diag.py`(읽기 전용 `scan`·`voltage`·`link`, 포트만 닫아 토크 쓰기 없음), `README.md`(장비 표, 매일 시작 순서, 다시 캘리브레이션할 때, 증상별 점검). 실행 확인: `--help`, `voltage COM6` → 6.2 V. 저장소 테스트 85개 통과.
