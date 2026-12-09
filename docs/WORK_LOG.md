@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-09] 트러블슈팅 문서·포트폴리오 미디어 폴더 + 규칙 (by Claude, 노트북)
+- 상태: 완료
+- 한 일: `docs/TROUBLESHOOTING.md` 신설(LOG-001~009: 전제 오류, 전원, 보드 불량, 캘리브레이션 2건, 텔레옵 팔꿈치, Windows 환경 2건, ACT 잡기 실패). `docs/media/`(photos·gifs, README 목록·이름·크기 규칙) 신설. `AGENTS.md` 4절에 두 기록을 필수 규칙으로 추가.
+- 다음 할 일: USB 카메라(`USB 2.0 PC Cam`, 인식됨) → `lerobot-find-cameras` → 구도. 실물 블록은 직사각형 블록 후보(크기 확인 후 시뮬 블록도 맞춤).
+
 ## [2026-12-09 17:05] 진행 현황 인포그래픽 갱신 (by Claude, 데스크톱)
 - 상태: 완료
 - 한 일: `docs/images/progress_2026-12-09.png`를 만들었다(원본 HTML `docs/images/src/`, Firefox 헤드리스로 렌더). P2 85%(4단계 완료, 5단계 5/6), 조건별 성공률 막대, 실패 원인 요약, P5 첫 텔레옵을 반영했다. ACT 미지 배치는 "실행 중"으로 표시했다.
