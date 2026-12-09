@@ -21,6 +21,8 @@
 |---|---|---|---|
 | `../images/p2_act_fail_seed1000015.jpg` | 2026-12-09 | 시뮬 ACT 실패 장면 — 잡기 직전 손목이 블록을 가림 (TROUBLESHOOTING LOG-009) | 실패 분석 |
 | `../images/progress_2026-12-09.png` | 2026-12-09 | 진행 현황 인포그래픽 | 진행 보고 |
+| `gifs/2026-12-09_so101_first_pick_place_front_wrist.gif` | 2026-12-09 | 실물 SO-101 첫 집어 옮기기 녹화(텔레옵) — 왼쪽 고정 카메라, 오른쪽 손목 카메라. 24.5 s를 10 s로 빠르게 | 실물 셀 소개, 데이터 수집 |
+| `photos/2026-12-09_so101_pick_place_sequence.jpg` | 2026-12-09 | 같은 날 녹화 2개의 장면 순서(시작 → 집기 → 옮기기 → 놓기) | 데이터 수집 과정 |
 
 ## 아직 저장소 밖에 있는 것 (옮길 후보)
 - 데스크톱 `~/isaac_runs/p2_eval_media/act_base/` — 시뮬 ACT 성공·실패 GIF. 대표 1~2개를 `gifs/`로 복사.
