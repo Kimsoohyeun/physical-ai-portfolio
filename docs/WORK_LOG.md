@@ -5,9 +5,12 @@
 
 ---
 
-## [2026-12-09] P2 4단계 — ACT 100회 평가 (by Claude, 데스크톱)
-- 상태: 진행 중
-- 계획: ACT 80k 학습 정상 종료 확인(`ACT_80K_ALL_OK`, 1h20m, L1 0.042) → `act_server.py`(conda `lerobot`) + `evaluate.py --method act` 시드 3개 연기 시험 → 기본 조건 100회 → `report.py`로 rule_oracle vs act McNemar.
+## [2026-12-09 12:40] P2 4단계 완료 — ACT 기본 조건 100회 50/100 (by Claude, 데스크톱)
+- 상태: 완료
+- 결과: ACT(`p2_act_block_200_80k`, 080000 체크포인트) **50/100 (95% 40~60%)** vs 규칙 기반 100/100. 실패 50개 **전부 GRASP_MISS**, 들어 올린 50개는 모두 성공(평균 6.0 s, 규칙 6.6 s보다 빠름). 같은 시드 McNemar: 규칙만 성공 50, ACT만 성공 0, p=1.8e-15. 추론 1.38 ms. 표 `results/p2/report.md`, 기록 `results/p2/act_base.jsonl`.
+- 실패 분석(관찰, 원인 미확인): 블록 y(트레이 반대쪽 +, 트레이 쪽 −)에 따라 차이 — y > +2 cm 23/29(79%), ±2 cm 14/34, y < −2 cm 13/37(35%). x·yaw 구간별로는 뚜렷한 차이 없음. 실패 GIF: 팔이 블록 근처까지 갔다가 잡지 않고 트레이로 이동(시연 궤적 암기형). 실패 GIF `~/isaac_runs/p2_eval_media/act_base/`.
+- 실행: tmux `p2_act_eval`에서 `~/isaac_runs/run_act_eval.sh`(서버 + 평가, 저장소 밖). 06 문서 9절 4단계 ✅, `PROGRESS`.
+- 다음 할 일: ① 실패 원인 가설 확인(트레이 쪽 블록에서 탑뷰 가림? 시연 분포?) — 손목 카메라·시연 수·체크포인트 비교는 06 문서 8절 결정 3 / 5-② 데이터 양 실험 후보 ② 5단계 나머지 조건(lighting, distractors, unseen_placement) 규칙 기반 + ACT.
 
 ## [2026-12-08] SO-101 캘리브레이션 백업 · 진단 도구 (by Claude, 노트북)
 - 상태: 완료
