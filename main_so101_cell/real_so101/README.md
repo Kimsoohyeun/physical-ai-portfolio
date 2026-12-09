@@ -46,7 +46,7 @@ python tools/so101_preflight.py      # [OK]가 나와야 시작. [NG]면 이유�
 - 두 팔 wrist_roll ±60° 안: -180°와 +180°가 같은 자리라 경계 근처면 반대로 한 바퀴 돌려 한다(`docs/TROUBLESHOOTING.md` LOG-013).
 - 팔로워 서보 온도 45 °C 이하.
 - 팔로워 서보에 남은 옛 목표(Goal_Position)가 현재 위치와 10° 안 — 아니면 토크가 켜지는 순간 옛 목표로 달려간다(LOG-014).
-  [NG]면 토크가 꺼진 상태에서 `python tools/so101_sync_goal.py`(목표만 현재 위치로 맞춤, 사용자 실행) 후 다시 점검.
+  [NG]면 팔로워 12 V를 뺐다 꽂은 뒤 다시 점검. **Goal_Position을 직접 쓰지 않는다** — STS3215는 토크가 꺼져 있어도 목표를 쓰면 토크가 켜진다(LOG-014).
 
 ## 진단 도구 (`tools/so101_diag.py`, 읽기 전용 — 팔이 움직이지 않는다)
 

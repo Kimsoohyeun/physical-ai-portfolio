@@ -80,7 +80,7 @@ def check(
         if gap > MAX_STALE_GOAL_RAW:
             problems.append(
                 f"팔로워 {name}: 서보에 남은 옛 목표가 현재 위치와 {gap * 360 / 4096:.0f}° 차이 "
-                "-> 토크를 켜는 순간 그쪽으로 돈다. so101_sync_goal.py로 목표를 현재 위치에 맞추세요"
+                "-> 토크를 켜는 순간 그쪽으로 돌 수 있다. 팔로워 12 V를 뺐다 꽂아(전원 재인가) 다시 점검하세요"
             )
     for name in JOINTS:
         diff = leader[name] - follower[name]
