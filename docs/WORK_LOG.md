@@ -5,10 +5,10 @@
 
 ---
 
-## [2026-12-09 14:50] 전역 규칙(어드바이저 규칙) 세 기기 공용화 (by Claude, 데스크톱)
-- 상태: 진행 중 — 노트북에서 원본 push 필요
-- 한 일: 비공개 저장소 `Kimsoohyeun/claude-global`을 만들었다(README에 기기별 절차, 지금은 자리 표시 `CLAUDE.md`). 데스크톱 `~/.claude/CLAUDE.md`를 `@~/claude-global/CLAUDE.md` 한 줄로 연결했다. 프로젝트 `CLAUDE.md`의 가이드 경로를 `~/claude-global/guides/robotics.md`로 바꿨고, `MACBOOK_CONTINUE.md` 표를 갱신했다.
-- 다음 할 일: (노트북) README "1) 노트북" 절차로 원본 `CLAUDE.md`·`guides/`를 push한다. (데스크톱) `git -C ~/claude-global pull`. (맥북) clone + 한 줄 연결. 그 뒤 새 세션에서 어드바이저 규칙이 적용됐는지 확인한다.
+## [2026-12-09 14:50] 전역 규칙 공용화 — 보류 (by Claude, 데스크톱)
+- 상태: 보류 (사용자 결정)
+- 한 일: 비공개 저장소 `Kimsoohyeun/claude-global`(README + 자리 표시 파일)만 남겨 두었다. 프로젝트 `CLAUDE.md`·`MACBOOK_CONTINUE.md` 변경과 데스크톱 `~/.claude/CLAUDE.md` 연결은 되돌렸다.
+- 다시 할 때: claude-global README 절차를 따른다.
 
 ## [2026-12-09 14:30] 탑뷰 가림 측정 도구 준비 (by Claude, 데스크톱)
 - 상태: 완료(도구) / 측정 100회는 5단계 끝난 뒤

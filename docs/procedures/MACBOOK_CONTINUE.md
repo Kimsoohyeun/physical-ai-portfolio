@@ -60,8 +60,8 @@ git clone https://github.com/Kimsoohyeun/physical-ai-portfolio.git ~/Project
 
 | 노트북에만 있는 것 | 영향 | 필요하면 |
 |---|---|---|
-| 전역 규칙 `~/.claude/CLAUDE.md`(어드바이저 규칙 포함) | 세 기기 공용 비공개 저장소 `Kimsoohyeun/claude-global`로 옮기는 중(2026-12-09). 노트북에서 원본을 push하기 전까지는 다른 기기에 적용되지 않음 | `claude-global` README 절차: 노트북 = 원본 push, 데스크톱·맥북 = clone + `~/.claude/CLAUDE.md`에 `@~/claude-global/CLAUDE.md` 한 줄. `agy-consult`는 Windows 경로라 노트북 전용 |
-| 로보틱스 가이드 | 같은 저장소 `guides/robotics.md`로 옮김. 프로젝트 `CLAUDE.md`는 `@~/claude-global/guides/robotics.md`를 불러옴 | 위와 같음 |
+| 전역 규칙 `~/.claude/CLAUDE.md` | Gemini(`agy-consult`) 연동 방식, 세부 개발 규칙을 모름. 프로젝트 핵심 규칙은 `AGENTS.md`에 있어 큰 문제 없음 | 노트북의 파일을 맥북 `~/.claude/CLAUDE.md`로 복사. 단 `agy-consult` 부분은 Windows 경로라 맥에서는 그대로 동작하지 않음 |
+| 로보틱스 가이드 `~/.claude/guides/robotics.md` | 프로젝트 `CLAUDE.md`가 불러오려다 파일이 없어 건너뜀. 핵심은 `AGENTS.md`에 옮겨 둠 | 노트북의 파일을 맥북 같은 경로로 복사 |
 | 노트북 Claude의 메모리 | 내용(SO-101 미보유)은 `AGENTS.md`에 이미 있음 | 없음 |
 
 ## 6. 맥북에서 할 만한 일 (지금 단계 기준)
