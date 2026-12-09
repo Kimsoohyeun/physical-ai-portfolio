@@ -29,6 +29,9 @@ MAX_JOINT_DIFF_DEG: float = 15.0  # 관절 각도 차이 한계 (deg) - 시작 �
 MAX_GRIPPER_DIFF_PCT: float = 15.0  # 그리퍼 차이 한계 (0~100 %)
 MAX_WRIST_ROLL_ABS_DEG: float = 60.0  # 손목 회전 |각도| 한계 (deg) - ±180° 경계에서 120° 이상 떨어지게
 MAX_TEMP_C: int = 45  # 서보 온도 한계 (°C) - 평소 25~30 °C, 걸렸을 때 48 °C를 봤다 (12.09)
+# 토크가 꺼져 있어도 서보의 Goal_Position 레지스터는 마지막 명령값을 그대로 갖고 있고, LeRobot은 토크를 켤 때
+# Goal을 현재 위치로 맞추지 않는다. 그래서 둘이 멀면 토크가 켜지는 순간 옛 목표로 달려간다(12.09 wrist_roll).
+MAX_STALE_GOAL_RAW: int = 114  # |Goal - Present| 한계 (원시 단위, 4096 = 360° → 114 ≈ 10°)
 
 
 def open_arm(port: str, cal_file: Path) -> SerialMotorsBus:
@@ -44,20 +47,41 @@ def open_arm(port: str, cal_file: Path) -> SerialMotorsBus:
     return bus
 
 
-def read_arm(port: str, cal_file: Path) -> tuple[dict[str, float], dict[str, int]]:
-    """(관절 각도 deg / 그리퍼 %, 서보 온도 °C)를 읽는다. `disconnect()`는 토크 끄기를 쓰므로 `_close()`만 한다."""
+def read_arm(port: str, cal_file: Path) -> tuple[dict[str, float], dict[str, int], dict[str, int]]:
+    """(관절 각도 deg / 그리퍼 %, 서보 온도 °C, |Goal - Present| 원시 단위)를 읽는다.
+
+    `disconnect()`는 토크 끄기를 쓰므로 `_close()`만 한다.
+    """
     bus = open_arm(port, cal_file)
     try:
         angles = {name: float(bus.read("Present_Position", name)) for name in JOINTS}
         temps = {name: int(bus.read("Present_Temperature", name, normalize=False)) for name in JOINTS}
+        goal_gap = {
+            name: abs(
+                int(bus.read("Goal_Position", name, normalize=False))
+                - int(bus.read("Present_Position", name, normalize=False))
+            )
+            for name in JOINTS
+        }
     finally:
         bus._close()
-    return angles, temps
+    return angles, temps, goal_gap
 
 
-def check(leader: dict[str, float], follower: dict[str, float], f_temps: dict[str, int]) -> list[str]:
+def check(
+    leader: dict[str, float],
+    follower: dict[str, float],
+    f_temps: dict[str, int],
+    f_goal_gap: dict[str, int] | None = None,
+) -> list[str]:
     """어긋난 항목 설명 목록. 비어 있으면 통과."""
     problems: list[str] = []
+    for name, gap in (f_goal_gap or {}).items():
+        if gap > MAX_STALE_GOAL_RAW:
+            problems.append(
+                f"팔로워 {name}: 서보에 남은 옛 목표가 현재 위치와 {gap * 360 / 4096:.0f}° 차이 "
+                "-> 토크를 켜는 순간 그쪽으로 돈다. so101_sync_goal.py로 목표를 현재 위치에 맞추세요"
+            )
     for name in JOINTS:
         diff = leader[name] - follower[name]
         limit = MAX_GRIPPER_DIFF_PCT if name == "gripper" else MAX_JOINT_DIFF_DEG
@@ -81,8 +105,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--follower-port", default="COM7")
     args = parser.parse_args(argv)
 
-    leader, _ = read_arm(args.leader_port, LEADER_CAL)
-    follower, f_temps = read_arm(args.follower_port, FOLLOWER_CAL)
+    leader, _, _ = read_arm(args.leader_port, LEADER_CAL)
+    follower, f_temps, f_goal_gap = read_arm(args.follower_port, FOLLOWER_CAL)
 
     print(f"{'joint':14s} {'leader':>8s} {'follower':>9s} {'diff':>7s}  follower temp")
     for name in JOINTS:
@@ -92,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
             f"  {f_temps[name]} C"
         )
 
-    problems = check(leader, follower, f_temps)
+    problems = check(leader, follower, f_temps, f_goal_gap)
     if problems:
         print("\n[NG] 시작하지 마세요:")
         for p in problems:
