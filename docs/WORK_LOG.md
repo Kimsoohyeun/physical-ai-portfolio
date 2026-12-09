@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-10 00:35] P2 5단계 원본 결과 커밋 (by Claude, 데스크톱)
+- 상태: 완료(원본 기록만) / 보고서·06 문서 갱신은 아직
+- 한 일: `STEP5_DONE`을 확인하고 `results/p2/*_{lighting,distractors,unseen_placement}.jsonl` 6개(각 100회)를 커밋했다. 성공 수: 규칙 기반 조명 100 · 방해물 97 · 미지 배치 98 / ACT 조명 28 · 방해물 10 · 미지 배치 0.
+- 다음 할 일: report 재생성 → 06 문서 9절 5단계·PROGRESS·인포그래픽 숫자 갱신 → 가림 측정(`occlusion_probe.py --n 100`).
+
 ## [2026-12-10 00:22] SO-101 실물 ACT 본 학습 80k 시작 (by Claude, 데스크톱)
 - 상태: 진행 중 (tmux `so101_train`, 약 2.7시간 예상)
 - 한 일: `~/lerobot_runs/so101_act_29ep_80k.sh`를 실행했다. 시험 학습과 같은 설정이고 `--steps=80000 --save_freq=20000 --log_freq=200`만 바꿨다. 출력은 `~/lerobot_runs/outputs/train/so101_act_29ep_80k`, 로그는 `~/lerobot_runs/so101_act_29ep_80k.log`. 끝나면 로그 끝에 `EXIT=` 줄이 찍힌다.
