@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-09 23:55] SO-101 실물 ACT 시험 학습 200스텝 통과 (by Claude, 데스크톱)
+- 상태: 완료
+- 한 일: `lerobot-train --policy.type=act --dataset.repo_id=local/so101_bar_v1_29ep --dataset.root=~/lerobot_datasets/so101_bar_v1_29ep --steps=200 --batch_size=8 --num_workers=4 --seed=1000 --save_freq=200 --env_eval_freq=0`을 돌렸다(P2 시험 학습과 같은 설정). 출력은 `~/lerobot_runs/outputs/train/so101_act_smoke`, 로그는 `~/lerobot_runs/so101_act_smoke.log`. 종료 코드 0, 오류 0건.
+- 결과: 전체 39.5 s, 안정 구간 `0.122 s/step`(8.2 step/s), `data_s 0.001`(AV1 디코딩이 병목이 아님), `mem_gb 3.72`, nvidia-smi 최대 5,199 MiB · GPU 97 %. loss `15.20 → 3.56`(step 50→200). 입력은 state (6,), front·wrist (3,480,640) 둘 다이고, 출력은 action (6,). 52M 파라미터. 체크포인트 저장 확인.
+- 비교: P2(카메라 1대) 0.060 s/step의 약 2배다. 80k 스텝이면 약 2.7시간 걸린다.
+- 다음 할 일: ACT 본 학습(tmux, 스텝 수 결정) → 체크포인트를 노트북으로.
+
 ## [2026-12-09 23:55] 에피소드 6을 뺀 사본 so101_bar_v1_29ep (by Claude, 데스크톱)
 - 상태: 완료
 - 한 일: `lerobot-edit-dataset --operation.type delete_episodes --operation.episode_indices "[6]"`(LeRobot 0.7.1)로 `~/lerobot_datasets/so101_bar_v1_29ep`를 만들었다(189 MB). 원본 `so101_bar_v1`은 그대로 두었다. 결과는 29에피소드 · 14,630프레임(15,138 − 에피소드 6의 508)이다.
