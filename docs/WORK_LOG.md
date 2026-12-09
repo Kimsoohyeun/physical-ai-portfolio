@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-09 21:10] SO-101 손목 카메라 대비 고정 (by Claude, 노트북)
+- 상태: 완료
+- 한 일: 손목 카메라가 뿌연 원인 측정 — 과노출이 아님(녹화 289장 p95 206~207, 포화 0 %), 노출·게인 수동 조절 불가(DSHOW -1). 대비 28/32/36/40 비교 → **32 채택**(포화 0 %, 36부터 29 %). 새 도구 `real_so101/tools/so101_camera.py`(set/check), `so101_preflight.py`에 카메라 확인 추가(`--no-camera`). ENV_LOCK 손목 카메라 행, TROUBLESHOOTING LOG-015, 비교 사진 `docs/media/photos/2026-12-09_wrist_cam_contrast_sweep.jpg`.
+- 확인: `check` NG(28) → `set` → `check` OK(p95 238). 새 프로세스로 다시 열어도 값 유지. 시작 전 점검 전체 실행 — 카메라 통과, 팔은 NG(텔레옵 뒤 처짐·shoulder_lift 옛 목표 55° → 다음 시작 때 12 V 재인가).
+- 남은 이슈: USB 재연결·재부팅 뒤 값 유지 미확인 → 세션마다 `set`.
+- 다음 할 일: 본 시연 50개 — 새 데이터셋 이름, 기준 구도 확인 → 12 V 재인가 → `so101_camera.py set` → 시작 전 점검 [OK] → 녹화.
+
 ## [2026-12-09 20:47] SO-101 시험 녹화 so101_bar_test2 — 집어 옮기기 2개 성공 (by Claude, 노트북 · 실행은 사용자)
 - 상태: 완료 (3개 목표 중 2개)
 - 데이터: `C:\Users\Admin\lerobot_datasets\so101_bar_test2`(저장소 밖) — 새 캘리브레이션·기준 구도(`real_so101/camera_reference/front_2026-12-09.jpg`). 에피소드 0 = 24.5 s, 1 = 23.7 s(1,444프레임), 둘 다 막대를 집어 놓을 곳에 놓음(프레임 확인). 29.96 Hz, 틱 작업 평균 7.5 ms. 시작 전 점검 [OK] 후 손목 돌진 없음.

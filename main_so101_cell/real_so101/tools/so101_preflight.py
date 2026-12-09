@@ -3,11 +3,13 @@
 텔레옵을 시작하면 팔로워는 리더 자세로 틱마다 최대 max_relative_target(10°)씩, 30 Hz면 초당 약 300°로
 따라간다. 시작 때 두 팔 자세가 크게 다르면 팔로워가 "확" 돈다. 또 wrist_roll은 -180°와 +180°가 같은
 자리라서 손목이 이 경계 근처에 있으면 팔로워가 짧은 길 대신 반대로 한 바퀴 돌려 한다(LOG-013).
-이 도구는 시작 전에 두 가지와 서보 온도를 확인하고, 하나라도 어긋나면 종료 코드 1을 낸다.
+이 도구는 시작 전에 두 가지와 서보 온도, 손목 카메라 설정(so101_camera.py)을 확인하고, 하나라도
+어긋나면 종료 코드 1을 낸다.
 
 사용 (conda `lerobot` 환경의 Python):
   python so101_preflight.py
   python so101_preflight.py --leader-port COM6 --follower-port COM7
+  python so101_preflight.py --no-camera   # 카메라 없이 텔레옵만 할 때
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ import sys
 from pathlib import Path
 
 from lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus
+
+from so101_camera import check_wrist_camera
 
 JOINTS: tuple[str, ...] = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")
 MOTOR_MODEL: str = "sts3215"
@@ -103,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--leader-port", default="COM6")
     parser.add_argument("--follower-port", default="COM7")
+    parser.add_argument("--no-camera", action="store_true", help="손목 카메라 설정 확인을 건너뛴다")
     args = parser.parse_args(argv)
 
     leader, _, _ = read_arm(args.leader_port, LEADER_CAL)
@@ -117,6 +122,11 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     problems = check(leader, follower, f_temps, f_goal_gap)
+    if not args.no_camera:
+        try:
+            problems += check_wrist_camera()
+        except (ConnectionError, RuntimeError) as exc:
+            problems.append(f"손목 카메라 확인 실패: {exc}")
     if problems:
         print("\n[NG] 시작하지 마세요:")
         for p in problems:
