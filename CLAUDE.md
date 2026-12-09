@@ -3,7 +3,8 @@
 공통 규칙(릴레이 운영, 현재 전제, 안전, 개발 규칙)은 모두 `AGENTS.md`에 있다. 여기에는 Claude Code에만 해당하는 것만 적는다.
 
 @AGENTS.md
-@~/.claude/guides/robotics.md
+@~/claude-global/guides/robotics.md
+<!-- 전역 규칙·가이드는 세 기기 공용 비공개 저장소 Kimsoohyeun/claude-global (~/claude-global). 설정 절차는 그 README -->
 
 ## Claude Code 전용
 - 세션을 시작하면 `AGENTS.md` 1절 순서대로 `docs/WORK_LOG.md`와 git 상태부터 확인한다.

@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-09 14:50] 전역 규칙(어드바이저 규칙) 세 기기 공용화 (by Claude, 데스크톱)
+- 상태: 진행 중 — 노트북에서 원본 push 필요
+- 한 일: 비공개 저장소 `Kimsoohyeun/claude-global`을 만들었다(README에 기기별 절차, 지금은 자리 표시 `CLAUDE.md`). 데스크톱 `~/.claude/CLAUDE.md`를 `@~/claude-global/CLAUDE.md` 한 줄로 연결했다. 프로젝트 `CLAUDE.md`의 가이드 경로를 `~/claude-global/guides/robotics.md`로 바꿨고, `MACBOOK_CONTINUE.md` 표를 갱신했다.
+- 다음 할 일: (노트북) README "1) 노트북" 절차로 원본 `CLAUDE.md`·`guides/`를 push한다. (데스크톱) `git -C ~/claude-global pull`. (맥북) clone + 한 줄 연결. 그 뒤 새 세션에서 어드바이저 규칙이 적용됐는지 확인한다.
+
 ## [2026-12-09 14:30] 탑뷰 가림 측정 도구 준비 (by Claude, 데스크톱)
 - 상태: 완료(도구) / 측정 100회는 5단계 끝난 뒤
 - 한 일: `isaac/occlusion_probe.py` — 규칙 기반 궤적으로 평가 시드를 돌리며 instance_id_segmentation으로 블록이 보이는 픽셀 비율을 30 Hz로 잰다(홈 자세 = 100%). 출력은 `results/p2/analysis/`(report.py가 `results/p2/*.jsonl`을 평가 기록으로 읽으므로 하위 폴더). `p2core/occlusion_report.py`(+테스트 6개) — ACT 기록과 시드로 맞춰 블라인드 시간·y의 상관과 3분위 구간별 성공률을 낸다.
