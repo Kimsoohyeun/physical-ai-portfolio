@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-09 14:30] 탑뷰 가림 측정 도구 준비 (by Claude, 데스크톱)
+- 상태: 완료(도구) / 측정 100회는 5단계 끝난 뒤
+- 한 일: `isaac/occlusion_probe.py` — 규칙 기반 궤적으로 평가 시드를 돌리며 instance_id_segmentation으로 블록이 보이는 픽셀 비율을 30 Hz로 잰다(홈 자세 = 100%). 출력은 `results/p2/analysis/`(report.py가 `results/p2/*.jsonl`을 평가 기록으로 읽으므로 하위 폴더). `p2core/occlusion_report.py`(+테스트 6개) — ACT 기록과 시드로 맞춰 블라인드 시간·y의 상관과 3분위 구간별 성공률을 낸다.
+- 시험 2시드: 둘 다 닫기 시작(1.7~1.8 s)보다 약 1 s 앞선 0.6~0.7 s부터 블록 0% → 시연에서도 잡는 장면은 카메라에 한 번도 안 찍힌다.
+- 다음 할 일: 5단계(tmux `p2_step5`) 끝나면 `occlusion_probe.py --headless --n 100` 실행(약 20분) → `occlusion_report.py` → 분석 문서 갱신.
+
 ## [2026-12-09 13:50] P2 5단계 실행 시작 + ACT 실패 원인 분석 (by Claude, 데스크톱)
 - 상태: 진행 중 (5단계 실행은 백그라운드)
 - 5단계: tmux `p2_step5`에서 `~/isaac_runs/run_step5.sh`를 실행 중이다. 규칙 기반으로 조명·방해물·미지 배치를 돌린 뒤, ACT 서버를 띄워 같은 세 조건을 돌린다. 각 100회, 에피소드당 약 11 s. 진행 상황은 `~/isaac_runs/step5_status.log`에 남고, 끝나면 `STEP5_DONE`이 찍힌다. 방해물 장면은 실행 전에 2회 시험해 통과했다. 실행 중에는 `results/p2/*_{lighting,distractors,unseen_placement}.jsonl`이 계속 바뀌므로, 끝나기 전에는 커밋하지 않는다.
