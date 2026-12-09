@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-09 23:55] 에피소드 6을 뺀 사본 so101_bar_v1_29ep (by Claude, 데스크톱)
+- 상태: 완료
+- 한 일: `lerobot-edit-dataset --operation.type delete_episodes --operation.episode_indices "[6]"`(LeRobot 0.7.1)로 `~/lerobot_datasets/so101_bar_v1_29ep`를 만들었다(189 MB). 원본 `so101_bar_v1`은 그대로 두었다. 결과는 29에피소드 · 14,630프레임(15,138 − 에피소드 6의 508)이다.
+- 검증: 원본에서 6번을 뺀 길이 목록이 사본과 같다. 원본 0·5·7·15·29번과 사본 0·5·6·14·28번의 처음·가운데·끝 프레임을 비교했더니 state·action이 같고, front·wrist 영상 픽셀 차이가 0이며, 번호도 다시 매겨졌다.
+- 다음 할 일: 시험 학습(속도·VRAM·AV1 디코딩) → ACT 본 학습. `--dataset.repo_id=local/so101_bar_v1_29ep --dataset.root=~/lerobot_datasets/so101_bar_v1_29ep`.
+
 ## [2026-12-09 23:55] SO-101 실물 시연 데이터셋 배치·로드 확인 (by Claude, 데스크톱)
 - 상태: 완료
 - 한 일: `so101_bar_v1`(zip, 다운로드 폴더)을 `~/lerobot_datasets/so101_bar_v1`로 옮겼다. `LeRobotDataset` 로드 통과: v3.0, 30에피소드 · 15,138프레임 · 30 fps, 카메라 `front`·`wrist` 각 `(3,480,640)` AV1, `observation.state`/`action` `(6,)` float32(관절 위치, 그리퍼 0.86~82.7), 태스크 1개 "Pick up the bar and place it on the marked spot". 원본 zip은 다운로드 폴더에 백업으로 둔다.
