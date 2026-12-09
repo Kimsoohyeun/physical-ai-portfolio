@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-09 17:05] 진행 현황 인포그래픽 갱신 (by Claude, 데스크톱)
+- 상태: 완료
+- 한 일: `docs/images/progress_2026-12-09.png`를 만들었다(원본 HTML `docs/images/src/`, Firefox 헤드리스로 렌더). P2 85%(4단계 완료, 5단계 5/6), 조건별 성공률 막대, 실패 원인 요약, P5 첫 텔레옵을 반영했다. ACT 미지 배치는 "실행 중"으로 표시했다.
+- 다음 할 일: ACT 미지 배치 결과가 나오면 HTML 숫자를 고쳐 다시 렌더한다.
+
 ## [2026-12-09 14:50] 전역 규칙 공용화 — 보류 (by Claude, 데스크톱)
 - 상태: 보류 (사용자 결정)
 - 한 일: 비공개 저장소 `Kimsoohyeun/claude-global`(README + 자리 표시 파일)만 남겨 두었다. 프로젝트 `CLAUDE.md`·`MACBOOK_CONTINUE.md` 변경과 데스크톱 `~/.claude/CLAUDE.md` 연결은 되돌렸다.
