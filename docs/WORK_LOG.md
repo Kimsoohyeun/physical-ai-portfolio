@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-10 00:22] SO-101 실물 ACT 본 학습 80k 시작 (by Claude, 데스크톱)
+- 상태: 진행 중 (tmux `so101_train`, 약 2.7시간 예상)
+- 한 일: `~/lerobot_runs/so101_act_29ep_80k.sh`를 실행했다. 시험 학습과 같은 설정이고 `--steps=80000 --save_freq=20000 --log_freq=200`만 바꿨다. 출력은 `~/lerobot_runs/outputs/train/so101_act_29ep_80k`, 로그는 `~/lerobot_runs/so101_act_29ep_80k.log`. 끝나면 로그 끝에 `EXIT=` 줄이 찍힌다.
+- 다음 할 일: 학습이 끝나면 `checkpoints/last/pretrained_model`을 노트북으로 옮긴다. 18~21시에는 셀을 다시 세우고, 사용자가 정책 첫 실행을 한다.
+
 ## [2026-12-09 23:55] SO-101 실물 ACT 시험 학습 200스텝 통과 (by Claude, 데스크톱)
 - 상태: 완료
 - 한 일: `lerobot-train --policy.type=act --dataset.repo_id=local/so101_bar_v1_29ep --dataset.root=~/lerobot_datasets/so101_bar_v1_29ep --steps=200 --batch_size=8 --num_workers=4 --seed=1000 --save_freq=200 --env_eval_freq=0`을 돌렸다(P2 시험 학습과 같은 설정). 출력은 `~/lerobot_runs/outputs/train/so101_act_smoke`, 로그는 `~/lerobot_runs/so101_act_smoke.log`. 종료 코드 0, 오류 0건.
