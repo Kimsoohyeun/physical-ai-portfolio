@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-235 0 590 600" font-family="sans-serif" font-size="11">
+  <!-- Top view, 1 unit = 1 mm. X: along the table front edge (right = toward the base). Y: into the table.
+       SVG y = 540 - Y. Origin X=0 = place zone right outer edge, Y=0 = table front edge. -->
+  <rect x="-235" y="0" width="590" height="600" fill="#ffffff"/>
+  <text x="-225" y="18" font-size="13" font-weight="bold">SO-101 실물 셀 배치 (2026-12-09 시연 녹화 때, 위에서 본 그림, 단위 mm)</text>
+
+  <!-- table front edge -->
+  <line x1="-225" y1="540" x2="340" y2="540" stroke="#777" stroke-width="2"/>
+  <text x="-225" y="557">책상 앞 가장자리 (Y = 0, 사용자 쪽)</text>
+
+  <!-- place zone: black tape 19 mm -->
+  <rect x="-147" y="284" width="147" height="175" fill="#111"/>
+  <rect x="-128" y="303" width="109" height="137" fill="#fff"/>
+  <text x="-73" y="360" text-anchor="middle" font-weight="bold">놓는 곳 (검정)</text>
+  <text x="-73" y="376" text-anchor="middle">안쪽 109 × 137</text>
+  <text x="-73" y="391" text-anchor="middle">바깥 147 × 175</text>
+
+  <!-- start zone: gray tape about 19 mm -->
+  <rect x="50" y="198" width="205" height="90" fill="#8c8c8c"/>
+  <rect x="69" y="217" width="167" height="52" fill="#fff"/>
+  <text x="152" y="238" text-anchor="middle" font-weight="bold">시작 구역 (회색)</text>
+  <text x="152" y="254" text-anchor="middle">안쪽 168 × 53 · 바깥 205 × 90</text>
+
+  <!-- base lattice plate corner -->
+  <circle cx="126" cy="452" r="4" fill="none" stroke="#c00" stroke-width="2"/>
+  <line x1="116" y1="452" x2="136" y2="452" stroke="#c00"/>
+  <line x1="126" y1="442" x2="126" y2="462" stroke="#c00"/>
+  <text x="138" y="470" fill="#c00">베이스 격자판의 존 쪽 모서리</text>
+  <text x="138" y="484" fill="#c00">(X 126, Y 88, ±8) — 클램프는 책상 앞 가장자리</text>
+
+  <!-- laptop: only the front edge and right side were measured -->
+  <line x1="95" y1="53" x2="255" y2="53" stroke="#000" stroke-width="3"/>
+  <line x1="-110" y1="53" x2="95" y2="53" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="255" y1="53" x2="255" y2="28" stroke="#000" stroke-width="3"/>
+  <text x="250" y="68" text-anchor="end">노트북 앞 모서리 (Y ≈ 487) · 오른쪽 옆면 X ≈ 255</text>
+  <text x="-105" y="68">점선: 폭은 재지 않음</text>
+
+  <!-- dimension: place zone front edge to table edge -->
+  <line x1="-165" y1="540" x2="-165" y2="459" stroke="#06c"/>
+  <line x1="-171" y1="459" x2="-159" y2="459" stroke="#06c"/>
+  <text x="-170" y="503" text-anchor="end" fill="#06c">81</text>
+
+  <!-- dimension: gap between zones -->
+  <line x1="0" y1="275" x2="50" y2="275" stroke="#06c"/>
+  <line x1="0" y1="269" x2="0" y2="281" stroke="#06c"/>
+  <line x1="50" y1="269" x2="50" y2="281" stroke="#06c"/>
+  <text x="25" y="270" text-anchor="middle" fill="#06c">50</text>
+
+  <!-- dimension: place zone right edge to base corner -->
+  <line x1="0" y1="452" x2="120" y2="452" stroke="#06c"/>
+  <line x1="0" y1="446" x2="0" y2="458" stroke="#06c"/>
+  <text x="60" y="447" text-anchor="middle" fill="#06c">126</text>
+
+  <!-- dimension: start zone front edge to base corner -->
+  <line x1="126" y1="288" x2="126" y2="446" stroke="#06c" stroke-dasharray="3 3"/>
+  <text x="131" y="380" fill="#06c">161</text>
+
+  <!-- dimension: start zone far edge to laptop front -->
+  <line x1="275" y1="198" x2="275" y2="53" stroke="#06c"/>
+  <line x1="269" y1="198" x2="281" y2="198" stroke="#06c"/>
+  <line x1="269" y1="53" x2="281" y2="53" stroke="#06c"/>
+  <text x="280" y="130" fill="#06c">145</text>
+
+  <!-- dimension: start zone front vs place zone far edge -->
+  <text x="-225" y="34" fill="#06c">파란 숫자 = 실측 거리(mm). 시작 구역 앞 가장자리는 놓는 곳 먼 쪽 가장자리와 거의 같은 줄(2 mm 앞)</text>
+
+  <!-- axes -->
+  <line x1="-225" y1="585" x2="-175" y2="585" stroke="#000" marker-end="url(#a)"/>
+  <text x="-170" y="589">X (오른쪽 = 베이스 쪽), X = 0: 놓는 곳 오른쪽 바깥 가장자리</text>
+  <line x1="-225" y1="585" x2="-225" y2="565" stroke="#000" marker-end="url(#a)"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#000"/>
+    </marker>
+  </defs>
+  <text x="-232" y="575" text-anchor="end">Y</text>
+</svg>
