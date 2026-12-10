@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-10 15:30] 시뮬 SO-101 셀 1단계 — 공식 URDF와 실물 관절 대응 (by Claude, 노트북 + 데스크톱 SSH)
+- 상태: 완료 (1단계), 다음은 Isaac 불러오기
+- 한 일: 공식 `so101_new_calib.urdf`(SO-ARM100 `141aea7`, Apache-2.0)를 데스크톱 `~/tools/SO-ARM100`에 sparse clone하고 URDF만 `main_so101_cell/sim_so101/assets/so101/`에 넣었다. 이슈 #146은 정기구학에 영향 없음. `so101core/kinematics.py`(정기구학, deg↔rad, 평면 맞춤)와 테스트 6개. LeRobot DEGREES 0°는 범위 가운데라 관절마다 c(pan −4.09, lift 1.41, elbow 10.46, flex −1.14)를 뺀다. 시연 29개 쥔 순간 손끝 높이 표준편차는 부호 (+,+,+)에서 5.1 mm(다른 조합 15~76 mm), 놓기 직전 7.5 mm. pan +1(삼각형 돌림 방향). 두 점 맞춤으로 pan 축이 격자판 모서리 실측에서 약 20 mm. 전체 115개 통과.
+- 남은 이슈: 쥔 곳→놓은 곳 거리 203 mm vs 구역 중심 260 mm(미확인). 그리퍼 0 %↔URDF 턱 각도, wrist_roll 부호 미검증. base_link 원점 높이 미실측. 손목 카메라가 공식 마운트(`so101_new_calib_camera.urdf`)와 같은지 사용자 확인 필요.
+- 다음 할 일: 데스크톱 Isaac 6.2에서 URDF 불러오기(헤드리스), 시연 1개 관절 궤적 재생 → 셀(책상·구역·막대·카메라) 배치.
+
 ## [2026-12-10 오후] 실물 평가 결과 집계 스크립트 (by Claude, 노트북)
 - 상태: 완료
 - 한 일: `real_so101/tools/so101_eval_summary.py`를 만들었다. 결과표 CSV를 `p2core` `EpisodeRecord`로 바꿔 `summarize`·`to_markdown`을 그대로 쓴다(성공률, Wilson 95 % 구간, 들림, 실패 유형, 사이클). 그래서 시뮬과 같은 표가 나온다. 결과표가 2개 이상이면 Fisher 정확 검정(양측)으로 비교한다. `--dataset-root`를 주면 평가 데이터셋 에피소드 길이로 사이클 시간을 넣고, `--jsonl`이면 p2core jsonl로도 저장한다. 테스트 10개를 추가했다. Fisher 값은 분수 정확 계산과 맞췄다. 전체 109개 통과.
