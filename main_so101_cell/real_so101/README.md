@@ -24,6 +24,7 @@
    lerobot-teleoperate --robot.type=so101_follower --robot.port=<팔로워 COM> --robot.id=follower_arm --robot.max_relative_target=10 --teleop.type=so101_leader --teleop.port=<리더 COM> --teleop.id=leader_arm
    ```
    "Press ENTER to use provided calibration file…"이 나오면 **그냥 Enter** (`c`는 새로 캘리브레이션).
+4. 학습한 정책을 실물에서 돌릴 때(평가 세션): [`ROLLOUT.md`](ROLLOUT.md) 순서대로. 셀 배치 치수는 [`CELL_LAYOUT.md`](CELL_LAYOUT.md).
 
 ## 캘리브레이션 백업 (`calibration/`)
 
@@ -70,7 +71,9 @@ LeRobot 캐시 폴더와 같은 구조로 복사해 두었다 (12.08, 기준 자
 ## 시작 전 점검 (`tools/so101_preflight.py`, 읽기 전용) — 텔레옵·녹화 전에 매번
 ```
 python tools/so101_preflight.py      # [OK]가 나와야 시작. [NG]면 이유대로 고치고 다시
+python tools/so101_preflight.py --follower-only   # 정책 평가 전: 리더 대신 시연 첫 자세 범위와 비교
 ```
+- `--follower-only`: 팔로워만 읽는다(포트를 닫을 때 토크를 건드리지 않아, 힘을 유지한 팔에도 쓸 수 있다). 시작 자세 범위는 시연 29개 첫 프레임의 최소~최대에 관절 ±10°, 그리퍼 ±5 %를 더한 값이다. 아래 항목 중 리더 비교만 빠지고 나머지는 같다.
 - 두 팔 관절 차이 ±15° 안: 시작하면 팔로워가 초당 약 300°로 리더를 따라잡으므로, 차이가 크면 "확" 돈다.
 - 두 팔 wrist_roll ±60° 안: -180°와 +180°가 같은 자리라 경계 근처면 반대로 한 바퀴 돌려 한다(`docs/TROUBLESHOOTING.md` LOG-013).
 - 팔로워 서보 온도 45 °C 이하.
