@@ -2,8 +2,8 @@
 
 데스크톱 (메시가 있는 공식 폴더를 원본으로, 출력은 Git 밖):
     python ~/Project/main_so101_cell/sim_so101/tools/make_wide_urdf.py \
-        --src ~/tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf \
-        --out ~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf
+        --src ~/tools/SO-ARM100/Simulation/SO101/so101_new_calib_camera.urdf \
+        --out ~/isaac_runs/so101_urdf/so101_new_calib_camera_wide.urdf
 
 원본은 고치지 않는다. 메시 경로는 원본 폴더 기준 절대 경로로 바꾼다.
 """
@@ -20,7 +20,7 @@ from so101core import kinematics as k  # noqa: E402
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--src", type=Path, default=k.URDF_PATH)
+    parser.add_argument("--src", type=Path, default=k.CAMERA_URDF_PATH)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--calibration", type=Path, default=k.CALIBRATION_PATH)
     args = parser.parse_args()

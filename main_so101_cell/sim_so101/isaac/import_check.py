@@ -4,7 +4,8 @@
     cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python \
         ~/Project/main_so101_cell/sim_so101/isaac/import_check.py --headless
 
-- URDF: 메시가 있는 공식 `~/tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf`(저장소 사본과 같은 커밋)에서
+- URDF: 메시가 있는 공식 `~/tools/SO-ARM100/Simulation/SO101/so101_new_calib_camera.urdf`(손목 카메라 공식 마운트 판,
+  저장소 사본과 같은 커밋)에서
   관절 한계만 실물 캘리브레이션 범위로 넓힌 사본(`tools/make_wide_urdf.py`, 없으면 여기서 만든다)을 쓴다.
   공식 한계(wrist_flex ±95°)로는 시연 프레임의 76 %를 못 낸다.
 - USD는 `~/isaac_runs/so101_usd/`에 만든다 (Git 밖).
@@ -27,8 +28,8 @@ from isaacsim import SimulationApp
 parser = argparse.ArgumentParser()
 parser.add_argument("--headless", action="store_true")
 parser.add_argument("--official-urdf", type=Path,
-                    default=Path.home() / "tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf")
-parser.add_argument("--urdf", type=Path, default=Path.home() / "isaac_runs/so101_urdf/so101_new_calib_wide.urdf")
+                    default=Path.home() / "tools/SO-ARM100/Simulation/SO101/so101_new_calib_camera.urdf")
+parser.add_argument("--urdf", type=Path, default=Path.home() / "isaac_runs/so101_urdf/so101_new_calib_camera_wide.urdf")
 parser.add_argument("--usd-dir", type=Path, default=Path.home() / "isaac_runs" / "so101_usd")
 parser.add_argument("--reimport", action="store_true", help="USD가 있어도 다시 만든다")
 args, _ = parser.parse_known_args()
@@ -121,6 +122,8 @@ def main() -> None:
     link_paths = robot.link_paths[0]
     gripper_path = next(p for p in link_paths if p.endswith("/gripper_link"))
     gripper = RigidPrim(gripper_path)
+    camera_paths = [p for p in link_paths if p.endswith(f"/{k.WRIST_CAMERA_LINK}")]
+    camera = RigidPrim(camera_paths[0]) if camera_paths else None
     print(f"[check] dof {names}", flush=True)
     print(f"[check] links {[p.rsplit('/', 1)[-1] for p in link_paths]}", flush=True)
     lims = robot.get_dof_limits()
@@ -145,7 +148,14 @@ def main() -> None:
         got_q = np.asarray(robot.get_dof_positions().numpy()).reshape(-1)
         # 기구학 비교는 Isaac이 실제로 간 관절각으로 한다 (중력·구동 이득에 따른 추종 오차는 따로 적는다)
         want = k.link_poses(joints, dict(zip(names, got_q.astype(float))))["gripper_link"]
+        cam_err_mm = None
+        if camera is not None:
+            cpos, _ = camera.get_world_poses()
+            cpos = np.asarray(cpos.numpy() if hasattr(cpos, "numpy") else cpos).reshape(3)
+            cwant = k.link_pose(joints, dict(zip(names, got_q.astype(float))), k.WRIST_CAMERA_LINK)
+            cam_err_mm = float(np.linalg.norm(cpos - cwant[:3, 3]) * 1000)
         rows.append({
+            "camera_pos_err_mm": cam_err_mm,
             "pose": tag,
             "pos_err_mm": float(np.linalg.norm(pos - want[:3, 3]) * 1000),
             "rot_err_deg": rot_deg(quat_wxyz_to_matrix(quat), want[:3, :3]),
@@ -154,12 +164,14 @@ def main() -> None:
         })
         print(f"[check] {rows[-1]}", flush=True)
 
-    ok = all(
+    camera_missing = k.WRIST_CAMERA_LINK in joints and camera is None  # 카메라 판 URDF인데 Isaac에 link가 없음
+    ok = not camera_missing and all(
         r["pos_err_mm"] < POS_TOL_M * 1000 and r["rot_err_deg"] < ROT_TOL_DEG and r["in_limits"]
+        and (r["camera_pos_err_mm"] is None or r["camera_pos_err_mm"] < POS_TOL_M * 1000)
         and max(abs(v) for v in r["dof_track_err_deg"].values()) < TRACK_TOL_DEG
         for r in rows
     )
-    summary = {"usd": str(usd), "dof_names": names, "limit_err_rad": float(limit_err), "rows": rows, "pass": ok}
+    summary = {"usd": str(usd), "camera_missing": camera_missing, "dof_names": names, "limit_err_rad": float(limit_err), "rows": rows, "pass": ok}
     out = args.usd_dir / "import_check.json"
     out.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(f"[check] limit_err_rad {limit_err:.2e}  {'PASS' if ok else 'FAIL'}  -> {out}", flush=True)

@@ -24,6 +24,9 @@ import numpy as np
 
 ASSET_DIR = Path(__file__).resolve().parents[1] / "assets" / "so101"
 URDF_PATH = ASSET_DIR / "so101_new_calib.urdf"
+# 공식 손목 카메라 마운트를 단 판 (사용자 확인 12.10: 실물도 공식 출력 마운트). 팔 관절은 위와 같고 고정 link 2개만 더 있다
+CAMERA_URDF_PATH = ASSET_DIR / "so101_new_calib_camera.urdf"
+WRIST_CAMERA_LINK = "wrist_camera_link"
 CALIBRATION_PATH = (
     Path(__file__).resolve().parents[2] / "real_so101" / "calibration" / "robots" / "so_follower" / "follower_arm.json"
 )
@@ -99,6 +102,22 @@ def link_poses(joints: dict[str, Joint], q_rad: dict[str, float]) -> dict[str, n
             motion[:3, :3] = axis_angle_matrix(j.axis, q_rad.get(j.name, 0.0))
         poses[link] = poses[j.parent] @ j.origin @ motion
     return poses
+
+
+def link_pose(joints: dict[str, Joint], q_rad: dict[str, float], link: str) -> np.ndarray:
+    """아무 link의 (4, 4) 자세, base_link 기준, m. 부모를 따라 base_link까지 올라가 곱한다."""
+    chain = []
+    while link != "base_link":
+        chain.append(link)
+        link = joints[link].parent
+    pose = np.eye(4)
+    for name in reversed(chain):
+        j = joints[name]
+        motion = np.eye(4)
+        if j.kind == "revolute":
+            motion[:3, :3] = axis_angle_matrix(j.axis, q_rad.get(j.name, 0.0))
+        pose = pose @ j.origin @ motion
+    return pose
 
 
 def tcp_position_m(joints: dict[str, Joint], q_rad: dict[str, float]) -> np.ndarray:

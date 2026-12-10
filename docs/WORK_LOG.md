@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-10 17:00] 시뮬 SO-101 — 손목 카메라 공식 마운트 판으로 전환 (by Claude, 노트북 + 데스크톱 SSH)
+- 상태: 완료
+- 한 일: 사용자 확인 — 실물 손목 카메라는 공식 출력 마운트. 시뮬 기본 URDF를 `so101_new_calib_camera.urdf`(팔은 같고 마운트·카메라 고정 link 2개만 더함)로 바꿨다(저장소 사본 추가, `make_wide_urdf`·`import_check` 기본값). `kinematics.link_pose`(아무 link 자세). Isaac 13자세 PASS: 손끝·카메라 link 위치 최대 0.68 mm, 회전 0.12°, 추종 최대 2.2°. 테스트 8개. 01 문서 결정 기록에 한 줄.
+- 남은 이슈: `wrist_camera_link`의 어느 축이 보는 방향인지, 화각은 아직 모름 → 실물 손목 화면과 비교해 맞춘다.
+- 다음 할 일: 셀 배치 → 시연 재생 → 카메라 2대.
+
 ## [2026-12-10 16:40] 시뮬 SO-101 셀 — 관절 한계 넓힘 (by Claude, 노트북 + 데스크톱 SSH)
 - 상태: 완료
 - 한 일 (LOG-020): 공식 URDF wrist_flex ±95°로는 시연 프레임 76 %(시작 자세 포함)를 못 낸다. 16:00 항목의 '대응이 Isaac에 그대로 쓰인다'는 한계 안 자세에서만 맞았다. 실물 캘리브레이션 범위로 넓힌 사본(`tools/make_wide_urdf.py` → `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`)을 기본으로 쓰고, `import_check.py`에 한계 안·관절별 추종 오차 < 3° 판정을 더했다. 공식 URDF FAIL(wrist_flex −8.65°로 잘림), 넓힌 URDF PASS(0.59 mm, 0.10°, 추종 최대 1.7°). 테스트 7개.

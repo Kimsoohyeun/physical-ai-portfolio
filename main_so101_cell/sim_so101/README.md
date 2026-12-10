@@ -9,7 +9,7 @@
 | `tools/extract_grasp_events.py` | 위 테스트 자료를 데이터셋에서 다시 뽑는다 (conda `lerobot`) |
 | `tools/make_wide_urdf.py` | 관절 한계를 실물 캘리브레이션 범위로 넓힌 URDF 사본 (LOG-020) |
 | `assets/so101/` | 공식 URDF 원본과 라이선스 (`SOURCE.md`) |
-| `isaac/import_check.py` | 데스크톱 Isaac 6.2: URDF → USD 변환, 13자세에서 Isaac과 정기구학 대조 (12.10 PASS: 0.60 mm, 0.10°) |
+| `isaac/import_check.py` | 데스크톱 Isaac 6.2: URDF → USD 변환, 13자세에서 Isaac과 정기구학 대조 (12.10 카메라 판 PASS: 손끝·카메라 0.68 mm, 0.12°, 추종 2.2°) |
 
 ## 실물 → URDF 관절 대응 (12.10 확인)
 
@@ -36,5 +36,5 @@ cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python ~/Project/main_so101_ce
 ```
 
 - 변환 결과는 `~/isaac_runs/so101_usd/so101_new_calib/so101_new_calib.usda`. 불러올 때 `variants=[("Physics", "physx")]`를 줘야 관절이 생긴다(LOG-019).
-- 기본 URDF는 한계를 넓힌 `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`(없으면 만든다). 공식 한계 wrist_flex ±95°로는 시연 프레임 76 %가 잘린다(LOG-020).
+- 기본 URDF는 손목 카메라 공식 마운트 판(실물과 같음, 12.10 확인)의 한계를 넓힌 `~/isaac_runs/so101_urdf/so101_new_calib_camera_wide.urdf`(없으면 만든다). 공식 한계 wrist_flex ±95°로는 시연 프레임 76 %가 잘린다(LOG-020).
 - 관절 이름·순서는 LeRobot과 같다: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.

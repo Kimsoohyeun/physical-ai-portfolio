@@ -125,3 +125,16 @@ def test_wide_urdf_covers_demo_states(tmp_path, jmap, events) -> None:
     # 한계 말고는 그대로: 0 자세 손끝이 같다
     assert np.allclose(k.tcp_position_m(k.load_urdf(wide_path), {}), k.tcp_position_m(official, {}))
     assert "/assets/" in wide_path.read_text(encoding="utf-8").replace("\\", "/")
+
+
+def test_camera_urdf_same_arm_plus_camera_links() -> None:
+    base = k.load_urdf()
+    cam = k.load_urdf(k.CAMERA_URDF_PATH)
+    assert set(cam) - set(base) == {"wrist_camera_mount_link", k.WRIST_CAMERA_LINK}
+    for link, j in base.items():
+        assert np.allclose(cam[link].origin, j.origin) and cam[link].kind == j.kind
+    q = {"shoulder_pan": 0.3, "shoulder_lift": -0.4, "elbow_flex": 0.5, "wrist_flex": 1.2, "wrist_roll": -0.7}
+    # 일반 사슬 계산이 TCP 사슬 계산과 같고, 카메라는 그리퍼 몸통 가까이(10 cm 안)에 붙어 있다
+    assert np.allclose(k.link_pose(cam, q, "gripper_frame_link"), k.link_poses(cam, q)["gripper_frame_link"])
+    cam_pos = k.link_pose(cam, q, k.WRIST_CAMERA_LINK)[:3, 3]
+    assert np.linalg.norm(cam_pos - k.link_pose(cam, q, "gripper_link")[:3, 3]) < 0.10
