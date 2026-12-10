@@ -36,7 +36,8 @@ parser.add_argument("--arm-source", choices=["state", "action"], default="state"
                     help="팔 관절 목표: state = 실물 팔로워가 실제로 간 자세(기본), action = 리더 팔 값")
 parser.add_argument("--probe", action="store_true",
                     help="정지 시험: 쥔 순간 자세에서 턱을 열고 막대를 턱 사이에 둔 뒤 밀려나는지, 닫고 들면 따라오는지")
-parser.add_argument("--snap", action="store_true", help="쥐기 전후 프레임을 위·옆 카메라로 저장 (느려진다)")
+parser.add_argument("--snap", action="store_true", help="쥐기 전후 프레임을 앞·옆 카메라로 저장 (느려진다)")
+parser.add_argument("--snap-offsets", type=int, nargs="+", default=[-60, -20, 0, 15], help="쥔 순간 기준 프레임")
 args, _ = parser.parse_known_args()
 
 t_start = time.time()
@@ -105,7 +106,6 @@ def build_cell(base: c.BasePose) -> None:
 
 
 SNAP_RES_HW = (480, 640)
-SNAP_OFFSETS_FRAMES = (-60, -20, 0, 15)  # 쥔 순간 기준
 RENDER_WARMUP_UPDATES = 5
 
 
@@ -133,12 +133,15 @@ def make_camera(path: str, eye: np.ndarray, target: np.ndarray) -> CameraSensor:
 
 
 def snap(sensors: dict[str, CameraSensor], tag: str) -> None:
+    # 렌더용 update가 물리를 진행시키지 않도록 잠깐 멈춘다 (멈추지 않으면 사진을 찍을 때마다 재생 결과가 달라졌다)
+    app_utils.pause()
     for _ in range(RENDER_WARMUP_UPDATES):
         simulation_app.update()
     for name, sensor in sensors.items():
         data, _ = sensor.get_data("rgb")
         if data is not None and data.numpy().size:
             Image.fromarray(data.numpy()[..., :3].astype(np.uint8)).save(args.out / f"{tag}_{name}.png")
+    app_utils.play()
 
 
 def to_dof(names: list[str], jmap: k.LeRobotJointMap, row: np.ndarray, gripper_pct: float | None = None) -> np.ndarray:
@@ -246,7 +249,7 @@ def main() -> None:
             tgt = np.array([bar_pos[0], bar_pos[1], 0.03])
             sensors = {"front": make_camera(f"/World/snap_front_{ep}", tgt + np.array([0.40, 0.05, 0.15]), tgt),
                        "side": make_camera(f"/World/snap_side_{ep}", tgt + np.array([0.0, -0.45, 0.20]), tgt)}
-        snap_frames = {e["grasp_frame"] + o: o for o in SNAP_OFFSETS_FRAMES}
+        snap_frames = {e["grasp_frame"] + o: o for o in args.snap_offsets}
         bar_z, grip_deg, track = [], [], []
         bar_at_grasp = start_pos
         grasp_dbg = {}
@@ -262,6 +265,23 @@ def main() -> None:
             track.append(np.degrees(q_now - target[0]))
             if f == e["grasp_frame"] - 10:
                 bar_at_grasp = to_np(bar.get_world_poses()[0]).reshape(3).copy()
+            if f == e["grasp_frame"] + 5:
+                q_sim = dict(zip(names, q_now.astype(float)))
+                fr = k.link_pose(joints, q_sim, "gripper_frame_link")
+                gc = fr[:3, 3] + k.link_pose(joints, q_sim, "gripper_link")[:3, :3] @ c.FIXED_JAW_INNER_NORMAL_GRIPPER * (c.BAR_SIZE_M[1] / 2)
+                gc = gc + np.array([0.0, 0.0, c.BASE_ORIGIN_HEIGHT_M])
+                bp, bq = bar.get_world_poses()
+                bp, bq = to_np(bp).reshape(3), to_np(bq).reshape(4)
+                u = np.array([np.cos(bar_yaw), np.sin(bar_yaw)])
+                # 막대 긴 축(로컬 x)의 월드 방향에서 기울기
+                w_, x_, y_, z_ = bq
+                ax = np.array([1 - 2 * (y_ * y_ + z_ * z_), 2 * (x_ * y_ + z_ * w_), 2 * (x_ * z_ - y_ * w_)])
+                grasp_dbg["after_grasp"] = {
+                    "grip_offset_along_bar_mm": round(float((gc[:2] - bp[:2]) @ u) * 1000, 1),
+                    "grip_height_above_bar_center_mm": round(float(gc[2] - bp[2]) * 1000, 1),
+                    "bar_tilt_deg": round(float(np.degrees(np.arcsin(np.clip(abs(ax[2]), 0, 1)))), 1),
+                    "bar_moved_from_start_mm": round(float(np.linalg.norm(bp[:2] - start_pos[:2])) * 1000, 1),
+                }
             if f == e["grasp_frame"]:
                 q_sim = dict(zip(names, q_now.astype(float)))
                 tcp_sim = k.link_pose(joints, q_sim, "gripper_frame_link")[:3, 3] + [0, 0, c.BASE_ORIGIN_HEIGHT_M]

@@ -33,6 +33,8 @@ BASE_PLATE_CORNER_M = (126 * MM, 88 * MM)  # 격자판의 존 쪽 모서리 (±8
 # gripper_frame_link는 고정 턱 안쪽 면 위에 있다(gripper_link 좌표 x = −7.9 mm, 메시로 확인). 쥔 물체의 중심은 거기서
 # 턱이 열리는 쪽(gripper_link +x)으로 물체 폭의 절반만큼 떨어져 있다.
 FIXED_JAW_INNER_NORMAL_GRIPPER = np.array([1.0, 0.0, 0.0])
+FIXED_JAW_TIP_BELOW_FRAME_M = 0.0063  # 고정 턱 메시 최저점(z −104.4 mm)이 gripper_frame(−98.1 mm)보다 아래
+LOW_MARGIN_M = 0.005  # 턱 끝이 막대 윗면보다 이만큼 위까지는 '막대 높이에 있다'로 본다 (곡면·자세 기울기 여유)
 
 # moving_jaw link 좌표의 턱 끝 근처 한 점 (메시 범위 y −82~10 mm, z −5~43 mm에서 끝쪽). 열림 방향 계산용
 JAW_TIP_LOCAL_M = np.array([0.0, -0.075, 0.02])
@@ -125,7 +127,7 @@ def bar_start_pose_from_approach(joints: dict[str, k.Joint], jmap: k.LeRobotJoin
 
     쥔 순간 자세는 움직이는 턱이 막대를 고정 턱 쪽으로 밀어 붙인 뒤다. 실물 시연 ep0에서는 팔이 낮게 내려와 있던
     동안(쥐기 70~30프레임 전) 고정 턱 안쪽 면이 최종 막대 자리 안으로 4 mm 들어가 있었다 → 그때 막대는 움직이는 턱 쪽에 더
-    가 있었다. 그래서 막대 높이보다 낮게 있던 프레임들에서 고정 턱 면이 턱 사이 방향(n)으로 가장 멀리 간 곳 + 폭 절반 +
+    가 있었다. 그래서 고정 턱 끝이 막대 윗면(+여유)보다 낮게 있던 프레임들에서 고정 턱 면이 턱 사이 방향(n)으로 가장 멀리 간 곳 + 폭 절반 +
     clearance를 막대 중심으로 둔다. n에 수직인 성분과 yaw는 쥔 순간 값을 쓴다.
     """
     center, yaw = bar_start_pose(joints, jmap, states[grasp_frame])
@@ -133,7 +135,8 @@ def bar_start_pose_from_approach(joints: dict[str, k.Joint], jmap: k.LeRobotJoin
     n = k.link_pose(joints, q, "gripper_link")[:3, :3] @ FIXED_JAW_INNER_NORMAL_GRIPPER
     n_xy = n[:2] / np.linalg.norm(n[:2])
     faces = np.array([tcp_world_m(joints, jmap, s) for s in states[: grasp_frame + 1]])
-    low = faces[:, 2] < BAR_SIZE_M[2]
+    # 고정 턱 끝은 기준점보다 6.3 mm 아래 → 끝이 막대 윗면 + 여유보다 낮았던 프레임 (ep0: 기준점 43 mm, 끝 37 mm에서 막대 모서리에 얹힘)
+    low = faces[:, 2] - FIXED_JAW_TIP_BELOW_FRAME_M < BAR_SIZE_M[2] + LOW_MARGIN_M
     reach = float(np.max(faces[low, :2] @ n_xy)) if low.any() else float(faces[-1, :2] @ n_xy)
     along = reach + BAR_SIZE_M[1] / 2 + clearance_m
     xy = center[:2] + (along - center[:2] @ n_xy) * n_xy
