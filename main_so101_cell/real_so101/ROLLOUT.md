@@ -22,7 +22,8 @@
    ```
    python tools/so101_camera_align.py live
    ```
-   ALIGNED(초록)까지, 안 되면 CLOSE(노랑)까지. `q`로 끝내고 **터미널의 `마지막 판정:` 줄을 아래 평가 기록에 붙인다.**
+   ALIGNED(초록)까지, 안 되면 CLOSE(노랑)까지 맞춘다. 여기서는 대충 맞추고, 판정 기록은 4단계(팔이 시작 자세)에서 한다.
+3. 막대는 시연 때처럼 시작 구역 안쪽 테이프에 맞춰, 긴 쪽이 테이블 앞 가장자리와 나란하게 놓는다(`camera_reference/front_ref_ep25_so101_bar_v1.png`). 매 시도 같은 자리.
 
 ### 2. 전원과 시작 전 점검
 1. 손목을 가운데에 두고 팔로워 12 V를 뺐다 꽂는다(LOG-014). 리더 6 V, USB 두 개.
@@ -44,6 +45,7 @@ python tools/so101_preflight.py --follower-only
 ```
 - 시작 자세가 시연 범위(± 10°) 밖이면 `[NG]` → 3으로 돌아가 다시 맞춘다.
 - 손목 카메라 설정: `python tools/so101_camera.py set` (대비 32, LOG-015).
+- **카메라 최종 확인:** 기준 화면은 팔이 시작 자세일 때 찍혔다. 그래서 지금(팔이 시작 자세로 힘 유지) `python tools/so101_camera_align.py live`를 한 번 더 열어, 그 `마지막 판정:` 줄을 평가 기록에 적는다. 1단계에서 자홍 선은 맞아 보이는데 NOT ALIGNED였다면 여기서 다시 본 뒤에 노트북을 옮긴다(쉬는 자세의 팔이 책상을 가렸을 수 있다).
 
 ### 5. 처음 3~5번 — 대화형 시험 (기록 안 함)
 ```
@@ -52,6 +54,7 @@ lerobot-rollout --strategy.type=base --interactive=true --duration=40 --robot.ty
 - 연결된 뒤에도 **`/start`를 치기 전에는 팔이 움직이지 않는다.** 연결된 순간의 자세가 "시작 자세"로 저장된다.
 - `/start` → 정책이 최대 40 s 움직이고 그 자리에서 멈춘다.
 - `/reset` → 시작 자세로 3 s 동안 돌아간다. **팔이 멈춘 뒤** 막대를 시작 구역에 다시 놓고 `/start`.
+- 막대를 쥔 채 멈췄다면 아래 "막대를 쥔 채 끝났을 때"를 본다.
 - `/stop` 또는 `Ctrl+C` → 시작 자세로 돌아간 뒤 끝난다(힘 유지).
 - 이 시험은 30회에 넣지 않는다. 위험한 동작(테이블을 세게 누름, 케이블을 당김, 손목이 한쪽 끝으로 감)이 나오면 12 V를 뽑고 평가를 미룬다.
 - 80k가 이상하게 움직이면 비교용 20k(`...\so101_act_29ep_80k\020000\pretrained_model`)로 같은 시험을 해 본다 (80k 학습 손실이 0에 가까워 과적합 가능성이 있다).
@@ -61,12 +64,18 @@ lerobot-rollout --strategy.type=base --interactive=true --duration=40 --robot.ty
 lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.port=COM7 --robot.id=follower_arm --robot.max_relative_target=10 --robot.disable_torque_on_disconnect=false --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}}" --policy.path=C:\Users\Admin\lerobot_runs\so101_act_29ep_80k\080000\pretrained_model --dataset.repo_id=local/eval_so101_bar_v1_act80k --dataset.root=C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k --dataset.single_task="Pick up the bar and place it on the marked spot" --dataset.num_episodes=30 --dataset.episode_time_s=40 --dataset.reset_time_s=20 --dataset.fps=30 --dataset.push_to_hub=false
 ```
 - 연결되자마자 1번째 시도가 시작된다(대화형과 다르다). 막대가 시작 구역에 있는지 먼저 본다.
-- 한 번 = 정책이 최대 40 s 움직임(시연 길이 10.8~29.0 s, 중앙값 16.2 s). 일찍 끝났으면 `→`.
+- 한 번 = 정책이 최대 40 s 움직임(시연 길이 10.8~29.0 s, 중앙값 16.2 s).
+- **`→`로 일찍 끝내는 것은 SUCCESS 조건이 눈으로 확실할 때만**(막대를 놓았고, 평평하고, 가운데가 놓을 곳 안). 그 밖에는 누르지 않고 40 s를 다 쓴다. 시뮬도 "성공 감지 또는 제한 시간"에 끝나므로 같게 맞춘다. 판정은 에피소드가 끝난 순간의 상태로 한다. 누르는 시점이 사람마다 달라지면 실물 vs 실물+시뮬 비교가 흔들린다.
 - "Reset the environment" 소리가 나면 팔이 **1 s 만에** 시작 자세로 돌아간다 → **팔이 멈춘 뒤** 막대를 시작 구역에 놓는다. 리셋 20 s, 일찍 끝내려면 `→`.
 - `←` = 이번 시도를 버리고 다시. **준비 실수(막대를 제때 못 놓음, 사람이 건드림)에만 쓴다.** 정책 실패에 쓰면 성공률이 부풀려진다.
 - 결과는 시도마다 바로 `eval/2026-12-10_act80k.csv`에 적는다(아래 판정 기준).
 - `Esc`로 멈추면 그때 진행 중이던 시도도 한 에피소드로 저장된다 → 결과표에 `ABORTED`로 적고 성공률 계산에서 뺀다.
 - 중간에 끊기면 지우지 말고, 남은 횟수만큼 새 이름(`..._act80k_run2`, repo_id·root 둘 다)으로 다시 실행한다.
+
+### 막대를 쥔 채 끝났을 때 (TIMEOUT 등)
+- 돌아가기(episodic 1 s, `/reset`·`Ctrl+C` 3 s)는 그리퍼도 시작 값(닫힘 약 2 %)으로 보낸다. 그래서 **막대를 쥔 채로 휘둘러 돌아오고, 리셋 동안 막대를 꽉 쥐고 있다.** 돌아오는 동안 긴 막대가 닿을 곳에 손·물건을 두지 않는다.
+- 그리퍼는 LeRobot이 연결할 때 힘을 제한해 둔다(최대 토크 50 %, 과부하면 25 %로 내려감, `so_follower.configure()`). 막대를 잡고 **집게가 벌어지는 방향으로 천천히** 빼 본다. 팔 전체를 당기지 않는다(다른 관절은 제한이 없다).
+- 안 빠지면 억지로 당기지 않는다. `Esc`(episodic) 또는 `/stop`으로 끝낸 뒤, 한 손으로 팔을 받치고 12 V를 뽑으면 그리퍼가 풀린다. 그다음 2단계(12 V 재인가)부터 다시 한다.
 
 ### 7. 끝낼 때
 팔은 시작 자세로 힘을 유지하고 있다. **한 손으로 팔을 받친 채** 팔로워 12 V를 뽑고 천천히 내려놓는다. 그다음 리더 6 V와 USB.
