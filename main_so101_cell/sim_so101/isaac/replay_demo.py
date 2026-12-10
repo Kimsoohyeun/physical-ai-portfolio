@@ -37,6 +37,8 @@ parser.add_argument("--arm-source", choices=["state", "action"], default="state"
 parser.add_argument("--probe", action="store_true",
                     help="정지 시험: 쥔 순간 자세에서 턱을 열고 막대를 턱 사이에 둔 뒤 밀려나는지, 닫고 들면 따라오는지")
 parser.add_argument("--snap", action="store_true", help="쥐기 전후 프레임을 앞·옆 카메라로 저장 (느려진다)")
+parser.add_argument("--gripper-closed-deg", type=float, default=-10.0,  # = kinematics.GRIPPER_CLOSED_URDF_DEG (import 전이라 숫자로)
+                    help="그리퍼 0 %%의 URDF 각도(°). 민감도 시험: −19.5면 17 %% = 3° = 막대 높이 턱 간격 20 mm (미검증)")
 parser.add_argument("--snap-offsets", type=int, nargs="+", default=[-60, -20, 0, 15], help="쥔 순간 기준 프레임")
 args, _ = parser.parse_known_args()
 
@@ -146,7 +148,7 @@ def snap(sensors: dict[str, CameraSensor], tag: str) -> None:
 
 def to_dof(names: list[str], jmap: k.LeRobotJointMap, row: np.ndarray, gripper_pct: float | None = None) -> np.ndarray:
     q = jmap.arm_to_urdf_rad(row)
-    q["gripper"] = jmap.gripper_to_urdf_rad(float(row[5] if gripper_pct is None else gripper_pct))
+    q["gripper"] = jmap.gripper_to_urdf_rad(float(row[5] if gripper_pct is None else gripper_pct), args.gripper_closed_deg)
     return np.array([q[n] for n in names], dtype=np.float32)[None, :]
 
 
@@ -281,6 +283,8 @@ def main() -> None:
                     "grip_height_above_bar_center_mm": round(float(gc[2] - bp[2]) * 1000, 1),
                     "bar_tilt_deg": round(float(np.degrees(np.arcsin(np.clip(abs(ax[2]), 0, 1)))), 1),
                     "bar_moved_from_start_mm": round(float(np.linalg.norm(bp[:2] - start_pos[:2])) * 1000, 1),
+                    "bar_center_z_mm": round(float(bp[2]) * 1000, 1),
+                    "gripper_deg": round(float(np.degrees(q_now[gi])), 1),
                 }
             if f == e["grasp_frame"]:
                 q_sim = dict(zip(names, q_now.astype(float)))

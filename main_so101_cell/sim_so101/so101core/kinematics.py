@@ -149,15 +149,16 @@ class LeRobotJointMap:
         """LeRobot state (6,) [deg × 5, 그리퍼 %] -> 팔 관절 5개의 URDF 각도(rad)."""
         return {n: float(np.radians(SIGN[n] * (state[i] - self.offset_deg[n]))) for i, n in enumerate(ARM_JOINTS)}
 
-    def gripper_to_urdf_rad(self, pct: float) -> float:
+    def gripper_to_urdf_rad(self, pct: float, closed_deg: float = GRIPPER_CLOSED_URDF_DEG) -> float:
         """그리퍼 % (0 닫힘 ~ 100 열림, RANGE_0_100) -> URDF `gripper` 각도(rad).
 
         0 % = 턱을 다 닫은 값 = GRIPPER_CLOSED_URDF_DEG. 남은 차이(미검증): 실물은 2 cm 막대를 쥐면 닫힘보다 22.5° 열린 값을
         읽는데, 메시로는 간격 20 mm가 닫힘보다 약 13° 열린 곳이다. 실물 턱 간격을 자로 재서 확인해야 한다.
+        closed_deg: 0 %의 URDF 각도(°). 민감도 시험용 — 0 %가 메시 닫힘보다 더 닫힌 곳(턱끼리 눌림)이라고 보면 더 작다.
         """
         lo, hi = self.gripper_range_ticks
         raw = lo + pct / 100 * (hi - lo)
-        return float(np.radians(GRIPPER_CLOSED_URDF_DEG + (raw - lo) * 360 / TICKS_PER_TURN))
+        return float(np.radians(closed_deg + (raw - lo) * 360 / TICKS_PER_TURN))
 
     def state_to_tcp_m(self, joints: dict[str, Joint], state: np.ndarray) -> np.ndarray:
         return tcp_position_m(joints, self.arm_to_urdf_rad(state))
