@@ -8,6 +8,7 @@
 | `so101core/tests/` | 루트 `.venv`에서 `pytest`. 실물 시연 29개의 쥔 순간·놓기 직전 상태(`data/`)로 대응을 검사 |
 | `tools/extract_grasp_events.py` | 위 테스트 자료를 데이터셋에서 다시 뽑는다 (conda `lerobot`) |
 | `assets/so101/` | 공식 URDF 원본과 라이선스 (`SOURCE.md`) |
+| `isaac/import_check.py` | 데스크톱 Isaac 6.2: URDF → USD 변환, 13자세에서 Isaac과 정기구학 대조 (12.10 PASS: 0.60 mm, 0.10°) |
 
 ## 실물 → URDF 관절 대응 (12.10 확인)
 
@@ -26,3 +27,12 @@ LeRobot DEGREES의 0°는 잰 범위의 가운데이고, URDF 0은 캘리브레�
 - 그 부호로 구한 베이스 자리(시작·놓는 곳 중심 두 점 맞춤): pan 축이 책상 좌표 (143, 98) mm로 격자판 모서리 실측 (126, 88)±8에서 약 20 mm. base 방향(yaw) 97.8°.
 - 남은 차이: 쥔 곳 → 놓은 곳 평균 거리 203 mm, 두 구역 중심 거리 260 mm. 막대를 구역 중심에서 집고 놓지 않았을 수 있고(시작 구역은 205 mm로 넓다), URDF 길이와 실물 차이일 수도 있다. 미확인.
 - 그리퍼: RANGE_0_100을 원시값으로 되돌려 deg로 바꾼다. 0 %가 URDF에서 닫힌 턱인지, 방향이 맞는지는 Isaac에서 메시로 확인해야 한다(미검증).
+
+## Isaac으로 불러오기 (데스크톱)
+
+```bash
+cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python ~/Project/main_so101_cell/sim_so101/isaac/import_check.py --headless
+```
+
+- 변환 결과는 `~/isaac_runs/so101_usd/so101_new_calib/so101_new_calib.usda`. 불러올 때 `variants=[("Physics", "physx")]`를 줘야 관절이 생긴다(LOG-019).
+- 관절 이름·순서는 LeRobot과 같다: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.

@@ -23,6 +23,7 @@
 | LOG-016 | 2026-12-09 | SO-101 / 녹화 | 시연 시작 화면에 막대가 이미 놓을 곳에 있고 손이 찍힘 (에피소드 6) | 원인 확인 · 나중에 제외 |
 | LOG-017 | 2026-12-10 | SO-101 / 카메라 맞춤 | 위상 상관 이동 안내가 1° 기울기·3 % 배율에서 엉뚱한 방향을 냄 | 해결 (ECC + 검증) |
 | LOG-018 | 2026-12-10 | SO-101 / 카메라 맞춤 | lerobot 환경 OpenCV가 headless라 `cv2.imshow` 실패 | 해결 (tkinter 창) |
+| LOG-019 | 2026-12-10 | SO-101 시뮬 / Isaac | 변환한 SO-101 USD를 불러오면 `Articulation`이 `NoneType.strip` 오류로 끝남 | 해결 (Physics 변형 선택) |
 
 ---
 
@@ -187,3 +188,15 @@
 - **원인**: conda `lerobot` 환경에는 `opencv-python-headless 4.13.0.92`가 깔려 있다(LeRobot 의존성). headless 판은 창 기능(highgui)을 뺀 빌드다.
 - **조치**: 새 패키지를 깔지 않고, 이미 있는 tkinter 8.6 + Pillow 13.0으로 창을 띄운다(`ImageTk.PhotoImage`, `root.after` 반복). `opencv-python`(창 있는 판)을 같이 깔면 두 패키지가 같은 `cv2`를 덮어써 LeRobot이 깨질 수 있어서 피했다.
 - **결과**: 실제 카메라(index 0)로 열고 닫기를 여러 번 했다. 90프레임이 6.7 s(카메라 연결 약 3 s 포함)에 끝났고, 다음 실행에서 카메라를 다시 열 수 있었다(장치 해제 확인).
+
+---
+
+## LOG-019 변환한 SO-101 USD를 불러오면 `Articulation`이 `NoneType.strip` 오류로 끝남 (2026-12-10, 해결)
+- **증상**: `sim_so101/isaac/import_check.py`가 URDF → USD 변환 뒤 아무 오류 없이 끝났다. traceback을 직접 찍게 하자 `Articulation("/World/so101")`에서 `AttributeError: 'NoneType' object has no attribute 'strip'`이 나왔다.
+- **가설·검증**:
+  1. traceback이 안 보인 이유: `SimulationApp`이 `fastShutdown=True`로 떠서, `finally`의 `close()`가 예외 출력 전에 프로세스를 끝낸다. → `except`에서 `traceback.print_exc()` 후 다시 올리게 해 확인.
+  2. `Articulation`은 먼저 `fetch_articulation_root_api_prim_paths`로 `ArticulationRootAPI`가 붙은 prim을 찾는데, 못 찾으면 None을 넘긴다. 변환 결과 최상위 `so101_new_calib.usda`를 보니 물리 정보는 `variantSet "Physics"`(mujoco / none / physics / physx)의 payload에만 있고 기본 선택이 없다 → 'none'이라 관절·강체가 없다.
+  3. 다시 실행할 때 USD 찾기를 `rglob("*.usd*")` 첫 파일로 해서 `payloads/Physics/mujoco.usda`를 잡은 것도 같이 발견.
+- **원인**: Isaac 6.2 URDF 변환기(URDF USD Converter v0.3.2)의 출력은 물리 변형을 골라야 관절이 생긴다.
+- **조치**: `add_reference_to_stage(usd, "/World/so101", variants=[("Physics", "physx")])`. 최상위 파일은 `<usd-dir>/<로봇 이름>/<로봇 이름>.usda`로 고정.
+- **결과**: 관절 6개(`shoulder_pan` … `gripper`), 링크 8개가 잡혔다. 관절 한계는 URDF와 1.2e-7 rad 안. 13개 자세에서 Isaac gripper_link 자세와 `so101core` 정기구학 차이는 위치 최대 0.60 mm, 회전 최대 0.10°.

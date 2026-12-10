@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-10 16:00] 시뮬 SO-101 셀 2단계 — Isaac으로 불러오기와 정기구학 대조 (by Claude, 데스크톱 SSH)
+- 상태: 완료
+- 한 일: `sim_so101/isaac/import_check.py`. 공식 URDF(메시 있는 `~/tools/SO-ARM100`)를 Isaac 6.2 `URDFImporter`로 USD(`~/isaac_runs/so101_usd/`, Git 밖)로 바꾸고, `Physics=physx` 변형으로 불러온다(LOG-019). 0 자세·시연 3개의 쥔/놓기 자세·임의 5개 = 13자세에서 Isaac gripper_link와 `so101core` 정기구학 차이: 위치 최대 0.60 mm, 회전 0.10°, 관절 한계 차 1.2e-7 rad → PASS. 실물 deg → URDF rad 대응이 Isaac 관절에도 그대로 쓰인다.
+- 남은 이슈: 구동 이득(800 Nm/rad, 40)에서 명령 대비 추종 오차가 놓기 자세에서 최대 8.8°(어느 관절인지 미확인) → 실물 서보에 맞춘 이득·최대 힘은 다음 단계. 그리퍼 0 % ↔ 턱 닫힘은 아직 화면으로 안 봤다.
+- 다음 할 일: 셀 배치(책상, 두 구역, 4×2×18 cm 막대, 베이스 자리 = 1단계 맞춤값) → 시연 1개 관절 궤적 재생해 막대를 집는지 → 카메라 2대(노트북 정면·손목).
+
 ## [2026-12-10 15:30] 시뮬 SO-101 셀 1단계 — 공식 URDF와 실물 관절 대응 (by Claude, 노트북 + 데스크톱 SSH)
 - 상태: 완료 (1단계), 다음은 Isaac 불러오기
 - 한 일: 공식 `so101_new_calib.urdf`(SO-ARM100 `141aea7`, Apache-2.0)를 데스크톱 `~/tools/SO-ARM100`에 sparse clone하고 URDF만 `main_so101_cell/sim_so101/assets/so101/`에 넣었다. 이슈 #146은 정기구학에 영향 없음. `so101core/kinematics.py`(정기구학, deg↔rad, 평면 맞춤)와 테스트 6개. LeRobot DEGREES 0°는 범위 가운데라 관절마다 c(pan −4.09, lift 1.41, elbow 10.46, flex −1.14)를 뺀다. 시연 29개 쥔 순간 손끝 높이 표준편차는 부호 (+,+,+)에서 5.1 mm(다른 조합 15~76 mm), 놓기 직전 7.5 mm. pan +1(삼각형 돌림 방향). 두 점 맞춤으로 pan 축이 격자판 모서리 실측에서 약 20 mm. 전체 115개 통과.
