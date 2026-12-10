@@ -55,7 +55,8 @@ def test_calibration_offsets(jmap) -> None:
     expected = {"shoulder_pan": -4.09, "shoulder_lift": 1.41, "elbow_flex": 10.46, "wrist_flex": -1.14, "wrist_roll": -0.04}
     for name, deg in expected.items():
         assert jmap.offset_deg[name] == pytest.approx(deg, abs=0.01)
-    assert jmap.gripper_to_urdf_rad(0.0) == pytest.approx(np.radians(-4 * 360 / 4095), abs=1e-6)
+    assert jmap.gripper_to_urdf_rad(0.0) == pytest.approx(np.radians(k.GRIPPER_CLOSED_URDF_DEG), abs=1e-9)
+    assert jmap.gripper_to_urdf_rad(100.0) == pytest.approx(np.radians(-10 + 1505 * 360 / 4095), abs=1e-6)
 
 
 def test_chosen_signs_make_grasp_height_consistent(joints, jmap, events) -> None:

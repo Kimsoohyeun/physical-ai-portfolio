@@ -9,6 +9,10 @@
 | `tools/extract_grasp_events.py` | 위 테스트 자료를 데이터셋에서 다시 뽑는다 (conda `lerobot`) |
 | `tools/make_wide_urdf.py` | 관절 한계를 실물 캘리브레이션 범위로 넓힌 URDF 사본 (LOG-020) |
 | `assets/so101/` | 공식 URDF 원본과 라이선스 (`SOURCE.md`) |
+| `so101core/cell.py` | 책상(CELL_LAYOUT) ↔ 시뮬 월드 변환, 시연으로 베이스 자세 맞춤, 막대 방향·쥔 중심·시작 자리 |
+| `isaac/asset.py` | URDF → USD 변환(콜라이더 분해, LOG-021)·불러오기 |
+| `isaac/replay_demo.py` | 셀을 만들고 실물 시연 궤적을 재생 (`--snap` 사진, `--probe` 정지 시험). 진행 중 (LOG-022) |
+| `tools/export_trajectories.py` | 시연 궤적 npz (Isaac 환경에 pyarrow가 없어서) |
 | `isaac/import_check.py` | 데스크톱 Isaac 6.2: URDF → USD 변환, 13자세에서 Isaac과 정기구학 대조 (12.10 카메라 판 PASS: 손끝·카메라 0.68 mm, 0.12°, 추종 2.2°) |
 
 ## 실물 → URDF 관절 대응 (12.10 확인)

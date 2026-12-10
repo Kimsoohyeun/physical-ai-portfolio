@@ -25,6 +25,8 @@
 | LOG-018 | 2026-12-10 | SO-101 / 카메라 맞춤 | lerobot 환경 OpenCV가 headless라 `cv2.imshow` 실패 | 해결 (tkinter 창) |
 | LOG-019 | 2026-12-10 | SO-101 시뮬 / Isaac | 변환한 SO-101 USD를 불러오면 `Articulation`이 `NoneType.strip` 오류로 끝남 | 해결 (Physics 변형 선택) |
 | LOG-020 | 2026-12-10 | SO-101 시뮬 / URDF | 공식 URDF wrist_flex 한계(±95°)가 실물보다 좁아 시연 프레임 76 %를 못 냄 | 해결 (캘리브레이션 범위로 넓힌 사본) |
+| LOG-021 | 2026-12-10 | SO-101 시뮬 / Isaac | `collision_type="Convex Decomposition"`을 줘도 콜라이더가 모두 convexHull | 해결 (`collision_from_visuals=True`) |
+| LOG-022 | 2026-12-10 | SO-101 시뮬 / 재생 | 시연 재생에서 고정 턱이 막대를 밀어 못 집음: 손끝 기준점·그리퍼 영점·리더 추종 차이 | 부분 해결 (재생 판정 진행 중) |
 
 ---
 
@@ -210,3 +212,23 @@
 - **원인**: 공식 URDF 한계가 이 실물 팔이 실제로 움직인 범위보다 좁다.
 - **조치**: `so101core.kinematics.calibrated_limits_rad`(원시 range → URDF rad)와 `widen_urdf_limits`(공식 ∪ 실물 범위, 다른 값 그대로). `tools/make_wide_urdf.py`가 공식 폴더 원본은 두고 `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`를 만든다(메시는 절대 경로). `import_check.py`에 '명령 자세가 Isaac 한계 안'·'관절별 추종 오차 < 3°' 판정을 더했다.
 - **결과**: 공식 URDF는 새 판정에서 FAIL(ep0 놓기: in_limits False, wrist_flex −8.65°). 넓힌 URDF는 13자세 PASS — 위치 0.59 mm, 회전 0.10°, 추종 오차 최대 1.7°(shoulder_lift 중력 처짐). 테스트 `test_wide_urdf_covers_demo_states`.
+
+---
+
+## LOG-021 `collision_type="Convex Decomposition"`을 줘도 콜라이더가 모두 convexHull (2026-12-10, 해결)
+- **증상**: 시연 재생에서 막대가 턱 사이에 들어가지 못하는 것 같았다. 변환 결과 `payloads/instances.usda`의 `physics:approximation`이 15개 모두 `"convexHull"`이었다. 볼록 껍질은 고정 턱과 그리퍼 몸통 사이 빈 곳까지 메운다.
+- **원인**: Isaac 6.2 URDF 변환기(`converter.py`)는 `collision_type`을 `collision_from_visuals=True`일 때만 `importer_utils.collision_from_visuals`에 넘긴다. 그 밖에는 URDF 충돌 메시를 기본 볼록 껍질로 둔다(설치된 소스 확인).
+- **조치**: `isaac/asset.py`에서 `collision_from_visuals=True`. 이 URDF는 충돌·보기 메시가 같은 STL이라 모양은 같다. 다시 변환할 때 변환기가 기존 폴더 옆에 `_1`을 붙여 새로 만들어, 이전 생성물 폴더를 지우고 변환한다.
+- **결과**: 15개 모두 `"convexDecomposition"`. 정지 시험(`replay_demo.py --probe`: 쥔 순간 자세에서 턱을 40 %로 열고 막대를 턱 사이에 둠): ep0 0.5 mm, ep1 2.0 mm만 밀렸고, 닫고 shoulder_lift를 8° 들자 막대가 32 mm, 46 mm 따라 올라왔다. ep2는 열린 자세에서도 26 mm 밀려 넘어졌다(원인 미확인).
+
+---
+
+## LOG-022 시연 재생에서 고정 턱이 막대를 밀어 못 집음 (2026-12-10, 부분 해결)
+- **증상**: `replay_demo.py`로 ep0의 관절 궤적을 재생하면 막대가 쥐기 전에 3~10 cm 밀리거나 넘어지고, 그리퍼는 빈 곳을 닫았다(들림 2~7 mm).
+- **가설·검증과 원인 (하나씩 고쳤다)**:
+  1. **손끝 기준점**: `gripper_frame_link`(공식 URDF의 TCP)는 두 턱 사이 가운데가 아니라 **고정 턱 안쪽 면 위**에 있다. gripper_link 좌표 x = −7.9 mm가 고정 턱 메시의 x 최댓값과 같다. 그래서 막대 중심을 거기 두면 고정 턱과 10 mm 겹친다. → `cell.grasp_center_world_m`(면에서 폭 절반만큼 턱 사이로). 이것으로 다시 맞춘 베이스에서 쥔 곳→놓은 곳 거리는 203 → 216 mm가 됐다(구역 중심 사이 260 mm).
+  2. **팔 목표**: 실물 팔로워는 리더(action)를 p95 5~6°, 최대 23~29° 늦게·낮게 따라간다(ep0~2 `|action − state|`). action을 그대로 따르면 시뮬 팔이 실물이 가지 않은 곳을 지난다. → 팔 5관절은 state, 그리퍼만 action(쥐는 힘 = 리더 2 % vs 팔로워 17 %).
+  3. **그리퍼 영점**: 메시로 잰 턱 사이 최소 간격은 URDF 0°에서 15.8 mm, −10°(하한)에서 1.9 mm다. 실물 0 %(다 닫힘)를 URDF 0°에 두면 시뮬에서는 16 mm 열린 채다. → 0 % = −10°. 남은 차이(미검증): 실물은 2 cm 막대를 쥐면 닫힘보다 22.5° 열린 값을 읽지만, 메시로는 간격 20 mm가 약 13°다.
+  4. **막대 시작 자리**: 쥔 순간 자세는 움직이는 턱이 막대를 고정 턱 쪽으로 밀어 붙인 뒤다. ep0에서 팔이 낮게 있던 동안(쥐기 70~30프레임 전) 고정 턱 면은 최종 막대 자리 안으로 4 mm 들어가 있었다 → 그때 막대는 더 바깥에 있었다. → `cell.bar_start_pose_from_approach`(낮게 있던 동안 고정 턱 면이 가장 멀리 간 곳 + 폭 절반).
+  - 효과 없던 것(되돌림): 팔 구동 상한 2.9 → 10 Nm, 목표 속도 앞먹임. 쥐는 순간 shoulder_lift −1.9° 오차가 그대로였다. 링크 질량(팔 약 0.5 kg)과 적용된 이득을 읽어 보니 중력 처짐은 0.03° 수준이라, 오차는 접촉(턱이 막대·책상에 닿음) 때문이었다.
+- **결과**: 아래 WORK_LOG 진행 중 항목에 재생 결과를 적는다.

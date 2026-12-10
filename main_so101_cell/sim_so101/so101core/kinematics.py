@@ -37,6 +37,9 @@ TCP_CHAIN = ("shoulder_link", "upper_arm_link", "lower_arm_link", "wrist_link", 
 SIGN = {"shoulder_pan": 1, "shoulder_lift": 1, "elbow_flex": 1, "wrist_flex": 1, "wrist_roll": 1}
 RAW_CENTER = 2047  # set_half_turn_homings가 캘리브레이션 자세를 맞추는 원시값
 TICKS_PER_TURN = 4095  # STS3215: 360°에 대응하는 값 (LeRobot max_res)
+# 공식 메시에서 턱 사이 최소 간격이 URDF 0°에서 15.8 mm, −10°(URDF 하한)에서 1.9 mm다. 실물 0 %(range_min)는 턱을 다 닫은 값이므로
+# URDF 0°가 아니라 하한 −10°에 맞춘다. 1:1 직결이라 기울기는 원시값 그대로(360/4095 °/tick).
+GRIPPER_CLOSED_URDF_DEG = -10.0
 
 
 def rpy_to_matrix(roll: float, pitch: float, yaw: float) -> np.ndarray:
@@ -149,12 +152,12 @@ class LeRobotJointMap:
     def gripper_to_urdf_rad(self, pct: float) -> float:
         """그리퍼 % (0 닫힘 ~ 100 열림, RANGE_0_100) -> URDF `gripper` 각도(rad).
 
-        미검증: URDF 0 rad = 캘리브레이션 자세(원시 2047)라고 가정했다. 실물 0 %(원시 range_min)가
-        URDF에서 턱이 닫힌 각도와 같은지, 회전 방향이 맞는지는 Isaac에서 메시를 보고 확인해야 한다.
+        0 % = 턱을 다 닫은 값 = GRIPPER_CLOSED_URDF_DEG. 남은 차이(미검증): 실물은 2 cm 막대를 쥐면 닫힘보다 22.5° 열린 값을
+        읽는데, 메시로는 간격 20 mm가 닫힘보다 약 13° 열린 곳이다. 실물 턱 간격을 자로 재서 확인해야 한다.
         """
         lo, hi = self.gripper_range_ticks
         raw = lo + pct / 100 * (hi - lo)
-        return float(np.radians((raw - RAW_CENTER) * 360 / TICKS_PER_TURN))
+        return float(np.radians(GRIPPER_CLOSED_URDF_DEG + (raw - lo) * 360 / TICKS_PER_TURN))
 
     def state_to_tcp_m(self, joints: dict[str, Joint], state: np.ndarray) -> np.ndarray:
         return tcp_position_m(joints, self.arm_to_urdf_rad(state))
@@ -169,12 +172,14 @@ def calibrated_limits_rad(path: Path = CALIBRATION_PATH) -> dict[str, tuple[floa
     """
     cal = json.loads(path.read_text(encoding="utf-8"))
     limits = {}
-    for name in STATE_ORDER:
+    for name in ARM_JOINTS:
         if SIGN.get(name, 1) != 1:
             raise ValueError(f"{name}: SIGN이 −1이면 범위의 위아래를 바꿔야 한다")
         lo = (cal[name]["range_min"] - RAW_CENTER) * 360 / TICKS_PER_TURN
         hi = (cal[name]["range_max"] - RAW_CENTER) * 360 / TICKS_PER_TURN
         limits[name] = (float(np.radians(lo)), float(np.radians(hi)))
+    jmap = LeRobotJointMap.from_calibration(path)
+    limits["gripper"] = (jmap.gripper_to_urdf_rad(0.0), jmap.gripper_to_urdf_rad(100.0))
     return limits
 
 
