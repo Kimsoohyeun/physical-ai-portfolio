@@ -8,7 +8,9 @@
 ## [2026-12-10 10:50] 셀 재설치 준비 — 사진 실측 · rollout 명령 · 카메라 겹쳐 보기 (by Claude, 노트북)
 - 상태: 진행 중
 - 한 일: 12.09 사진 15장(150 mm 자)으로 셀 배치를 쟀다. `main_so101_cell/real_so101/CELL_LAYOUT.md`, `camera_reference/cell_layout_2026-12-09.svg`. 축척은 사진마다 1 mm 눈금을 세어 구했다. 각 치수는 다른 사진과 맞춰 봤다. 시작 구역 앞 가장자리 Y는 두 경로(254, 249)가 5 mm 안에서 맞았다. 사진 원본은 넣지 않았다(와이파이 안내문).
-- 다음 할 일: preflight에 팔로워만 보는 모드(시연 첫 자세 범위 비교) → `tools/so101_camera_align.py`(녹화 첫 프레임과 겹쳐 보기) → `lerobot-rollout` 명령·안전 확인 사항(인자만 검사, 실행은 사용자).
+- 한 일 2: `so101_preflight.py --follower-only`를 추가했다. 리더 대신 시연 첫 자세 범위와 비교한다. 범위는 29개 에피소드 첫 프레임의 최소~최대에 관절 ±10°, 그리퍼 ±5 %를 더했다. lerobot·카메라 import를 함수 안으로 옮겨, 판정 함수를 루트 `.venv`에서 테스트할 수 있게 했다. `tools/tests/test_so101_preflight.py`는 8개 통과했고, 전체 테스트는 99개 통과했다.
+- 확인한 위험: LeRobot은 연결할 때 `configure()`에서 토크를 잠깐 껐다 켜고 Goal_Position은 쓰지 않는다. 그래서 토크가 꺼진 팔을 손으로 옮기면 옛 목표로 튄다. 시작 자세는 손이 아니라 리더 텔레옵(`--robot.disable_torque_on_disconnect=false`)으로 잡는다.
+- 다음 할 일: `tools/so101_camera_align.py`(녹화 첫 프레임과 겹쳐 보기) → `lerobot-rollout` 명령·안전 확인 사항(인자만 검사, 실행은 사용자).
 
 ## [2026-12-10 확인] SO-101 실물 ACT 80k 학습 완료 · 체크포인트 노트북으로 (by Claude, 노트북)
 - 상태: 완료
