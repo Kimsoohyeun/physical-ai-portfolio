@@ -93,6 +93,16 @@ lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.por
 
 `lifted` 열은 한 번이라도 3 cm 넘게 들었으면 `y` (잡기 성공률 지표).
 
+## 집계 (`tools/so101_eval_summary.py`)
+시뮬과 같은 `p2core` 형식(성공률, Wilson 95 % 구간, 들림, 실패 유형)으로 표를 낸다. 결과표를 여러 개 주면 Fisher 정확 검정으로 성공률 차이도 비교한다. 실물 시도끼리는 짝이 없어 McNemar 대신 Fisher를 쓴다.
+```
+python tools/so101_eval_summary.py eval/2026-12-10_act80k.csv
+python tools/so101_eval_summary.py eval/2026-12-10_act80k.csv --dataset-root C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k   # + 사이클 시간 (lerobot 환경)
+python tools/so101_eval_summary.py eval/A.csv eval/B.csv --jsonl eval/real.jsonl   # 비교 + p2core jsonl
+```
+- `lifted`는 비워도 된다(판정 결과로 정해진다). 적은 값이 판정과 어긋나거나 모르는 결과 이름이면 오류로 멈춘다.
+- 사이클 시간은 `→`를 성공일 때만 누른다는 규칙을 전제로 한다(성공 에피소드 길이 = 걸린 시간).
+
 ## 평가 기록
 | 날짜 | 체크포인트 | 카메라 맞춤 마지막 판정 | 시험(대화형) | 30회 결과 | 메모 |
 |---|---|---|---|---|---|
