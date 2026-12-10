@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-10 16:40] 시뮬 SO-101 셀 — 관절 한계 넓힘 (by Claude, 노트북 + 데스크톱 SSH)
+- 상태: 완료
+- 한 일 (LOG-020): 공식 URDF wrist_flex ±95°로는 시연 프레임 76 %(시작 자세 포함)를 못 낸다. 16:00 항목의 '대응이 Isaac에 그대로 쓰인다'는 한계 안 자세에서만 맞았다. 실물 캘리브레이션 범위로 넓힌 사본(`tools/make_wide_urdf.py` → `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`)을 기본으로 쓰고, `import_check.py`에 한계 안·관절별 추종 오차 < 3° 판정을 더했다. 공식 URDF FAIL(wrist_flex −8.65°로 잘림), 넓힌 URDF PASS(0.59 mm, 0.10°, 추종 최대 1.7°). 테스트 7개.
+- 남은 이슈: 넓힌 범위에서 링크끼리 겹치는지(자기 충돌)는 안 봤다(실물은 그 범위를 실제로 움직임).
+- 다음 할 일: 16:00 항목과 같음 (셀 배치 → 시연 재생).
+
 ## [2026-12-10 16:00] 시뮬 SO-101 셀 2단계 — Isaac으로 불러오기와 정기구학 대조 (by Claude, 데스크톱 SSH)
 - 상태: 완료
 - 한 일: `sim_so101/isaac/import_check.py`. 공식 URDF(메시 있는 `~/tools/SO-ARM100`)를 Isaac 6.2 `URDFImporter`로 USD(`~/isaac_runs/so101_usd/`, Git 밖)로 바꾸고, `Physics=physx` 변형으로 불러온다(LOG-019). 0 자세·시연 3개의 쥔/놓기 자세·임의 5개 = 13자세에서 Isaac gripper_link와 `so101core` 정기구학 차이: 위치 최대 0.60 mm, 회전 0.10°, 관절 한계 차 1.2e-7 rad → PASS. 실물 deg → URDF rad 대응이 Isaac 관절에도 그대로 쓰인다.

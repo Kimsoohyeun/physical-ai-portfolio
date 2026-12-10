@@ -24,6 +24,7 @@
 | LOG-017 | 2026-12-10 | SO-101 / 카메라 맞춤 | 위상 상관 이동 안내가 1° 기울기·3 % 배율에서 엉뚱한 방향을 냄 | 해결 (ECC + 검증) |
 | LOG-018 | 2026-12-10 | SO-101 / 카메라 맞춤 | lerobot 환경 OpenCV가 headless라 `cv2.imshow` 실패 | 해결 (tkinter 창) |
 | LOG-019 | 2026-12-10 | SO-101 시뮬 / Isaac | 변환한 SO-101 USD를 불러오면 `Articulation`이 `NoneType.strip` 오류로 끝남 | 해결 (Physics 변형 선택) |
+| LOG-020 | 2026-12-10 | SO-101 시뮬 / URDF | 공식 URDF wrist_flex 한계(±95°)가 실물보다 좁아 시연 프레임 76 %를 못 냄 | 해결 (캘리브레이션 범위로 넓힌 사본) |
 
 ---
 
@@ -200,3 +201,12 @@
 - **원인**: Isaac 6.2 URDF 변환기(URDF USD Converter v0.3.2)의 출력은 물리 변형을 골라야 관절이 생긴다.
 - **조치**: `add_reference_to_stage(usd, "/World/so101", variants=[("Physics", "physx")])`. 최상위 파일은 `<usd-dir>/<로봇 이름>/<로봇 이름>.usda`로 고정.
 - **결과**: 관절 6개(`shoulder_pan` … `gripper`), 링크 8개가 잡혔다. 관절 한계는 URDF와 1.2e-7 rad 안. 13개 자세에서 Isaac gripper_link 자세와 `so101core` 정기구학 차이는 위치 최대 0.60 mm, 회전 최대 0.10°.
+
+---
+
+## LOG-020 공식 URDF wrist_flex 한계(±95°)가 실물보다 좁아 시연 프레임 76 %를 못 냄 (2026-12-10, 해결)
+- **증상**: `import_check.py`에서 놓기 직전 자세 3개만 명령 대비 관절 추종 오차가 8.5~8.8°였다(다른 자세는 1~3°). 처음 판정은 'Isaac이 실제로 간 관절각'으로 정기구학을 비교해서, 잘린 자세도 PASS로 지나갔다.
+- **가설·검증**: 중력 처짐이면 여러 관절에 고르게 나와야 한다. 관절별로 찍자 wrist_flex 혼자 −8.65°였다. 시연 29개 전체 14,630프레임을 URDF 각도로 바꿔 보니 wrist_flex 71~111°(공식 한계 ±95°) → **76.2 %가 한계 밖**. 시연 시작 자세(LeRobot 98° ≈ URDF 99°)부터 밖이다. 실물 캘리브레이션 범위를 URDF 각도로 바꾸면 wrist_flex −106.6~+108.9°, 그리퍼 0~132°(공식 −10~100°, 프레임 0.4 % 밖).
+- **원인**: 공식 URDF 한계가 이 실물 팔이 실제로 움직인 범위보다 좁다.
+- **조치**: `so101core.kinematics.calibrated_limits_rad`(원시 range → URDF rad)와 `widen_urdf_limits`(공식 ∪ 실물 범위, 다른 값 그대로). `tools/make_wide_urdf.py`가 공식 폴더 원본은 두고 `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`를 만든다(메시는 절대 경로). `import_check.py`에 '명령 자세가 Isaac 한계 안'·'관절별 추종 오차 < 3°' 판정을 더했다.
+- **결과**: 공식 URDF는 새 판정에서 FAIL(ep0 놓기: in_limits False, wrist_flex −8.65°). 넓힌 URDF는 13자세 PASS — 위치 0.59 mm, 회전 0.10°, 추종 오차 최대 1.7°(shoulder_lift 중력 처짐). 테스트 `test_wide_urdf_covers_demo_states`.

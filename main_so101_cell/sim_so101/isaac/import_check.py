@@ -4,10 +4,13 @@
     cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python \
         ~/Project/main_so101_cell/sim_so101/isaac/import_check.py --headless
 
-- URDF는 메시가 있는 `~/tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf`(저장소 사본과 같은 커밋)를 쓴다.
+- URDF: 메시가 있는 공식 `~/tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf`(저장소 사본과 같은 커밋)에서
+  관절 한계만 실물 캘리브레이션 범위로 넓힌 사본(`tools/make_wide_urdf.py`, 없으면 여기서 만든다)을 쓴다.
+  공식 한계(wrist_flex ±95°)로는 시연 프레임의 76 %를 못 낸다.
 - USD는 `~/isaac_runs/so101_usd/`에 만든다 (Git 밖).
 - 판정: 시험 자세마다 Isaac이 실제로 간 관절각을 so101core 정기구학에 넣은 gripper_link 자세와 Isaac의 gripper_link 자세의
-  위치 차이 < POS_TOL_M, 회전 차이 < ROT_TOL_DEG. 명령과 실제 관절각의 차이(추종 오차)는 dof_track_err_deg로 따로 적는다.
+  위치 차이 < POS_TOL_M, 회전 차이 < ROT_TOL_DEG. 그리고 한계에 걸려 잘린 자세를 놓치지 않도록
+  명령 자세가 모두 Isaac 관절 한계 안이고, 관절별 추종 오차(명령 − 실제) < TRACK_TOL_DEG 이어야 한다.
   시험 자세 = 0 자세, 실물 시연 3개의 쥔 순간·놓기 직전(LeRobot deg → URDF rad), 관절 한계 안 임의 자세 5개.
 """
 
@@ -23,7 +26,9 @@ from isaacsim import SimulationApp
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--headless", action="store_true")
-parser.add_argument("--urdf", type=Path, default=Path.home() / "tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf")
+parser.add_argument("--official-urdf", type=Path,
+                    default=Path.home() / "tools/SO-ARM100/Simulation/SO101/so101_new_calib.urdf")
+parser.add_argument("--urdf", type=Path, default=Path.home() / "isaac_runs/so101_urdf/so101_new_calib_wide.urdf")
 parser.add_argument("--usd-dir", type=Path, default=Path.home() / "isaac_runs" / "so101_usd")
 parser.add_argument("--reimport", action="store_true", help="USD가 있어도 다시 만든다")
 args, _ = parser.parse_known_args()
@@ -48,11 +53,15 @@ DRIVE_DAMPING = 40.0
 SETTLE_STEPS = 30  # 순간이동 뒤 물리 스텝 (0.5 s @ 60 Hz)
 POS_TOL_M = 0.002
 ROT_TOL_DEG = 1.0
+TRACK_TOL_DEG = 3.0  # 강한 구동 이득에서 중력 처짐만 남아야 한다
 N_RANDOM = 5
 DEMO_EPISODES = 3
 
 
 def import_usd() -> Path:
+    if not args.urdf.exists():
+        k.widen_urdf_limits(args.official_urdf, args.urdf, k.calibrated_limits_rad(),
+                            mesh_dir=args.official_urdf.resolve().parent)
     # 변환기는 <usd-dir>/<로봇 이름>/<로봇 이름>.usda 에 최상위 파일을 쓰고, payloads/ 아래에 나머지를 둔다
     top = args.usd_dir / args.urdf.stem / f"{args.urdf.stem}.usda"
     if top.exists() and not args.reimport:
@@ -117,7 +126,7 @@ def main() -> None:
     lims = robot.get_dof_limits()
     lims = [np.asarray(x.numpy() if hasattr(x, "numpy") else x).reshape(-1) for x in lims]
 
-    joints = k.load_urdf()
+    joints = k.load_urdf(args.urdf)
     limit_err = max(
         max(abs(lims[0][names.index(j.name)] - j.lower_rad), abs(lims[1][names.index(j.name)] - j.upper_rad))
         for j in joints.values() if j.kind == "revolute"
@@ -125,6 +134,7 @@ def main() -> None:
     rows = []
     for tag, q in test_poses(joints):
         vec = np.array([q.get(n, 0.0) for n in names], dtype=np.float32)[None, :]
+        in_limits = bool(np.all(vec[0] >= lims[0] - 1e-5) and np.all(vec[0] <= lims[1] + 1e-5))
         robot.set_dof_positions(vec)
         robot.set_dof_position_targets(vec)
         for _ in range(SETTLE_STEPS):
@@ -139,11 +149,16 @@ def main() -> None:
             "pose": tag,
             "pos_err_mm": float(np.linalg.norm(pos - want[:3, 3]) * 1000),
             "rot_err_deg": rot_deg(quat_wxyz_to_matrix(quat), want[:3, :3]),
-            "dof_track_err_deg": float(np.degrees(np.abs(got_q - vec[0]).max())),
+            "in_limits": in_limits,
+            "dof_track_err_deg": {n: round(float(np.degrees(got_q[i] - vec[0][i])), 2) for i, n in enumerate(names)},
         })
         print(f"[check] {rows[-1]}", flush=True)
 
-    ok = all(r["pos_err_mm"] < POS_TOL_M * 1000 and r["rot_err_deg"] < ROT_TOL_DEG for r in rows)
+    ok = all(
+        r["pos_err_mm"] < POS_TOL_M * 1000 and r["rot_err_deg"] < ROT_TOL_DEG and r["in_limits"]
+        and max(abs(v) for v in r["dof_track_err_deg"].values()) < TRACK_TOL_DEG
+        for r in rows
+    )
     summary = {"usd": str(usd), "dof_names": names, "limit_err_rad": float(limit_err), "rows": rows, "pass": ok}
     out = args.usd_dir / "import_check.json"
     out.write_text(json.dumps(summary, indent=1), encoding="utf-8")

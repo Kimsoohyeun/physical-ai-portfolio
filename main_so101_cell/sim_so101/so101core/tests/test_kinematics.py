@@ -106,3 +106,22 @@ def test_base_pose_from_demos_lands_near_plate_corner(joints, jmap, events) -> N
     rot = np.array([[np.cos(yaw), -np.sin(yaw)], [np.sin(yaw), np.cos(yaw)]])
     pan_axis_table = rot @ (joints["shoulder_link"].origin[:2, 3] * 1000) + t
     assert np.linalg.norm(pan_axis_table - BASE_PLATE_CORNER_MM) < PAN_AXIS_NEAR_CORNER_MM
+
+
+def test_wide_urdf_covers_demo_states(tmp_path, jmap, events) -> None:
+    # 공식 한계(wrist_flex ±95°)로는 시연 시작 자세(약 99°)를 못 낸다 → 넓힌 사본은 모든 시험 자세를 담아야 한다
+    official = k.load_urdf()
+    assert any(np.degrees(jmap.arm_to_urdf_rad(s)["wrist_flex"]) > np.degrees(official["wrist_link"].upper_rad)
+               for s in events[0])
+    wide_path = tmp_path / "wide.urdf"
+    k.widen_urdf_limits(k.URDF_PATH, wide_path, k.calibrated_limits_rad(), mesh_dir=k.ASSET_DIR)
+    wide = {j.name: j for j in k.load_urdf(wide_path).values() if j.kind == "revolute"}
+    for states in events:
+        for s in states:
+            q = jmap.arm_to_urdf_rad(s)
+            q["gripper"] = jmap.gripper_to_urdf_rad(s[5])
+            for name, v in q.items():
+                assert wide[name].lower_rad - 1e-6 <= v <= wide[name].upper_rad + 1e-6, (name, np.degrees(v))
+    # 한계 말고는 그대로: 0 자세 손끝이 같다
+    assert np.allclose(k.tcp_position_m(k.load_urdf(wide_path), {}), k.tcp_position_m(official, {}))
+    assert "/assets/" in wide_path.read_text(encoding="utf-8").replace("\\", "/")

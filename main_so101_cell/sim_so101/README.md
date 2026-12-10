@@ -7,6 +7,7 @@
 | `so101core/kinematics.py` | URDF 정기구학, LeRobot deg ↔ URDF rad 변환, 평면 강체 맞춤 (numpy만) |
 | `so101core/tests/` | 루트 `.venv`에서 `pytest`. 실물 시연 29개의 쥔 순간·놓기 직전 상태(`data/`)로 대응을 검사 |
 | `tools/extract_grasp_events.py` | 위 테스트 자료를 데이터셋에서 다시 뽑는다 (conda `lerobot`) |
+| `tools/make_wide_urdf.py` | 관절 한계를 실물 캘리브레이션 범위로 넓힌 URDF 사본 (LOG-020) |
 | `assets/so101/` | 공식 URDF 원본과 라이선스 (`SOURCE.md`) |
 | `isaac/import_check.py` | 데스크톱 Isaac 6.2: URDF → USD 변환, 13자세에서 Isaac과 정기구학 대조 (12.10 PASS: 0.60 mm, 0.10°) |
 
@@ -35,4 +36,5 @@ cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python ~/Project/main_so101_ce
 ```
 
 - 변환 결과는 `~/isaac_runs/so101_usd/so101_new_calib/so101_new_calib.usda`. 불러올 때 `variants=[("Physics", "physx")]`를 줘야 관절이 생긴다(LOG-019).
+- 기본 URDF는 한계를 넓힌 `~/isaac_runs/so101_urdf/so101_new_calib_wide.urdf`(없으면 만든다). 공식 한계 wrist_flex ±95°로는 시연 프레임 76 %가 잘린다(LOG-020).
 - 관절 이름·순서는 LeRobot과 같다: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.

@@ -141,6 +141,49 @@ class LeRobotJointMap:
         return tcp_position_m(joints, self.arm_to_urdf_rad(state))
 
 
+def calibrated_limits_rad(path: Path = CALIBRATION_PATH) -> dict[str, tuple[float, float]]:
+    """실물 캘리브레이션 때 잰 관절 범위(원시 range_min~max)를 URDF 각도(rad)로 바꾼다. 관절 6개.
+
+    공식 URDF 한계는 실물보다 좁다: wrist_flex는 ±95°인데 시연 프레임의 76 %가 95°를 넘는다
+    (시작 자세 약 99°). 시뮬은 실물이 실제로 간 자세를 낼 수 있어야 하므로 이 범위를 쓴다.
+    SIGN이 모두 +1이라 raw가 클수록 URDF 각도도 크다.
+    """
+    cal = json.loads(path.read_text(encoding="utf-8"))
+    limits = {}
+    for name in STATE_ORDER:
+        if SIGN.get(name, 1) != 1:
+            raise ValueError(f"{name}: SIGN이 −1이면 범위의 위아래를 바꿔야 한다")
+        lo = (cal[name]["range_min"] - RAW_CENTER) * 360 / TICKS_PER_TURN
+        hi = (cal[name]["range_max"] - RAW_CENTER) * 360 / TICKS_PER_TURN
+        limits[name] = (float(np.radians(lo)), float(np.radians(hi)))
+    return limits
+
+
+def widen_urdf_limits(src: Path, dst: Path, limits: dict[str, tuple[float, float]], mesh_dir: Path | None = None) -> None:
+    """URDF 관절 한계를 '공식 한계 ∪ 주어진 한계'로 넓혀 dst에 쓴다. 다른 값은 그대로 둔다.
+
+    mesh_dir를 주면 상대 경로 메시(`assets/...stl`)를 그 폴더 기준 절대 경로로 바꾼다 (dst를 다른 폴더에 둘 때).
+    """
+    tree = ET.parse(src)
+    root = tree.getroot()
+    for j in root.findall("joint"):
+        lim = j.find("limit")
+        name = j.get("name")
+        if lim is None or name not in limits:
+            continue
+        lo = min(float(lim.get("lower")), limits[name][0])
+        hi = max(float(lim.get("upper")), limits[name][1])
+        lim.set("lower", f"{lo:.6f}")
+        lim.set("upper", f"{hi:.6f}")
+    if mesh_dir is not None:
+        for mesh in root.iter("mesh"):
+            fn = mesh.get("filename", "")
+            if fn and not fn.startswith(("/", "package://", "file://")):
+                mesh.set("filename", str((mesh_dir / fn).resolve()))
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tree.write(dst, encoding="utf-8", xml_declaration=True)
+
+
 def fit_planar_pose(robot_xy: np.ndarray, table_xy: np.ndarray) -> tuple[float, np.ndarray]:
     """두 점 이상(N, 2)의 대응으로 로봇 base 평면 -> 책상 평면 강체 변환(배율 없음)을 최소제곱으로 구한다.
 
