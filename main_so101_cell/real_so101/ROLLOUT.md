@@ -68,7 +68,7 @@ lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.por
 - **`→`로 일찍 끝내는 것은 SUCCESS 조건이 눈으로 확실할 때만**(막대를 놓았고, 평평하고, 가운데가 놓을 곳 안). 그 밖에는 누르지 않고 40 s를 다 쓴다. 시뮬도 "성공 감지 또는 제한 시간"에 끝나므로 같게 맞춘다. 판정은 에피소드가 끝난 순간의 상태로 한다. 누르는 시점이 사람마다 달라지면 실물 vs 실물+시뮬 비교가 흔들린다.
 - "Reset the environment" 소리가 나면 팔이 **1 s 만에** 시작 자세로 돌아간다 → **팔이 멈춘 뒤** 막대를 시작 구역에 놓는다. 리셋 20 s, 일찍 끝내려면 `→`.
 - `←` = 이번 시도를 버리고 다시. **준비 실수(막대를 제때 못 놓음, 사람이 건드림)에만 쓴다.** 정책 실패에 쓰면 성공률이 부풀려진다.
-- 결과는 시도마다 바로 `eval/2026-12-10_act80k.csv`에 적는다(아래 판정 기준).
+- 결과는 시도마다 바로 `eval/2026-12-11_act80k.csv`에 적는다(아래 판정 기준).
 - `Esc`로 멈추면 그때 진행 중이던 시도도 한 에피소드로 저장된다 → 결과표에 `ABORTED`로 적고 성공률 계산에서 뺀다.
 - 중간에 끊기면 지우지 말고, 남은 횟수만큼 새 이름(`..._act80k_run2`, repo_id·root 둘 다)으로 다시 실행한다.
 
@@ -96,8 +96,8 @@ lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.por
 ## 집계 (`tools/so101_eval_summary.py`)
 시뮬과 같은 `p2core` 형식(성공률, Wilson 95 % 구간, 들림, 실패 유형)으로 표를 낸다. 결과표를 여러 개 주면 Fisher 정확 검정으로 성공률 차이도 비교한다. 실물 시도끼리는 짝이 없어 McNemar 대신 Fisher를 쓴다.
 ```
-python tools/so101_eval_summary.py eval/2026-12-10_act80k.csv
-python tools/so101_eval_summary.py eval/2026-12-10_act80k.csv --dataset-root C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k   # + 사이클 시간 (lerobot 환경)
+python tools/so101_eval_summary.py eval/2026-12-11_act80k.csv
+python tools/so101_eval_summary.py eval/2026-12-11_act80k.csv --dataset-root C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k   # + 사이클 시간 (lerobot 환경)
 python tools/so101_eval_summary.py eval/A.csv eval/B.csv --jsonl eval/real.jsonl   # 비교 + p2core jsonl
 ```
 - `lifted`는 비워도 된다(판정 결과로 정해진다). 적은 값이 판정과 어긋나거나 모르는 결과 이름이면 오류로 멈춘다.
@@ -106,4 +106,4 @@ python tools/so101_eval_summary.py eval/A.csv eval/B.csv --jsonl eval/real.jsonl
 ## 평가 기록
 | 날짜 | 체크포인트 | 카메라 맞춤 마지막 판정 | 시험(대화형) | 30회 결과 | 메모 |
 |---|---|---|---|---|---|
-| 2026-12-10 | act 29ep 80k | | | `eval/2026-12-10_act80k.csv` | |
+| 2026-12-11 | act 29ep 80k | | | `eval/2026-12-11_act80k.csv` | |

@@ -22,7 +22,7 @@ def write_sheet(tmp_path: Path, name: str, body: str, bom: bool = True) -> Path:
 
 
 def test_committed_template_reads_as_all_blank() -> None:
-    sheet = ev.read_sheet(Path(__file__).resolve().parents[2] / "eval" / "2026-12-10_act80k.csv")
+    sheet = ev.read_sheet(Path(__file__).resolve().parents[2] / "eval" / "2026-12-11_act80k.csv")
     assert sheet.method == "act80k"
     assert sheet.records == [] and sheet.aborted == [] and len(sheet.blank) == 30
 

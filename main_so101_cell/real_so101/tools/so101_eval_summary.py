@@ -7,7 +7,7 @@
 - ABORTED와 빈칸은 성공률 계산에서 빼고 개수만 따로 보인다.
 
 사용 (루트 .venv로 충분):
-  python so101_eval_summary.py ../eval/2026-12-10_act80k.csv [다른 결과표 ...]
+  python so101_eval_summary.py ../eval/2026-12-11_act80k.csv [다른 결과표 ...]
   python so101_eval_summary.py A.csv B.csv --jsonl ../eval/real.jsonl   # p2core report.py로 시뮬과 같이 볼 때
   # 사이클 시간(성공 에피소드 길이)은 lerobot 환경에서 평가 데이터셋을 줄 때만:
   python so101_eval_summary.py A.csv --dataset-root C:/Users/Admin/lerobot_datasets/eval_so101_bar_v1_act80k
