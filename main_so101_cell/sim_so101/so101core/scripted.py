@@ -17,7 +17,7 @@ IK: 팔 5관절, 제약 5개 = 기준점 위치 3 + (n · 막대 축 = 0) + (n_z
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -46,6 +46,10 @@ GRASP_SEED = np.array([-1.0, 28.1, 1.7, 85.8, -3.0, 17.0])  # 실물 쥔 순간 
 BAR_X_RANGE_M, BAR_Y_RANGE_M = (0.090, 0.175), (0.262, 0.305)  # 막대 중심. Y는 시작 구역 안쪽 테이프(271~323) 안
 BAR_YAW_NOISE_DEG = 5.0
 GRIP_ALONG_BAR_M = 0.02  # 막대 중심에서 긴 축 방향으로 쥐는 자리 ±
+# 넓은 표본 (docs/07_SO101_EVAL_REDESIGN.md): 실물 어려운 평가 세트(회전 30°·60°, 가장자리 ±40 mm, 앞쪽 바깥 30 mm)를
+# 덮도록 시연 범위보다 넓힌다. 각도는 ±65°, X는 시작 구역 중심(152 mm) ±~75 mm, Y는 시작 구역 앞 테이프(252 mm)보다 37 mm 앞까지
+WIDE_BAR_X_RANGE_M, WIDE_BAR_Y_RANGE_M = (0.075, 0.230), (0.215, 0.310)
+WIDE_BAR_YAW_MAX_DEG = 65.0
 PLACE_X_RANGE_M, PLACE_Y_RANGE_M = (-0.095, -0.025), (0.160, 0.200)
 PLACE_YAW_NOISE_DEG = 8.0
 # 구간별 프레임 수 (중앙값, 각 ±20 % 무작위) — 합 약 450, 쥐기 약 160프레임째
@@ -69,13 +73,20 @@ class EpisodeSpec:
     frames: dict[str, int] = field(default_factory=dict)
 
 
-def sample_spec(rng: np.random.Generator) -> EpisodeSpec:
+def sample_spec(rng: np.random.Generator, wide_frac: float = 0.0) -> EpisodeSpec:
+    """wide_frac: 넓은 표본(각도 ±65°, 위치 넓힘)을 뽑을 확률. 0이면 실물 시연 범위만."""
     frames = {s: max(2, int(round(n * rng.uniform(1 - SEGMENT_JITTER, 1 + SEGMENT_JITTER)))) for s, n in SEGMENT_FRAMES.items()}
     frames["idle"] = SEGMENT_FRAMES["idle"]
     start = START_MEAN + rng.normal(0, 1, 6) * START_STD * 0.5  # 실물 퍼짐의 절반: 시작 자세는 텔레옵 손 떨림이라 줄인다
+    if wide_frac > 0 and rng.uniform() < wide_frac:
+        bar_xy = np.array([rng.uniform(*WIDE_BAR_X_RANGE_M), rng.uniform(*WIDE_BAR_Y_RANGE_M)])
+        bar_yaw = float(np.radians(rng.uniform(-WIDE_BAR_YAW_MAX_DEG, WIDE_BAR_YAW_MAX_DEG)))
+    else:
+        bar_xy = np.array([rng.uniform(*BAR_X_RANGE_M), rng.uniform(*BAR_Y_RANGE_M)])
+        bar_yaw = float(np.radians(rng.normal(0, BAR_YAW_NOISE_DEG / 2)))
     return EpisodeSpec(
-        bar_table_xy_m=np.array([rng.uniform(*BAR_X_RANGE_M), rng.uniform(*BAR_Y_RANGE_M)]),
-        bar_yaw_table_rad=float(np.radians(rng.normal(0, BAR_YAW_NOISE_DEG / 2))),
+        bar_table_xy_m=bar_xy,
+        bar_yaw_table_rad=bar_yaw,
         grip_along_m=float(rng.uniform(-GRIP_ALONG_BAR_M, GRIP_ALONG_BAR_M)),
         place_table_xy_m=np.array([rng.uniform(*PLACE_X_RANGE_M), rng.uniform(*PLACE_Y_RANGE_M)]),
         place_yaw_table_rad=float(np.pi / 2 + np.radians(rng.normal(0, PLACE_YAW_NOISE_DEG / 2))),
@@ -227,12 +238,14 @@ def solve_grip_pose(joints, limits, base: c.BasePose, q_seed: dict[str, float], 
 
 
 def plan_episode(joints, jmap: k.LeRobotJointMap, base: c.BasePose, spec: EpisodeSpec,
-                 limits: dict[str, tuple[float, float]]) -> Plan:
+                 limits: dict[str, tuple[float, float]], grasp_seed: np.ndarray = GRASP_SEED,
+                 n_z_grasp: float = N_Z_GRASP, lift_m: float = LIFT_M, lift_out_m: float = LIFT_OUT_M) -> Plan:
     f = spec.frames
+    N_Z_GRASP = n_z_grasp  # noqa: N806 — 아래 구간들이 같은 쥐는 기울기를 쓴다
     u_bar = axis_world(base, spec.bar_yaw_table_rad)
     bar_center = np.append(base.table_to_world(spec.bar_table_xy_m), c.BAR_SIZE_M[2] / 2)
     grip_xy = bar_center[:2] + u_bar[:2] * spec.grip_along_m
-    q_grasp, e1 = solve_grip_pose(joints, limits, base, seed_q(jmap, GRASP_SEED), grip_xy, spec.bar_yaw_table_rad,
+    q_grasp, e1 = solve_grip_pose(joints, limits, base, seed_q(jmap, grasp_seed), grip_xy, spec.bar_yaw_table_rad,
                                   GRASP_FRAME_Z_M, N_Z_GRASP)
     p_grasp = k.link_pose(joints, q_grasp, "gripper_frame_link")[:3, 3] + np.array([0, 0, c.BASE_ORIGIN_HEIGHT_M])
     p_pre = p_grasp + [0, 0, PREGRASP_ABOVE_M]
@@ -246,7 +259,7 @@ def plan_episode(joints, jmap: k.LeRobotJointMap, base: c.BasePose, spec: Episod
     grasp_index = len(b.rows)
     b.hold("close", f["close"], GRIP_HOLD_PCT)
     out = p_grasp[:2] / np.linalg.norm(p_grasp[:2])  # 베이스(월드 원점)에서 바깥쪽
-    p_lift = p_grasp + np.append(out * LIFT_OUT_M, LIFT_M)
+    p_lift = p_grasp + np.append(out * lift_out_m, lift_m)
     b.cartesian("lift", f["lift"], p_lift, spec.bar_yaw_table_rad, spec.bar_yaw_table_rad, N_Z_GRASP, N_Z_GRASP, base)
 
     # 놓는 곳 위: 쥔 점이 (놓을 중심 + 긴 축 방향 쥔 자리)에 오도록. n은 옮기는 동안 바뀌므로 한 번 옮겨 본 뒤 다시 잡는다
@@ -273,15 +286,16 @@ def plan_episode(joints, jmap: k.LeRobotJointMap, base: c.BasePose, spec: Episod
 
 
 MAX_STEP_DEG = 8.0  # 프레임(1/30 s)당 관절 변화 한도 — 넘으면 IK가 튄 것
-CONTACT_PHASE_TOL_M = 0.002  # 쥐러 내려가기·놓으러 내려가기에서 허용하는 IK 위치 오차
+# 쥐러 내려가기는 2 mm(막대 폭 20 mm를 턱 사이에 넣어야 한다), 놓으러 내려가기는 6 mm(놓는 곳 안쪽 109 × 137 mm)
+CONTACT_PHASE_TOL_M = {"descend": 0.002, "lower": 0.006}
 
 
 def plan_problems(plan: Plan, limits_deg: tuple[np.ndarray, np.ndarray] | None = None) -> list[str]:
     """버릴 계획인지: 문제 목록 (빈 목록이면 사용). 옮기는 도중 경로가 직선에서 벗어나는 것은 허용한다."""
     problems = []
-    for phase in ("descend", "lower"):
+    for phase, tol in CONTACT_PHASE_TOL_M.items():
         err = plan.ik_err_by_phase_m.get(phase, 0.0)
-        if err > CONTACT_PHASE_TOL_M:
+        if err > tol:
             problems.append(f"{phase} IK 오차 {err * 1000:.1f} mm")
     step = float(np.abs(np.diff(plan.actions[:, :5], axis=0)).max())
     if step > MAX_STEP_DEG:
@@ -297,3 +311,34 @@ def limits_lerobot_deg(jmap: k.LeRobotJointMap, limits: dict[str, tuple[float, f
     lo = jmap.urdf_to_arm_deg({n: limits[n][0] for n in k.ARM_JOINTS})
     hi = jmap.urdf_to_arm_deg({n: limits[n][1] for n in k.ARM_JOINTS})
     return np.minimum(lo, hi), np.maximum(lo, hi)
+
+
+# 넓은 표본(막대 ±65°, 먼 자리)에서는 실물 평균 쥔 자세 한 가지로 시작한 IK가 다른 손목 해로 빠지거나, 막대를 돌리는 방향
+# (+/−)에 따라 놓을 때 손목이 한계에 걸린다(시드 48개 중 22개만 통과, 2026-12-21). 같은 막대를 여러 방법으로 계획해 보고
+# 문제없는 첫 계획을 쓴다. 막대 축은 180° 대칭이라 yaw + π는 같은 막대다(돌리는 방향만 바뀐다).
+# (쥐는 기울기 n_z, IK 시작 wrist_roll 더하기 deg). 먼 자리(Y 290 mm 이상)는 위로 80 + 바깥 20 mm 들기가 닿지 않아 옮기기
+# 시작에서 elbow가 프레임당 10~19° 튄다 → 덜 들고 안쪽으로 당기는 들기를 둘째 후보로 둔다 (위, 바깥 m)
+CANDIDATE_GRASPS = ((N_Z_GRASP, 0.0), (N_Z_GRASP, 90.0), (N_Z_GRASP, -90.0), (-0.1, 0.0))
+CANDIDATE_LIFTS = ((LIFT_M, LIFT_OUT_M), (0.06, -0.02))
+
+
+def plan_episode_best(joints, jmap: k.LeRobotJointMap, base: c.BasePose, spec: EpisodeSpec,
+                      limits: dict[str, tuple[float, float]]) -> tuple[Plan, list[str]]:
+    """후보 계획을 차례로 만들어 plan_problems가 없는 첫 계획을 돌려준다. 다 문제면 문제가 가장 적은 것."""
+    limits_deg = limits_lerobot_deg(jmap, limits)
+    best: tuple[Plan, list[str]] | None = None
+    for flip in (0.0, np.pi):
+        flipped = replace(spec, bar_yaw_table_rad=spec.bar_yaw_table_rad + flip)
+        for n_z, roll in CANDIDATE_GRASPS:
+            for lift_m, lift_out_m in CANDIDATE_LIFTS:
+                seed = GRASP_SEED + np.array([0, 0, 0, 0, roll, 0])
+                plan = plan_episode(joints, jmap, base, flipped, limits, grasp_seed=seed, n_z_grasp=n_z,
+                                    lift_m=lift_m, lift_out_m=lift_out_m)
+                problems = plan_problems(plan, limits_deg)
+                if not problems:
+                    return plan, []
+                if best is None or len(problems) < len(best[1]):
+                    best = (plan, problems)
+    assert best is not None
+    return best
+

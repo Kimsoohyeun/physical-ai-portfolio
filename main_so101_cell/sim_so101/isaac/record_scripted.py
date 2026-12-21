@@ -35,6 +35,9 @@ parser.add_argument("--out-dir", type=Path, default=Path.home() / "isaac_runs" /
 parser.add_argument("--bar-mass-kg", type=float, default=0.03)
 parser.add_argument("--wrist-focal-px", type=float, default=381.0, help="381 = 수평 화각 80° (미검증)")
 parser.add_argument("--jpeg-quality", type=int, default=95)
+parser.add_argument("--wide-frac", type=float, default=0.7,
+                    help="넓은 표본(막대 ±65°, 가장자리·바깥) 비율 — docs/07_SO101_EVAL_REDESIGN.md")
+parser.add_argument("--no-randomize", action="store_true", help="팔 색·배경·조명·정면 카메라 흔들기를 끈다")
 args, _ = parser.parse_known_args()
 
 t_start = time.time()
@@ -73,6 +76,9 @@ ARM_STIFFNESS, ARM_DAMPING, ARM_MAX_EFFORT_NM = 1000.0, 40.0, 2.9
 GRIPPER_STIFFNESS, GRIPPER_DAMPING, GRIPPER_MAX_EFFORT_NM = 20.0, 1.0, 1.45
 WRIST_LENS_FRONT_M = 0.027  # 카메라 메시 렌즈 끝 (render_front_check.py)
 LIFT_MIN_M = 0.03  # p2core judge LIFT
+# 정면 카메라 흔들기: 실물 노트북은 세션마다 다시 놓는다. 12-09 시연과 12-21 평가 화면은 눈으로 봐도 구도가 다르다
+# → 위치 ±20 mm, 각도 ±2°
+FRONT_JITTER_POS_M, FRONT_JITTER_ROT_DEG = 0.020, 2.0
 BAR_ON_TABLE_MAX_Z_M = c.BAR_SIZE_M[2] / 2 + 0.01  # 놓은 뒤 막대 중심 높이 (세워져 있으면 20 mm)
 
 
@@ -88,9 +94,27 @@ def make_sensors(base: c.BasePose) -> dict[str, CameraSensor]:
     cam = fc.estimate()
     pos, r_cv = cam.world_pose(base)
     front = scene.make_camera("/World/front_cam", pos, r_cv @ scene.CV_TO_USD_CAMERA, cam.focal_px)
+    FRONT_NOMINAL.update({"pos": np.asarray(pos, dtype=float), "r": r_cv @ scene.CV_TO_USD_CAMERA})
     wrist = scene.make_camera("/World/wrist_cam", np.zeros(3), np.eye(3), args.wrist_focal_px)
     print(f"[rec] front focal {cam.focal_px:.0f} px, wrist focal {args.wrist_focal_px:.0f} px (FK로 매 프레임 이동)", flush=True)
     return {"front": front, "wrist": wrist}
+
+
+FRONT_NOMINAL: dict = {}
+
+
+def jitter_front_camera(rng: np.random.Generator) -> dict:
+    """정면 카메라를 기준 자세에서 조금 옮기고 돌린다 (작은 각 회전: 축 무작위, 크기 ±1°)."""
+    dpos = rng.uniform(-FRONT_JITTER_POS_M, FRONT_JITTER_POS_M, 3)
+    axis = rng.normal(size=3)
+    axis /= np.linalg.norm(axis)
+    ang = np.radians(rng.uniform(-FRONT_JITTER_ROT_DEG, FRONT_JITTER_ROT_DEG))
+    kx = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    r_jit = np.eye(3) + np.sin(ang) * kx + (1 - np.cos(ang)) * kx @ kx
+    pos = FRONT_NOMINAL["pos"] + dpos
+    XformPrim("/World/front_cam").set_world_poses(positions=[pos.tolist()],
+                                                  orientations=[scene.matrix_to_quat_wxyz(r_jit @ FRONT_NOMINAL["r"])])
+    return {"front_dpos_mm": (dpos * 1000).round(1).tolist(), "front_rot_deg": round(float(np.degrees(ang)), 2)}
 
 
 def move_wrist_camera(ctx: dict) -> None:
@@ -179,6 +203,7 @@ def setup() -> dict:
     GeomPrim(BAR_PRIM, apply_collision_apis=True)
     bar = RigidPrim(BAR_PRIM, masses=[args.bar_mass_kg])
     sensors = make_sensors(base)
+    look = None if args.no_randomize else scene.Appearance(base, ROBOT_PRIM, BAR_PRIM)
     wrist_xform = XformPrim("/World/wrist_cam")
     robot = Articulation(ROBOT_PRIM)
     app_utils.play()
@@ -195,7 +220,7 @@ def setup() -> dict:
         simulation_app.update()
     limits = k.calibrated_limits_rad()
     return {"joints": joints, "jmap": jmap, "base": base, "robot": robot, "bar": bar, "names": names, "wrist_xform": wrist_xform,
-            "sensors": sensors, "limits": limits, "limits_deg": sc.limits_lerobot_deg(jmap, limits)}
+            "sensors": sensors, "limits": limits, "limits_deg": sc.limits_lerobot_deg(jmap, limits), "look": look}
 
 
 def save_episode(index: int, seed: int, data: dict) -> str:
@@ -217,12 +242,17 @@ def main() -> None:
     for _ in range(max_attempts):
         if saved >= args.episodes:
             break
-        spec = sc.sample_spec(np.random.default_rng(seed))
-        plan = sc.plan_episode(ctx["joints"], ctx["jmap"], ctx["base"], spec, ctx["limits"])
-        entry = {"seed": seed, "frames": len(plan.actions), "problems": sc.plan_problems(plan, ctx["limits_deg"]),
+        rng = np.random.default_rng(seed)
+        spec = sc.sample_spec(rng, wide_frac=args.wide_frac)
+        plan, problems = sc.plan_episode_best(ctx["joints"], ctx["jmap"], ctx["base"], spec, ctx["limits"])
+        entry = {"seed": seed, "frames": len(plan.actions), "problems": problems,
                  "bar_table_mm": (spec.bar_table_xy_m * 1000).round(1).tolist(),
+                 "bar_yaw_deg": round(float(np.degrees(spec.bar_yaw_table_rad)), 1),
                  "place_table_mm": (spec.place_table_xy_m * 1000).round(1).tolist()}
         if not entry["problems"]:
+            if ctx["look"] is not None:
+                entry["look"] = ctx["look"].randomize(rng)
+                entry["look"].update(jitter_front_camera(rng))
             result, data = run_episode(ctx, plan)
             entry.update(result)
             if result["success"]:

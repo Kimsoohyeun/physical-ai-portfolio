@@ -65,3 +65,29 @@ def test_jaw_turns_like_real_demos(setup):
          for i in (plan.grasp_index - 1, plan.release_index - 1)]
     turn = np.degrees((np.arctan2(n[1][1], n[1][0]) - np.arctan2(n[0][1], n[0][0]) + np.pi) % (2 * np.pi) - np.pi)
     assert REAL_N_ROTATION_DEG[0] - 10 <= turn <= REAL_N_ROTATION_DEG[1] + 10
+
+
+WIDE_SEED = 1001  # 넓은 표본에서 바로 통과하는 시드 (막대 −39°, 앞쪽 바깥 Y 221 mm)
+
+
+def test_wide_frac_zero_keeps_demo_ranges():
+    """wide_frac=0은 넓히기 전과 같은 표본을 뽑는다 (예전 시드로 만든 시연을 다시 만들 수 있게)."""
+    for seed in range(20):
+        a = sc.sample_spec(np.random.default_rng(seed))
+        b = sc.sample_spec(np.random.default_rng(seed), wide_frac=0.0)
+        assert np.array_equal(a.bar_table_xy_m, b.bar_table_xy_m) and a.bar_yaw_table_rad == b.bar_yaw_table_rad
+        assert sc.BAR_X_RANGE_M[0] <= a.bar_table_xy_m[0] <= sc.BAR_X_RANGE_M[1]
+
+
+def test_wide_samples_cover_hard_eval_conditions():
+    yaws = [np.degrees(sc.sample_spec(np.random.default_rng(s), wide_frac=1.0).bar_yaw_table_rad) for s in range(200)]
+    assert max(np.abs(yaws)) <= sc.WIDE_BAR_YAW_MAX_DEG
+    assert min(yaws) < -55 and max(yaws) > 55  # 평가 60° 양쪽 근처까지
+
+
+def test_best_plan_handles_wide_sample(setup):
+    joints, jmap, base, limits, _, _ = setup
+    spec = sc.sample_spec(np.random.default_rng(WIDE_SEED), wide_frac=1.0)
+    plan, problems = sc.plan_episode_best(joints, jmap, base, spec, limits)
+    assert problems == []
+    assert sc.plan_problems(plan, sc.limits_lerobot_deg(jmap, limits)) == []

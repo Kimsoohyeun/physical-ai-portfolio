@@ -9,8 +9,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from isaacsim.core.experimental.materials import PreviewSurfaceMaterial
 from isaacsim.core.experimental.objects import Cube, DistantLight, DomeLight
-from isaacsim.core.experimental.prims import GeomPrim
+from isaacsim.core.experimental.prims import GeomPrim, XformPrim
 from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -66,7 +67,7 @@ def build_cell(base: c.BasePose) -> None:
          orientations=[yaw_quat_wxyz(table_yaw)], scales=[list(TABLE_SIZE_M)], colors=[[0.80, 0.78, 0.74]])
     GeomPrim("/World/table", apply_collision_apis=True)
     for name, rect, color in (("place", c.PLACE_ZONE_OUTER_M, [0.05, 0.05, 0.05]),
-                              ("start", c.START_ZONE_OUTER_M, [0.55, 0.55, 0.55])):
+                              ("start", c.START_ZONE_OUTER_M, [0.05, 0.05, 0.05])):  # 실물은 두 구역 모두 검은 테이프
         x0, x1, y0, y1 = rect
         t = c.TAPE_WIDTH_M
         strips = {  # 바깥 테두리를 테이프 폭으로 4줄
@@ -90,3 +91,76 @@ def make_camera(path: str, position: np.ndarray, r_world_from_usd_cam: np.ndarra
     cam.camera.set_focal_lengths([focal_px * H_APERTURE_MM / image_hw[1]])
     cam.camera.set_clipping_ranges(0.01, 5.0)
     return CameraSensor(cam, resolution=image_hw, annotators=["rgb"])
+
+
+# --- 실물처럼 보이게: 검은 팔, 배경 벽·바닥, 에피소드마다 조명·색 무작위 (docs/07 3.2의 3단계) ---------------------
+# 실물 정면 화면(12-21 평가 기준 화면): 위쪽 배경(행 0~170) 평균 밝기 0.21, 책상(행 200~480) 0.62. 12-09 시연은 0.26 / 0.64.
+# 실물 팔로워는 검은 필라멘트다. 시뮬 URDF 기본 색(노랑)은 화면에서 가장 큰 물체라 그대로 두면 실물과 크게 다르다.
+BACKDROP_TABLE_Y_M = -0.7  # 책상 앞 가장자리(팔 쪽) 너머의 방. 정면 카메라는 노트북에서 팔 쪽을 본다
+BACKDROP_SIZE_M = (3.0, 0.02, 2.0)
+FLOOR_Z_M = -0.75
+# diffuseColor는 선형 값이라 화면(sRGB)보다 어둡게 적는다: 선형 0.03 ≈ 화면 0.19. 첫 시험(12-21)에서 팔 0.02~0.10은
+# 자주·청록으로 보였고, 책상 0.70~0.86·배경 0.08~0.35는 실물(책상 0.62, 위쪽 0.21)보다 최대 0.2 밝았다
+APPEARANCE_RANGES = {
+    "robot_rgb": (0.008, 0.035),  # 검은 PLA
+    "backdrop_rgb": (0.05, 0.20),
+    "floor_rgb": (0.05, 0.25),
+    "table_rgb": (0.50, 0.75),
+    "bar_rgb": (0.60, 0.85),
+    "dome_intensity": (350.0, 900.0),
+    "key_intensity": (800.0, 2200.0),
+    "key_tilt_deg": (20.0, 70.0),  # 수직에서 기울기
+    "tint": 0.08,  # 채널별 곱하기 ±8 % (어두운 색에서 더하기로 흔들면 색이 바뀐다)
+}
+
+
+def _material(path: str, rgb: list[float], roughness: float = 0.7) -> PreviewSurfaceMaterial:
+    mat = PreviewSurfaceMaterial(path)
+    mat.set_input_values("diffuseColor", [rgb])
+    mat.set_input_values("roughness", [roughness])
+    return mat
+
+
+class Appearance:
+    """배경 벽·바닥을 만들고, 팔·책상·막대·벽·바닥 재질과 조명을 묶어 둔다. randomize()로 에피소드마다 바꾼다."""
+
+    def __init__(self, base: c.BasePose, robot_prim: str, bar_prim: str) -> None:
+        yaw = base.table_x_yaw_in_world_rad
+        wall = base.table_to_world(np.array([0.0, BACKDROP_TABLE_Y_M]))
+        Cube("/World/backdrop", sizes=1.0, positions=[[wall[0], wall[1], FLOOR_Z_M + BACKDROP_SIZE_M[2] / 2]],
+             orientations=[yaw_quat_wxyz(yaw)], scales=[list(BACKDROP_SIZE_M)])
+        Cube("/World/floor", sizes=1.0, positions=[[0.0, 0.0, FLOOR_Z_M - 0.01]], scales=[[4.0, 4.0, 0.02]])
+        self.targets = {"robot": robot_prim, "backdrop": "/World/backdrop", "floor": "/World/floor",
+                        "table": "/World/table", "bar": bar_prim}
+        self.materials = {}
+        for name, prim in self.targets.items():
+            self.materials[name] = _material(f"/World/looks/{name}", [0.5, 0.5, 0.5])
+            XformPrim(prim).apply_visual_materials(self.materials[name])  # 하위 메시의 재질보다 강하게
+        self.dome = DomeLight("/World/dome_light")
+        self.key = DistantLight("/World/key_light")
+        self.key_xform = XformPrim("/World/key_light")
+
+    def randomize(self, rng: np.random.Generator) -> dict:
+        r = APPEARANCE_RANGES
+        chosen = {}
+        for name in self.targets:
+            level = rng.uniform(*r[f"{name}_rgb"])
+            rgb = np.clip(level * (1 + rng.uniform(-r["tint"], r["tint"], 3)), 0.0, 1.0).round(4).tolist()
+            self.materials[name].set_input_values("diffuseColor", [rgb])
+            chosen[name] = rgb
+        dome, key = rng.uniform(*r["dome_intensity"]), rng.uniform(*r["key_intensity"])
+        self.dome.set_intensities(float(dome))
+        self.key.set_intensities(float(key))
+        tilt, azim = np.radians(rng.uniform(*r["key_tilt_deg"])), rng.uniform(0, 2 * np.pi)
+        # DistantLight는 자기 −Z 방향으로 빛을 보낸다: z축을 위로 기울인 방향으로 돌린다
+        q_azim = [float(np.cos(azim / 2)), 0.0, 0.0, float(np.sin(azim / 2))]
+        q_tilt = [float(np.cos(tilt / 2)), float(np.sin(tilt / 2)), 0.0, 0.0]
+        w1, x1, y1, z1 = q_azim
+        w2, x2, y2, z2 = q_tilt
+        q = [w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+             w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2]
+        self.key_xform.set_world_poses(orientations=[q])
+        chosen.update({"dome": round(float(dome)), "key": round(float(key)), "key_tilt_deg": round(float(np.degrees(tilt)), 1),
+                       "key_azim_deg": round(float(np.degrees(azim)), 1)})
+        return chosen
+
