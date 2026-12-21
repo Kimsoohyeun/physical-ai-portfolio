@@ -69,7 +69,7 @@ lerobot-rollout --strategy.type=base --interactive=true --duration=40 --robot.ty
 
 ### 6. 평가 30회 — 기록 (episodic)
 ```
-lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.port=COM7 --robot.id=follower_arm --robot.max_relative_target=10 --robot.disable_torque_on_disconnect=false --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}}" --policy.path=C:\Users\Admin\lerobot_runs\so101_act_29ep_80k\080000\pretrained_model --dataset.repo_id=local/eval_so101_bar_v1_act80k --dataset.root=C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k --dataset.single_task="Pick up the bar and place it on the marked spot" --dataset.num_episodes=30 --dataset.episode_time_s=40 --dataset.reset_time_s=20 --dataset.fps=30 --dataset.push_to_hub=false
+lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.port=COM7 --robot.id=follower_arm --robot.max_relative_target=10 --robot.disable_torque_on_disconnect=false --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}}" --policy.path=C:\Users\Admin\lerobot_runs\so101_act_29ep_80k\080000\pretrained_model --dataset.repo_id=local/rollout_eval_so101_bar_v1_act80k --dataset.root=C:\Users\Admin\lerobot_datasets\rollout_eval_so101_bar_v1_act80k --dataset.single_task="Pick up the bar and place it on the marked spot" --dataset.num_episodes=30 --dataset.episode_time_s=40 --dataset.reset_time_s=20 --dataset.fps=30 --dataset.push_to_hub=false
 ```
 - 연결되자마자 1번째 시도가 시작된다(대화형과 다르다). 막대가 시작 구역에 있는지 먼저 본다.
 - 한 번 = 정책이 최대 40 s 움직임(시연 길이 10.8~29.0 s, 중앙값 16.2 s).
@@ -105,7 +105,7 @@ lerobot-rollout --strategy.type=episodic --robot.type=so101_follower --robot.por
 시뮬과 같은 `p2core` 형식(성공률, Wilson 95 % 구간, 들림, 실패 유형)으로 표를 낸다. 결과표를 여러 개 주면 Fisher 정확 검정으로 성공률 차이도 비교한다. 실물 시도끼리는 짝이 없어 McNemar 대신 Fisher를 쓴다.
 ```
 python tools/so101_eval_summary.py eval/2026-12-21_act80k.csv
-python tools/so101_eval_summary.py eval/2026-12-21_act80k.csv --dataset-root C:\Users\Admin\lerobot_datasets\eval_so101_bar_v1_act80k   # + 사이클 시간 (lerobot 환경)
+python tools/so101_eval_summary.py eval/2026-12-21_act80k.csv --dataset-root C:\Users\Admin\lerobot_datasets\rollout_eval_so101_bar_v1_act80k   # + 사이클 시간 (lerobot 환경)
 python tools/so101_eval_summary.py eval/A.csv eval/B.csv --jsonl eval/real.jsonl   # 비교 + p2core jsonl
 ```
 - `lifted`는 비워도 된다(판정 결과로 정해진다). 적은 값이 판정과 어긋나거나 모르는 결과 이름이면 오류로 멈춘다.
