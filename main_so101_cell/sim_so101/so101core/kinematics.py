@@ -160,6 +160,21 @@ class LeRobotJointMap:
         raw = lo + pct / 100 * (hi - lo)
         return float(np.radians(closed_deg + (raw - lo) * 360 / TICKS_PER_TURN))
 
+    def urdf_to_arm_deg(self, q_rad: dict[str, float]) -> np.ndarray:
+        """arm_to_urdf_rad의 역: 팔 관절 5개 URDF 각도(rad) -> LeRobot deg (5,). 시뮬 시연을 실물 데이터셋 단위로 쓸 때."""
+        return np.array([SIGN[n] * np.degrees(q_rad[n]) + self.offset_deg[n] for n in ARM_JOINTS])
+
+    def urdf_to_gripper_pct(self, gripper_rad: float, closed_deg: float = GRIPPER_CLOSED_URDF_DEG) -> float:
+        """gripper_to_urdf_rad의 역: URDF `gripper` 각도(rad) -> 그리퍼 %. 범위 밖 값도 자르지 않는다 (실물도 0~100을 넘을 수 있다)."""
+        lo, hi = self.gripper_range_ticks
+        raw_from_lo = (np.degrees(gripper_rad) - closed_deg) * TICKS_PER_TURN / 360
+        return float(raw_from_lo / (hi - lo) * 100)
+
+    def urdf_to_state(self, q_rad: dict[str, float], closed_deg: float = GRIPPER_CLOSED_URDF_DEG) -> np.ndarray:
+        """URDF 관절각 6개 -> LeRobot state (6,) [deg × 5, 그리퍼 %], float32."""
+        arm = self.urdf_to_arm_deg(q_rad)
+        return np.append(arm, self.urdf_to_gripper_pct(q_rad["gripper"], closed_deg)).astype(np.float32)
+
     def state_to_tcp_m(self, joints: dict[str, Joint], state: np.ndarray) -> np.ndarray:
         return tcp_position_m(joints, self.arm_to_urdf_rad(state))
 

@@ -139,3 +139,14 @@ def test_camera_urdf_same_arm_plus_camera_links() -> None:
     assert np.allclose(k.link_pose(cam, q, "gripper_frame_link"), k.link_poses(cam, q)["gripper_frame_link"])
     cam_pos = k.link_pose(cam, q, k.WRIST_CAMERA_LINK)[:3, 3]
     assert np.linalg.norm(cam_pos - k.link_pose(cam, q, "gripper_link")[:3, 3]) < 0.10
+
+
+def test_urdf_to_state_round_trips_real_states(jmap, events) -> None:
+    """시뮬 시연을 실물 데이터셋 단위로 쓸 때의 역변환: 실물 상태 → URDF → 실물 상태가 그대로여야 한다."""
+    grasp, release = events
+    for s in np.vstack([grasp, release]):
+        q = jmap.arm_to_urdf_rad(s)
+        q["gripper"] = jmap.gripper_to_urdf_rad(s[5])
+        assert np.allclose(jmap.urdf_to_state(q), s, atol=1e-4)
+    # 그리퍼 닫힘 끝: 0 % ↔ URDF −10°
+    assert abs(jmap.urdf_to_gripper_pct(np.radians(k.GRIPPER_CLOSED_URDF_DEG))) < 1e-9
