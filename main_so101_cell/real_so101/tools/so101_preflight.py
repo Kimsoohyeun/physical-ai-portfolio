@@ -155,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--leader-port", default="COM6")
     parser.add_argument("--follower-port", default="COM7")
     parser.add_argument("--no-camera", action="store_true", help="손목 카메라 설정 확인을 건너뛴다")
+    parser.add_argument("--wrist-index", type=int, default=None,
+                        help="손목 카메라 OpenCV 번호 (USB를 옮겨 꽂으면 0·1이 바뀔 수 있다, 기본 so101_camera.WRIST_INDEX)")
     parser.add_argument(
         "--follower-only",
         action="store_true",
@@ -189,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         from so101_camera import check_wrist_camera
 
         try:
-            problems += check_wrist_camera()
+            problems += check_wrist_camera() if args.wrist_index is None else check_wrist_camera(args.wrist_index)
         except (ConnectionError, RuntimeError) as exc:
             problems.append(f"손목 카메라 확인 실패: {exc}")
     if problems:

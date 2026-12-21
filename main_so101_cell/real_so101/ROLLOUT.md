@@ -4,6 +4,14 @@
 > 명령은 노트북 터미널에서 `conda activate lerobot`을 한 뒤 실행한다. 경로는 이 폴더(`main_so101_cell/real_so101`) 기준이다.
 > 인자 검사(12.10, LeRobot 0.7.1): 아래 세 명령을 하드웨어 없이 설정 객체로만 만들어 봤다. 정책 입력(상태·front·wrist), CUDA(RTX 4070 Laptop), 평가 폴더가 아직 없음을 확인했다.
 
+## 포트·카메라 번호는 세션마다 확인 (12.21)
+- USB를 다른 구멍에 꽂으면 번호가 바뀐다. 12.21에는 팔로워가 **COM12**(평소 COM7), 카메라가 **0 = 손목, 1 = 노트북**(평소 반대)이었다. 아래 명령의 `COM7`과 `index_or_path`를 그날 값으로 바꾼다.
+- 포트: `Get-PnpDevice -Class Ports -PresentOnly` (CH343 두 개). 리더가 붙는 쪽(`leader_arm SOLeader connected`)이 리더.
+- 카메라: `python tools/so101_camera.py check --index 0`, `--index 1` — **GAMMA가 1~2인 쪽이 손목 카메라**(노트북 카메라는 120). 그다음 `set --index <손목>`, `so101_preflight.py --wrist-index <손목>`, `so101_camera_align.py live --index <노트북>`.
+- 번호를 잘못 알고 `set`을 하면 노트북 카메라 값이 바뀐다(GAMMA에서 실패하기 전에 밝기·대비·채도가 써짐). 녹화 때 노트북 카메라는 기본값(밝기 128, 대비 32, 채도 64)이었다. 되돌리기:
+  `python -c "import cv2; c=cv2.VideoCapture(<노트북>, cv2.CAP_DSHOW); print(c.set(cv2.CAP_PROP_BRIGHTNESS,128), c.set(cv2.CAP_PROP_SATURATION,64)); c.release()"`
+- **팔로워 Goal_Position이 전원을 넣은 뒤 0으로 남는 일이 있다(LOG-026, 원인 미확인).** 시작 전 점검이 옛 목표 [NG]를 내면 텔레옵·rollout을 켜지 않는다.
+
 ## 비상 정지와 멈추는 방법
 | 방법 | 무엇이 일어나나 | 언제 |
 |---|---|---|
