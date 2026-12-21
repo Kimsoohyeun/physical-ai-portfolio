@@ -33,7 +33,9 @@ parser.add_argument("--seed0", type=int, default=0)
 parser.add_argument("--max-attempts", type=int, default=0, help="0이면 episodes × 3")
 parser.add_argument("--out-dir", type=Path, default=Path.home() / "isaac_runs" / "so101_sim_raw")
 parser.add_argument("--bar-mass-kg", type=float, default=0.03)
-parser.add_argument("--wrist-focal-px", type=float, default=381.0, help="381 = 수평 화각 80° (미검증)")
+# 900 px(수평 화각 39°): 12-21 실물 시연 손목 화면과 견줘 쥔 막대가 화면 폭 절반 남짓, 턱 끝만 아래 가운데에 보인다.
+# 381 px(80°)에서는 막대가 23 %, 턱 몸통이 크게 보였다. 실물 카메라 화각·위치 실측 전 (미검증)
+parser.add_argument("--wrist-focal-px", type=float, default=900.0, help="손목 카메라 초점(px, 폭 640 기준)")
 parser.add_argument("--jpeg-quality", type=int, default=95)
 parser.add_argument("--wide-frac", type=float, default=0.7,
                     help="넓은 표본(막대 ±65°, 가장자리·바깥) 비율 — docs/07_SO101_EVAL_REDESIGN.md")
@@ -164,7 +166,7 @@ def run_episode(ctx: dict, plan: sc.Plan) -> tuple[dict, dict]:
         simulation_app.update()
     start_z = float(to_np(bar.get_world_poses()[0]).reshape(3)[2])
     frames = {"front": [], "wrist": []}
-    states, bar_z_max = [], start_z
+    states, bar_poses, bar_z_max = [], [], start_z
     for row in plan.actions:
         imgs = {name: grab(s) for name, s in sensors.items()}
         if any(v is None for v in imgs.values()):
@@ -177,14 +179,17 @@ def run_episode(ctx: dict, plan: sc.Plan) -> tuple[dict, dict]:
         for _ in range(STEPS_PER_FRAME):
             move_wrist_camera(ctx)  # 마지막 렌더는 물리 1스텝(1/60 s) 전 자세의 카메라로 찍힌다
             simulation_app.update()
-        bar_z_max = max(bar_z_max, float(to_np(bar.get_world_poses()[0]).reshape(3)[2]))
+        bar_pos, bar_quat = (to_np(x).reshape(-1) for x in bar.get_world_poses())
+        bar_poses.append(np.concatenate([bar_pos, bar_quat]))
+        bar_z_max = max(bar_z_max, float(bar_pos[2]))
     for _ in range(END_SETTLE_STEPS):
         simulation_app.update()
     end_pos = to_np(bar.get_world_poses()[0]).reshape(3)
     result = judge(base, start_z, bar_z_max, end_pos)
     result.update({"lift_m": round(bar_z_max - start_z, 4), "end_table_mm": (base.world_to_table(end_pos[:2]) * 1000).round(1).tolist(),
                    "end_z_mm": round(float(end_pos[2]) * 1000, 1)})
-    data = {"state": np.array(states, dtype=np.float32), "action": plan.actions, "frames": frames}
+    data = {"state": np.array(states, dtype=np.float32), "action": plan.actions, "frames": frames,
+            "bar_pose": np.array(bar_poses, dtype=np.float32)}  # (T, 7) 월드 m + 쿼터니언 wxyz, 쥐기 진단용
     return result, data
 
 
@@ -228,7 +233,8 @@ def save_episode(index: int, seed: int, data: dict) -> str:
     packed = {}
     for cam, frames in data["frames"].items():
         packed[f"{cam}_jpg"], packed[f"{cam}_offsets"] = jpeg_pack(frames)
-    np.savez(args.out_dir / name, state=data["state"], action=data["action"], seed=np.int64(seed), **packed)
+    np.savez(args.out_dir / name, state=data["state"], action=data["action"], bar_pose=data["bar_pose"], seed=np.int64(seed),
+             **packed)
     return name
 
 
@@ -244,8 +250,9 @@ def main() -> None:
             break
         rng = np.random.default_rng(seed)
         spec = sc.sample_spec(rng, wide_frac=args.wide_frac)
+        t_plan = time.time()
         plan, problems = sc.plan_episode_best(ctx["joints"], ctx["jmap"], ctx["base"], spec, ctx["limits"])
-        entry = {"seed": seed, "frames": len(plan.actions), "problems": problems,
+        entry = {"seed": seed, "frames": len(plan.actions), "problems": problems, "plan_s": round(time.time() - t_plan, 1),
                  "bar_table_mm": (spec.bar_table_xy_m * 1000).round(1).tolist(),
                  "bar_yaw_deg": round(float(np.degrees(spec.bar_yaw_table_rad)), 1),
                  "place_table_mm": (spec.place_table_xy_m * 1000).round(1).tolist()}

@@ -24,6 +24,10 @@ from lerobot.datasets.lerobot_dataset import LeRobotDataset
 REAL_ROOT = Path.home() / "lerobot_datasets" / "so101_bar_v1_29ep"
 DEFAULT_FEATURE_KEYS = {"timestamp", "frame_index", "episode_index", "index", "task_index"}  # create()가 넣는다
 CAMERAS = ("front", "wrist")
+# 실물 손목 카메라는 렌즈가 가까워 배경이 흐리고 센서 잡음이 있다. 12-21 눈 비교: 가우시안 σ 3 px(640×480)이면
+# 케이블·테이프 테두리 흐림이 실물과 비슷하고 σ 6부터는 너무 흐리다 → 에피소드마다 σ를 이 범위에서 뽑는다
+WRIST_BLUR_SIGMA_PX = (1.5, 4.0)
+WRIST_NOISE_STD = 3.0  # 0~255 단위
 
 
 def real_schema(real_root: Path) -> tuple[dict, int, str, str]:
@@ -50,6 +54,19 @@ def decode_frames(data: np.lib.npyio.NpzFile, cam: str) -> list[np.ndarray]:
     return frames
 
 
+def degrade_wrist(frames: list[np.ndarray], rng: np.random.Generator, sigma_range: tuple[float, float],
+                  noise_std: float) -> tuple[list[np.ndarray], float]:
+    """시뮬 손목 영상 (RGB uint8) → 실물처럼 흐림 + 잡음. 에피소드 안에서는 σ 하나 (실물 초점은 고정)."""
+    if sigma_range[1] <= 0:
+        return frames, 0.0
+    sigma = float(rng.uniform(*sigma_range))
+    out = []
+    for f in frames:
+        blurred = cv2.GaussianBlur(f, (0, 0), sigma).astype(np.float32)
+        out.append(np.clip(blurred + rng.normal(0.0, noise_std, f.shape), 0, 255).astype(np.uint8))
+    return out, sigma
+
+
 def check_episode(states: np.ndarray, actions: np.ndarray, frames: dict[str, list[np.ndarray]], hw: tuple[int, int]) -> None:
     t = len(states)
     if states.shape != (t, 6) or actions.shape != (t, 6):
@@ -67,6 +84,8 @@ def main() -> None:
     parser.add_argument("--real-root", type=Path, default=REAL_ROOT)
     parser.add_argument("--max-episodes", type=int, default=0)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--wrist-blur", type=float, nargs=2, default=WRIST_BLUR_SIGMA_PX, metavar=("MIN", "MAX"),
+                        help="손목 영상 가우시안 σ 범위 px (0 0이면 끔)")
     args = parser.parse_args()
 
     features, fps, robot_type, task = real_schema(args.real_root)
@@ -88,13 +107,16 @@ def main() -> None:
         with np.load(path) as data:
             states, actions = data["state"], data["action"]
             frames = {cam: decode_frames(data, cam) for cam in CAMERAS}
+            rng = np.random.default_rng(int(data["seed"]))
+        frames["wrist"], sigma = degrade_wrist(frames["wrist"], rng, tuple(args.wrist_blur), WRIST_NOISE_STD)
         check_episode(states, actions, frames, hw)
         for t in range(len(states)):
             ds.add_frame({"observation.state": states[t], "action": actions[t], "task": task,
                           **{f"observation.images.{cam}": frames[cam][t] for cam in CAMERAS}})
         ds.save_episode()
         total += len(states)
-        print(f"[convert] {i + 1}/{len(files)} {path.name} ({total} frames, {time.time() - t0:.0f}s)", flush=True)
+        print(f"[convert] {i + 1}/{len(files)} {path.name} wrist σ {sigma:.1f} ({total} frames, {time.time() - t0:.0f}s)",
+              flush=True)
     ds.finalize()
     print(f"[convert] {args.out_dir}: {len(files)} episodes, {total} frames, fps {fps}, robot_type {robot_type}, task '{task}'")
 
