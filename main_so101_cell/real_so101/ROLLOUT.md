@@ -12,6 +12,12 @@
   `python -c "import cv2; c=cv2.VideoCapture(<노트북>, cv2.CAP_DSHOW); print(c.set(cv2.CAP_PROP_BRIGHTNESS,128), c.set(cv2.CAP_PROP_SATURATION,64)); c.release()"`
 - **팔로워 Goal_Position이 전원을 넣은 뒤 0으로 남는 일이 있다(LOG-026, 원인 미확인).** 시작 전 점검이 옛 목표 [NG]를 내면 텔레옵·rollout을 켜지 않는다.
 
+## 12-21 평가 셀로 노트북 되돌리기
+- 기준 화면: `camera_reference/front_ref_median_2026-12-21_eval.png` (12-21 평가 14개 첫 프레임 중앙값, 팔이 시작 자세). 평가 직후 찍은 `front_2026-12-21_after_eval.png`과 윤곽선 차이 1.0 / 0.0 px.
+- 노트북만 다시 놓을 때: 책상의 테이프 표시에 맞춘 뒤 화면 각도만 바꿔 가며
+  `python tools/so101_camera_align.py live --index <노트북> --ref camera_reference/front_ref_median_2026-12-21_eval.png`
+  에서 ALIGNED(초록)까지. 12-09 기준(학습 시연)과 비교하려면 창에서 `r`.
+
 ## 평가·녹화 중에는 아무 창에도 글자를 치지 않는다 (12.21, LOG-027)
 - LeRobot 키 입력은 **전역**(pynput)이라 다른 창(채팅, 메모장)에서 친 키도 받는다. 방향키뿐 아니라 **`n` = 다음(→), `r` = 다시 하기(←), `q` = 끝(Esc)** 도 된다.
 - 한글 두벌식에서 **ㅜ = n, ㄱ = r, ㅂ = q** 자리다. 평가 중 채팅에 한글을 치면 시도가 버려지거나(ㄱ) 평가가 끝난다(ㅂ).

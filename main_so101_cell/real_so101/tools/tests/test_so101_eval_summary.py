@@ -21,10 +21,11 @@ def write_sheet(tmp_path: Path, name: str, body: str, bom: bool = True) -> Path:
     return path
 
 
-def test_committed_template_reads_as_all_blank() -> None:
+def test_committed_2026_12_21_sheet() -> None:
+    """12-21 평가 결과표(첫 시도 중단 1 + 성공 14)가 그대로 읽힌다."""
     sheet = ev.read_sheet(Path(__file__).resolve().parents[2] / "eval" / "2026-12-21_act80k.csv")
     assert sheet.method == "act80k"
-    assert sheet.records == [] and sheet.aborted == [] and len(sheet.blank) == 30
+    assert len(sheet.records) == 14 and sheet.aborted == [0] and sheet.blank == []
 
 
 def test_outcomes_lifted_and_exclusions(tmp_path: Path) -> None:

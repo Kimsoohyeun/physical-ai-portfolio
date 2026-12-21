@@ -500,10 +500,13 @@ class PoseWorker:
 class LiveAligner:
     """카메라 한 프레임을 받아 판정하고 보여 줄 영상을 만든다. 창(tkinter)과 분리해 둔다."""
 
-    def __init__(self) -> None:
+    def __init__(self, ref_path: Path | None = None) -> None:
         paths = sorted(REF_DIR.glob(REF_EPISODE_GLOB))
         self.refs = [load_image(REF_MEDIAN)] + [load_image(p) for p in paths]
         self.ref_names = ["median"] + [p.stem for p in paths]
+        if ref_path is not None:  # 다른 날 세운 셀(예: 평가한 날)의 화면을 판정 기준으로 쓴다
+            self.refs.insert(0, load_image(ref_path))
+            self.ref_names.insert(0, ref_path.stem)
         self.ref_i = 0
         self.ref = Reference.from_image(self.refs[0])  # 판정은 늘 중앙값 기준 (흔들리는 것이 적다)
         self.worker = PoseWorker(self.ref)
@@ -548,7 +551,7 @@ class LiveAligner:
             self.alpha = min(1.0, self.alpha + 0.1)
 
 
-def run_live(index: int, max_frames: int = 0) -> int:
+def run_live(index: int, max_frames: int = 0, ref_path: Path | None = None) -> int:
     """겹쳐 보기 창을 띄운다. max_frames > 0이면 그만큼 보고 끝낸다(점검용).
 
     conda `lerobot` 환경의 OpenCV는 headless(창 없음)라 창은 tkinter로 띄운다.
@@ -559,7 +562,7 @@ def run_live(index: int, max_frames: int = 0) -> int:
     from lerobot.cameras.opencv import OpenCVCamera, OpenCVCameraConfig
     from PIL import Image, ImageTk
 
-    aligner = LiveAligner()
+    aligner = LiveAligner(ref_path)
     # LeRobot과 같은 방식으로 연다 (녹화 때와 같은 백엔드·해상도 -> 같은 화각)
     cam = OpenCVCamera(
         OpenCVCameraConfig(index_or_path=index, width=WIDTH, height=HEIGHT, fps=FPS, color_mode=ColorMode.BGR)
@@ -614,6 +617,8 @@ def main(argv: list[str] | None = None) -> int:
     live = sub.add_parser("live", help="겹쳐 보기 창")
     live.add_argument("--index", type=int, default=FRONT_INDEX)
     live.add_argument("--max-frames", type=int, default=0, help="0이면 q·Esc를 누를 때까지")
+    live.add_argument("--ref", type=Path, default=None,
+                      help="판정 기준 화면 (기본: 12-09 시연 중앙값). 예: camera_reference/front_ref_median_2026-12-21_eval.png")
     ref = sub.add_parser("ref", help="데이터셋에서 기준 화면 만들기")
     ref.add_argument("--dataset-root", type=Path, default=DATASET_ROOT)
     sub.add_parser("selftest", help="판정·안내 확인")
@@ -628,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [NG] {p}")
         print("[OK] 통과" if not problems else "[NG] 실패")
         return 1 if problems else 0
-    return run_live(args.index, args.max_frames)
+    return run_live(args.index, args.max_frames, args.ref)
 
 
 if __name__ == "__main__":
