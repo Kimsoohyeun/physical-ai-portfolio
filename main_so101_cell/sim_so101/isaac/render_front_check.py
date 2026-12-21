@@ -7,7 +7,7 @@
 실행 (저장소 밖 폴더에서):
     cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python \
         ~/Project/main_so101_cell/sim_so101/isaac/render_front_check.py --headless
-출력: ~/isaac_runs/so101_front_check/{sim,blend,edges}.png
+출력: ~/isaac_runs/so101_front_check/{sim,blend,edges}_f<프레임>.png
 """
 
 from __future__ import annotations
@@ -24,6 +24,9 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--headless", action="store_true")
 parser.add_argument("--episode", type=int, default=25, help="기준 사진을 만든 시연 (front_ref_ep25_...)")
 parser.add_argument("--traj", type=Path, default=Path.home() / "isaac_runs/so101_traj/so101_bar_v1.npz")
+parser.add_argument("--frame", type=int, default=0, help="팔 자세를 가져올 프레임 (0 = 기준 사진과 같은 순간)")
+parser.add_argument("--real", type=Path, default=None, help="겹칠 실물 사진 (기본: 기준 사진)")
+parser.add_argument("--wrist-focal-px", type=float, default=381.0, help="손목 카메라 초점(px, 폭 640 기준). 381 = 수평 화각 80°")
 parser.add_argument("--out", type=Path, default=Path.home() / "isaac_runs" / "so101_front_check")
 args, _ = parser.parse_known_args()
 
@@ -49,6 +52,10 @@ from so101core import kinematics as k  # noqa: E402
 
 REFERENCE_PNG = SIM_ROOT.parent / "real_so101" / "camera_reference" / "front_ref_ep25_so101_bar_v1.png"
 RENDER_WARMUP_UPDATES = 20  # RTX가 첫 몇 프레임은 덜 그린 화면을 준다
+# 손목 카메라: wrist_camera_link의 +z가 손끝을 본다(쥔 순간 FK, cos 0.98). 화면 x·y 방향과 화각은 모른다 →
+# 광축 둘레 0/90/180/270° 네 가지와 --wrist-focal-px로 그려 실물 손목 화면과 견준다
+WRIST_ROLLS_DEG = (0, 90, 180, 270)
+WRIST_LENS_FRONT_M = 0.027  # 카메라 메시(wrist_camera_so101_v1.stl)의 렌즈 끝이 링크 z = 26.3 mm → 그 앞에 시점을 둔다
 
 
 def main() -> None:
@@ -75,13 +82,24 @@ def main() -> None:
          scales=[list(c.BAR_SIZE_M)], colors=[[0.75, 0.75, 0.75]])
     RigidPrim("/World/bar", masses=[0.1])
     sensor = scene.make_camera("/World/front_cam", cam_pos, r_world_from_cv @ scene.CV_TO_USD_CAMERA, cam.focal_px)
+    q_frame = jmap.arm_to_urdf_rad(state[args.frame])
+    q_frame["gripper"] = jmap.gripper_to_urdf_rad(float(state[args.frame, 5]))
+    wrist = k.link_pose(joints, q_frame, k.WRIST_CAMERA_LINK)
+    wrist_pos = wrist[:3, 3] + wrist[:3, 2] * WRIST_LENS_FRONT_M + np.array([0.0, 0.0, c.BASE_ORIGIN_HEIGHT_M])
+    wrist_sensors = {}
+    for roll in WRIST_ROLLS_DEG:
+        a = np.radians(roll)
+        r_roll = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1.0]])
+        r_cv = wrist[:3, :3] @ r_roll  # (가정) 링크 축 = OpenCV 축을 광축 둘레로 roll만큼 돌린 것
+        wrist_sensors[roll] = scene.make_camera(f"/World/wrist_cam_{roll}", wrist_pos, r_cv @ scene.CV_TO_USD_CAMERA,
+                                                args.wrist_focal_px)
     robot = Articulation("/World/so101")
     app_utils.play()
     simulation_app.update()
 
     names = list(robot.dof_names)
-    q = jmap.arm_to_urdf_rad(state[0])
-    q["gripper"] = jmap.gripper_to_urdf_rad(float(state[0, 5]))
+    q = jmap.arm_to_urdf_rad(state[args.frame])
+    q["gripper"] = jmap.gripper_to_urdf_rad(float(state[args.frame, 5]))
     dof = np.array([q[n] for n in names], dtype=np.float32)[None, :]
     robot.set_dof_positions(dof)
     robot.set_dof_position_targets(dof)
@@ -92,9 +110,10 @@ def main() -> None:
     data, _ = sensor.get_data("rgb")
     sim = Image.fromarray(data.numpy()[..., :3].astype(np.uint8))
     args.out.mkdir(parents=True, exist_ok=True)
-    sim.save(args.out / "sim.png")
-    ref = Image.open(REFERENCE_PNG).convert("RGB")
-    Image.blend(ref, sim, 0.5).save(args.out / "blend.png")
+    tag = f"f{args.frame}"
+    sim.save(args.out / f"sim_{tag}.png")
+    ref = Image.open(args.real or REFERENCE_PNG).convert("RGB")
+    Image.blend(ref, sim, 0.5).save(args.out / f"blend_{tag}.png")
     # 윤곽선 겹치기: 실물 = 빨강, 시뮬 = 초록
     e_ref = np.asarray(ref.convert("L").filter(ImageFilter.FIND_EDGES)) > 40
     e_sim = np.asarray(sim.convert("L").filter(ImageFilter.FIND_EDGES)) > 40
@@ -102,7 +121,10 @@ def main() -> None:
     over[e_ref] = [255, 40, 40]
     over[e_sim] = [40, 255, 40]
     over[e_ref & e_sim] = [255, 255, 0]
-    Image.fromarray(over).save(args.out / "edges.png")
+    Image.fromarray(over).save(args.out / f"edges_{tag}.png")
+    for roll, ws in wrist_sensors.items():
+        wd, _ = ws.get_data("rgb")
+        Image.fromarray(wd.numpy()[..., :3].astype(np.uint8)).save(args.out / f"wrist_{tag}_roll{roll}.png")
     print(f"[front] saved -> {args.out} ({time.time() - t_start:.0f}s)", flush=True)
 
 
