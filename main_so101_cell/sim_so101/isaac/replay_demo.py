@@ -47,17 +47,19 @@ simulation_app = SimulationApp({"headless": args.headless})
 
 import isaacsim.core.experimental.utils.app as app_utils  # noqa: E402
 import numpy as np  # noqa: E402
-from isaacsim.core.experimental.objects import Cube, DistantLight, DomeLight  # noqa: E402
+from isaacsim.core.experimental.objects import Cube  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, GeomPrim, RigidPrim  # noqa: E402
 from isaacsim.core.experimental.utils import stage as stage_utils  # noqa: E402
 from isaacsim.core.simulation_manager import SimulationManager  # noqa: E402
-from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera  # noqa: E402
+from isaacsim.sensors.experimental.rtx import CameraSensor  # noqa: E402
 from PIL import Image  # noqa: E402
 
 SIM_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asset  # noqa: E402
+import cell_scene as scene  # noqa: E402
+from cell_scene import to_np, yaw_quat_wxyz  # noqa: E402
 from so101core import cell as c  # noqa: E402
 from so101core import kinematics as k  # noqa: E402
 
@@ -67,71 +69,19 @@ PHYSICS_DT_S = 1 / 60
 STEPS_PER_FRAME = 2  # 30 fps 시연
 SETTLE_STEPS = 30
 END_SETTLE_STEPS = 30
-TABLE_SIZE_M = (1.2, 0.8, 0.04)  # 책상 좌표 X −0.6~0.6, Y 0~0.8
-ZONE_VIS_THICK_M = 0.0004  # 테이프 보기용 (충돌 없음)
 # 구동: (가정) 실물 STS3215 12 V 판 정지 토크 약 2.9 Nm(30 kg·cm). LeRobot이 그리퍼에 Max_Torque_Limit 50 %를 쓴다.
 ARM_STIFFNESS, ARM_DAMPING, ARM_MAX_EFFORT_NM = 1000.0, 40.0, 2.9  # 재생은 목표를 바짝 따라야 한다
 GRIPPER_STIFFNESS, GRIPPER_DAMPING, GRIPPER_MAX_EFFORT_NM = 20.0, 1.0, 1.45
 BAR_START_CLEARANCE_M = 0.0  # 접근하며 고정 턱이 가장 멀리 간 곳에서 막대를 이만큼 더 띄운다
 LIFT_MIN_M = 0.03  # p2core judge LIFT
 RELEASE_TOL_M = 0.02
-
-
-def yaw_quat_wxyz(yaw: float) -> list[float]:
-    return [float(np.cos(yaw / 2)), 0.0, 0.0, float(np.sin(yaw / 2))]
-
-
-def to_np(x) -> np.ndarray:
-    return np.asarray(x.numpy() if hasattr(x, "numpy") else x)
-
-
-def build_cell(base: c.BasePose) -> None:
-    table_yaw = base.table_x_yaw_in_world_rad
-    center = base.table_to_world(np.array([0.0, TABLE_SIZE_M[1] / 2]))
-    Cube("/World/table", sizes=1.0, positions=[[center[0], center[1], -TABLE_SIZE_M[2] / 2]],
-         orientations=[yaw_quat_wxyz(table_yaw)], scales=[list(TABLE_SIZE_M)], colors=[[0.80, 0.78, 0.74]])
-    GeomPrim("/World/table", apply_collision_apis=True)
-    for name, rect, color in (("place", c.PLACE_ZONE_OUTER_M, [0.05, 0.05, 0.05]),
-                              ("start", c.START_ZONE_OUTER_M, [0.55, 0.55, 0.55])):
-        x0, x1, y0, y1 = rect
-        t = c.TAPE_WIDTH_M
-        strips = {  # 바깥 테두리를 테이프 폭으로 4줄
-            "front": ((x0 + x1) / 2, y0 + t / 2, x1 - x0, t), "back": ((x0 + x1) / 2, y1 - t / 2, x1 - x0, t),
-            "left": (x0 + t / 2, (y0 + y1) / 2, t, y1 - y0), "right": (x1 - t / 2, (y0 + y1) / 2, t, y1 - y0),
-        }
-        for side, (cx, cy, sx, sy) in strips.items():
-            w = base.table_to_world(np.array([cx, cy]))
-            Cube(f"/World/zones/{name}_{side}", sizes=1.0, positions=[[w[0], w[1], ZONE_VIS_THICK_M / 2]],
-                 orientations=[yaw_quat_wxyz(table_yaw)], scales=[[sx, sy, ZONE_VIS_THICK_M]], colors=[color])
-    DomeLight("/World/dome_light").set_intensities(600.0)
-    DistantLight("/World/key_light").set_intensities(1500.0)
-
-
-SNAP_RES_HW = (480, 640)
 RENDER_WARMUP_UPDATES = 5
+SNAP_FOCAL_PX = 14.0 * 640 / 20.955  # 예전 스냅 카메라(초점 14 mm, 조리개 20.955 mm) = 수평 화각 약 73°
 
 
-def look_at_quat_wxyz(eye: np.ndarray, target: np.ndarray, up=(0.0, 0.0, 1.0)) -> list[float]:
-    """USD 카메라(−Z를 보고 +Y가 화면 위)가 eye에서 target을 보도록 하는 회전."""
-    f = target - eye
-    f = f / np.linalg.norm(f)
-    r = np.cross(f, up)
-    r = r / np.linalg.norm(r)
-    u = np.cross(r, f)
-    m = np.column_stack([r, u, -f])
-    w = np.sqrt(max(1e-12, 1 + m[0, 0] + m[1, 1] + m[2, 2])) / 2
-    return [float(w), float((m[2, 1] - m[1, 2]) / (4 * w)), float((m[0, 2] - m[2, 0]) / (4 * w)),
-            float((m[1, 0] - m[0, 1]) / (4 * w))]
-
-
-def make_camera(path: str, eye: np.ndarray, target: np.ndarray) -> CameraSensor:
+def make_snap_camera(path: str, eye: np.ndarray, target: np.ndarray) -> CameraSensor:
     up = (0.0, 1.0, 0.0) if abs(eye[2] - target[2]) > 0.9 * np.linalg.norm(eye - target) else (0.0, 0.0, 1.0)
-    cam = RtxCamera(path, positions=[eye.tolist()], orientations=[look_at_quat_wxyz(eye, target, up)])
-    h_ap = 20.955  # mm, Franka 셀과 같음 → 초점 14 mm면 수평 화각 약 73°
-    cam.camera.set_apertures(horizontal_apertures=[h_ap], vertical_apertures=[h_ap * SNAP_RES_HW[0] / SNAP_RES_HW[1]])
-    cam.camera.set_focal_lengths([14.0])
-    cam.camera.set_clipping_ranges(0.01, 5.0)
-    return CameraSensor(cam, resolution=SNAP_RES_HW, annotators=["rgb"])
+    return scene.make_camera(path, eye, scene.look_at_rotation(eye, target, up), SNAP_FOCAL_PX)
 
 
 def snap(sensors: dict[str, CameraSensor], tag: str) -> None:
@@ -203,7 +153,7 @@ def main() -> None:
     print(f"[replay] USD {usd} ({time.time() - t_start:.1f}s)", flush=True)
     SimulationManager.setup_simulation(dt=PHYSICS_DT_S, device="cpu")
     stage_utils.create_new_stage(template="empty")
-    build_cell(base)
+    scene.build_cell(base)
     asset.add_robot(usd, ROBOT_PRIM, [0.0, 0.0, c.BASE_ORIGIN_HEIGHT_M])
     Cube(BAR_PRIM, sizes=1.0, positions=[[0.2, 0.0, 0.1]], scales=[list(c.BAR_SIZE_M)], colors=[[0.9, 0.5, 0.1]])
     GeomPrim(BAR_PRIM, apply_collision_apis=True)
@@ -249,8 +199,8 @@ def main() -> None:
         sensors = {}
         if args.snap:
             tgt = np.array([bar_pos[0], bar_pos[1], 0.03])
-            sensors = {"front": make_camera(f"/World/snap_front_{ep}", tgt + np.array([0.40, 0.05, 0.15]), tgt),
-                       "side": make_camera(f"/World/snap_side_{ep}", tgt + np.array([0.0, -0.45, 0.20]), tgt)}
+            sensors = {"front": make_snap_camera(f"/World/snap_front_{ep}", tgt + np.array([0.40, 0.05, 0.15]), tgt),
+                       "side": make_snap_camera(f"/World/snap_side_{ep}", tgt + np.array([0.0, -0.45, 0.20]), tgt)}
         snap_frames = {e["grasp_frame"] + o: o for o in args.snap_offsets}
         bar_z, grip_deg, track = [], [], []
         bar_at_grasp = start_pos
