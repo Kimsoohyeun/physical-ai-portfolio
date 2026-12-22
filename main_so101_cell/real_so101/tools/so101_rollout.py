@@ -11,20 +11,30 @@ LeRobot 0.7.1 episodic 키는 단계와 상관없이 `→`(또는 n) = 지금 �
 - 글자 키(n·r·q 등)는 모두 무시한다 → 채팅 입력이 평가를 건드리지 않는다.
 - 단계가 바뀐 뒤 1초 동안, 그리고 한 단계에서 한 번 처리한 뒤에는 키를 무시한다 → 두 번 눌러도 한 번만 먹는다.
 
-사용 (lerobot-rollout 인자 그대로, conda `lerobot`):
+시작 자세 고정 (LOG-031): LeRobot은 연결한 순간의 자세를 "시작 자세"로 저장하고 시도 사이·끝에 그리로 돌아간다.
+연결 중 토크가 잠깐 꺼져 처진 자세가 다음 실행의 시작 자세가 되어 실행마다 쌓였다(2시간에 shoulder_lift +28°).
+그래서 시작 자세를 시연 29개 첫 프레임 평균(`so101_preflight.DEMO_START_POSE`)으로 바꾸고, 첫 시도 전에 3 s 동안
+그 자세로 옮긴다. 지금 자세가 그보다 START_MAX_DIFF_DEG 넘게 멀면(예: 쉬는 자세) 움직이지 않고 끝낸다.
+
+사용 (lerobot-rollout 인자 그대로, conda `lerobot`, real_so101 폴더에서):
   python tools/so101_rollout.py --strategy.type=episodic --robot.type=so101_follower ...
 """
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 
 import lerobot.rollout.strategies.episodic as episodic
+from lerobot.rollout.strategies.core import RolloutStrategy
 from lerobot.scripts import lerobot_rollout
 from lerobot.utils.keyboard_input import apply_recording_control, create_key_listener
+from so101_preflight import DEMO_START_POSE
 
 PHASE_SETTLE_S: float = 1.0  # 단계가 바뀐 직후 무시하는 시간 (s) - 앞 단계에서 겹쳐 들어온 키 반복을 버린다
+START_MAX_DIFF_DEG: float = 45.0  # 연결 때 자세가 고정 시작 자세에서 이보다 멀면 거부 (관절 deg, 그리퍼 %)
+START_MOVE_S: float = 3.0  # 고정 시작 자세로 옮기는 시간 (s) - 45°면 15°/s
 
 EPISODE_KEYS: dict[str, str] = {"right": "right", "left": "left"}  # 시도 중: 키 이름 -> LeRobot 제어
 RESET_KEYS: dict[str, str] = {"down": "right"}  # 리셋 중: ↓가 LeRobot의 "지금 단계 끝내기"
@@ -87,7 +97,45 @@ def _in_phase(phase: str, loop):
     return wrapped
 
 
+def fixed_start_pose() -> dict[str, float]:
+    """시연 첫 프레임 평균 자세. 키는 LeRobot 관측 이름(`shoulder_pan.pos` ...), 관절 deg, 그리퍼 0~100 %."""
+    return {f"{joint}.pos": mean for joint, (mean, _lo, _hi) in DEMO_START_POSE.items()}
+
+
+def start_pose_problems(current: dict[str, float], target: dict[str, float]) -> list[str]:
+    """연결 때 자세가 고정 시작 자세에서 너무 먼 관절 목록 (비면 옮겨도 된다)."""
+    problems = []
+    for key, goal in target.items():
+        if key not in current:
+            problems.append(f"{key}: 관측에 없음")
+        elif abs(current[key] - goal) > START_MAX_DIFF_DEG:
+            problems.append(f"{key}: 지금 {current[key]:+.1f}, 시작 자세 {goal:+.1f}")
+    return problems
+
+
+def _build_with_fixed_start(build):
+    def wrapped(cfg, shutdown_event):
+        ctx = build(cfg, shutdown_event)
+        hw = ctx.hardware
+        target = fixed_start_pose()
+        problems = start_pose_problems(hw.initial_position or {}, target)
+        if problems:
+            print("[so101_rollout] 시작 자세에서 너무 멀어 움직이지 않고 끝냅니다. 텔레옵으로 시작 자세를 먼저 잡으세요:")
+            for line in problems:
+                print(f"  - {line}")
+            sys.exit(1)
+        print(f"[so101_rollout] 시작 자세를 시연 평균으로 고정, {START_MOVE_S:.0f} s 동안 옮깁니다")
+        hw.initial_position = target
+        if not RolloutStrategy.return_to_initial_position(hw, duration_s=START_MOVE_S):
+            print("[so101_rollout] 시작 자세로 옮기지 못해 끝냅니다")
+            sys.exit(1)
+        return ctx
+
+    return wrapped
+
+
 def install() -> None:
+    lerobot_rollout.build_rollout_context = _build_with_fixed_start(lerobot_rollout.build_rollout_context)
     episodic.init_keyboard_listener = _init_phase_listener
     episodic.EpisodicStrategy._policy_loop = _in_phase("episode", episodic.EpisodicStrategy._policy_loop)
     episodic.EpisodicStrategy._reset_loop = _in_phase("reset", episodic.EpisodicStrategy._reset_loop)
