@@ -4,3 +4,8 @@
 2,SUCCESS,y,rot30 시계 - mix80k_rot30_1b ep1 (9.7 s)
 3,SUCCESS,y,rot30 시계 - mix80k_rot30_1b ep2 (12.3 s)
 4,TIMEOUT,,rot30 시계 - mix80k_rot30_1b ep3 (40 s) - 실패 유형 사용자 확인 필요
+5,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep0 (11.1 s)
+6,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep1 (11.8 s)
+7,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep2 (12.2 s)
+8,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep3 (12.2 s)
+9,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep4 (11.8 s)
