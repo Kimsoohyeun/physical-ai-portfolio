@@ -4,3 +4,8 @@
 2,SUCCESS,y,rot30 시계 - act80k_rot30_1c ep0 (21.8 s)
 3,GRASP_MISS,,rot30 시계 - act80k_rot30_1c ep1 (40 s) - 유형은 사용자 보고 순서로 추정
 4,PUSHED_AWAY,,rot30 시계 - act80k_rot30_1c ep2 (40 s) - 채팅 입력으로 ←가 잡혀 한 번 다시 녹화된 시도
+10,GRASP_MISS,,rot60 시계 - act80k_rot60_1 ep0 (40 s)
+11,GRASP_MISS,,rot60 시계 - act80k_rot60_1 ep1 (40 s)
+12,GRASP_MISS,,rot60 시계 - act80k_rot60_1 ep2 (40 s)
+13,SUCCESS,y,rot60 시계 - act80k_rot60_1 ep3 (18.8 s)
+14,GRASP_MISS,,rot60 시계 - act80k_rot60_1 ep4 (40 s)
