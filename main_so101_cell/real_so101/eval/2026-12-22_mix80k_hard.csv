@@ -19,3 +19,13 @@
 17,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep2 (12.4 s)
 18,TIMEOUT,,rot60 반시계 - mix80k_rot60_2 ep3 (40 s) - 유형 확인 필요
 19,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep4 (34.2 s)
+20,TIMEOUT,,edge 왼쪽 40 mm - mix80k_edge_1 ep0 (40 s) - 유형 확인 필요
+21,SUCCESS,y,edge 왼쪽 40 mm - mix80k_edge_1 ep1 (17.7 s)
+22,TIMEOUT,,edge 왼쪽 40 mm - mix80k_edge_1 ep2 (40 s) - 유형 확인 필요
+23,TIMEOUT,,edge 오른쪽 40 mm - mix80k_edge_1 ep3 (40 s) - 유형 확인 필요
+24,SUCCESS,y,edge 오른쪽 40 mm - mix80k_edge_1 ep4 (23.2 s)
+25,TIMEOUT,,edge 오른쪽 40 mm - mix80k_edge_2 ep0 (40 s) - 유형 확인 필요
+26,SUCCESS,y,edge 노트북 쪽 30 mm 바깥 - mix80k_edge_2 ep1 (22.6 s) - 계획은 팔 쪽이었으나 노트북 쪽으로 바꿈(A·B 같음)
+27,TIMEOUT,,edge 노트북 쪽 30 mm - mix80k_edge_2 ep2 (40 s) - 유형 확인 필요
+28,SUCCESS,y,edge 노트북 쪽 30 mm - mix80k_edge_2 ep3 (22.7 s)
+29,TIMEOUT,,edge 노트북 쪽 30 mm - mix80k_edge_2 ep4 (40 s) - 유형 확인 필요
