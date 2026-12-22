@@ -9,3 +9,13 @@
 7,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep2 (12.2 s)
 8,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep3 (12.2 s)
 9,SUCCESS,y,rot30 반시계 - mix80k_rot30_2 ep4 (11.8 s)
+10,TIMEOUT,,rot60 시계 - mix80k_rot60_1 ep0 (40 s) - 유형 확인 필요
+11,TIMEOUT,,rot60 시계 - mix80k_rot60_1 ep1 (40 s) - 유형 확인 필요
+12,TIMEOUT,,rot60 시계 - mix80k_rot60_1 ep2 (40 s) - 유형 확인 필요
+13,TIMEOUT,,rot60 시계 - mix80k_rot60_1 ep3 (40 s) - 유형 확인 필요
+14,TIMEOUT,,rot60 시계 - mix80k_rot60_1 ep4 (40 s) - 유형 확인 필요
+15,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep0 (35.9 s)
+16,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep1 (11.4 s)
+17,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep2 (12.4 s)
+18,TIMEOUT,,rot60 반시계 - mix80k_rot60_2 ep3 (40 s) - 유형 확인 필요
+19,SUCCESS,y,rot60 반시계 - mix80k_rot60_2 ep4 (34.2 s)
