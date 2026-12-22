@@ -1,0 +1,6 @@
+﻿episode_index,outcome,lifted,notes
+0,SUCCESS,y,rot30 시계 - rollout_eval_so101_bar_v1_act80k_rot30_1 ep0 (16.1 s)
+1,SUCCESS,y,rot30 시계 - act80k_rot30_1b ep0 (15.9 s)
+2,SUCCESS,y,rot30 시계 - act80k_rot30_1c ep0 (21.8 s)
+3,GRASP_MISS,,rot30 시계 - act80k_rot30_1c ep1 (40 s) - 유형은 사용자 보고 순서로 추정
+4,PUSHED_AWAY,,rot30 시계 - act80k_rot30_1c ep2 (40 s) - 채팅 입력으로 ←가 잡혀 한 번 다시 녹화된 시도
