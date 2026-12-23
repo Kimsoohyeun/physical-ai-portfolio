@@ -14,18 +14,18 @@
 7,SUCCESS,y,rot30 반시계 - act80k_rot30_2 ep2 (10.7 s)
 8,SUCCESS,y,rot30 반시계 - act80k_rot30_2 ep3 (10.8 s)
 9,SUCCESS,y,rot30 반시계 - act80k_rot30_2 ep4 (12.0 s)
-15,TIMEOUT,,rot60 반시계 - act80k_rot60_2 ep0 (40 s) - 유형 확인 필요
-16,TIMEOUT,,rot60 반시계 - act80k_rot60_2 ep1 (40 s) - 유형 확인 필요
-17,TIMEOUT,,rot60 반시계 - act80k_rot60_2 ep2 (40 s) - 유형 확인 필요
-18,TIMEOUT,,rot60 반시계 - act80k_rot60_2 ep3 (40 s) - 유형 확인 필요
-19,TIMEOUT,,rot60 반시계 - act80k_rot60_2 ep4 (40 s) - 유형 확인 필요
+15,PUSHED_AWAY,,rot60 반시계 - act80k_rot60_2 ep0 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+16,PUSHED_AWAY,,rot60 반시계 - act80k_rot60_2 ep1 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+17,PUSHED_AWAY,,rot60 반시계 - act80k_rot60_2 ep2 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+18,PUSHED_AWAY,,rot60 반시계 - act80k_rot60_2 ep3 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+19,PUSHED_AWAY,,rot60 반시계 - act80k_rot60_2 ep4 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
 20,GRASP_MISS,,edge 왼쪽 40 mm - act80k_edge_1 ep0 (40 s) - 옮긴 막대 쪽으로 가지 않음(사용자)
 21,GRASP_MISS,,edge 왼쪽 40 mm - act80k_edge_1 ep1 (40 s)
 22,GRASP_MISS,,edge 왼쪽 40 mm - act80k_edge_1 ep2 (40 s)
 23,GRASP_MISS,,edge 오른쪽 40 mm - act80k_edge_1 ep3 (40 s)
 24,GRASP_MISS,,edge 오른쪽 40 mm - act80k_edge_1 ep4 (40 s)
-25,TIMEOUT,,edge 오른쪽 40 mm - act80k_edge_2 ep0 (40 s) - 유형 확인 필요
+25,PUSHED_AWAY,,edge 오른쪽 40 mm - act80k_edge_2 ep0 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
 26,SUCCESS,y,edge 노트북 쪽 30 mm 바깥 - act80k_edge_2 ep1 (17.1 s) - 계획은 팔 쪽이었으나 팔 대기 자세가 가려 노트북 쪽으로 바꿈(A·B 같음)
-27,TIMEOUT,,edge 노트북 쪽 30 mm - act80k_edge_2 ep2 (40 s) - 유형 확인 필요
-28,TIMEOUT,,edge 노트북 쪽 30 mm - act80k_edge_2 ep3 (40 s) - 유형 확인 필요
-29,TIMEOUT,,edge 노트북 쪽 30 mm - act80k_edge_2 ep4 (40 s) - 유형 확인 필요
+27,PUSHED_AWAY,,edge 노트북 쪽 30 mm - act80k_edge_2 ep2 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+28,PUSHED_AWAY,,edge 노트북 쪽 30 mm - act80k_edge_2 ep3 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
+29,PUSHED_AWAY,,edge 노트북 쪽 30 mm - act80k_edge_2 ep4 (40 s) - 유형은 사용자 총평(대부분 잡으려다 밀어 막대가 도망)으로 적음
