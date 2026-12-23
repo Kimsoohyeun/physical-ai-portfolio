@@ -13,6 +13,11 @@
 - **팔로워 Goal_Position이 전원을 넣은 뒤 0으로 남는 일이 있다(LOG-026, 원인 미확인).** 시작 전 점검이 옛 목표 [NG]를 내면 텔레옵·rollout을 켜지 않는다.
 
 ## 12-21 평가 셀로 노트북 되돌리기
+
+<img src="../../docs/media/photos/2026-12-21_so101_bar_start.jpg" width="300" alt="시작 구역 테이프 안에 놓인 흰 막대">
+
+12-21 평가 중 찍은 시작 구역의 막대(기본 조건).
+
 - 기준 화면: `camera_reference/front_ref_median_2026-12-21_eval.png` (12-21 평가 14개 첫 프레임 중앙값, 팔이 시작 자세). 평가 직후 찍은 `front_2026-12-21_after_eval.png`과 윤곽선 차이 1.0 / 0.0 px.
 - 노트북만 다시 놓을 때: 책상의 테이프 표시에 맞춘 뒤 화면 각도만 바꿔 가며
   `python tools/so101_camera_align.py live --index <노트북> --ref camera_reference/front_ref_median_2026-12-21_eval.png`

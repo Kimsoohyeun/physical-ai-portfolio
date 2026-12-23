@@ -15,6 +15,10 @@
 - COM 번호는 다시 꽂으면 바뀐다 → 시리얼 번호로 찾는다:
   `C:\Users\Admin\miniconda3\envs\lerobot\python.exe -m serial.tools.list_ports -v`
 
+<img src="../../docs/media/photos/2026-12-09_so101_teleop_desk.jpg" width="360" alt="텔레옵 중인 책상: 검은 팔로워, 흰 리더, 노트북, 서보 보드">
+
+12-09 시연 녹화 날의 책상. 왼쪽 위 검은 팔이 팔로워, 오른쪽 아래 흰 팔이 리더, 가운데 작은 초록 보드 2개가 Waveshare 서보 보드다(노트북 화면은 흐리게 처리).
+
 ## 매일 시작할 때
 
 1. 두 팔 클램프 고정 → 어댑터(12 V 팔로워 / 6 V 리더) → USB
