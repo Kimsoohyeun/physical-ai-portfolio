@@ -133,7 +133,7 @@ tmux attach -t train       # 다시 붙기
 sudo apt install -y git gh
 gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git
-git clone https://github.com/Kimsoohyeun/physical-ai-portfolio.git ~/Project
+git clone https://github.com/Kimsoohyeun/so101-sim2real-act.git ~/Project
 git -C ~/Project config user.name "Kimsoohyeun"
 git -C ~/Project config user.email "92854883+Kimsoohyeun@users.noreply.github.com"
 ```

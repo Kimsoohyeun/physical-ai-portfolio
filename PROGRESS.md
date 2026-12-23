@@ -26,7 +26,7 @@
 
 | 항목 | 상태 | 메모 |
 |---|---|---|
-| 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/physical-ai-portfolio` |
+| 0. 기본 세팅 (CLAUDE.md, ENV_LOCK, .gitattributes, git) | ✅ | GitHub `Kimsoohyeun/so101-sim2real-act` |
 | 1. P1 듀얼부팅 절차서 | ✅ | [`docs/procedures/P1_DUALBOOT_UBUNTU2404.md`](docs/procedures/P1_DUALBOOT_UBUNTU2404.md) |
 | 1. P1 듀얼부팅 실행 (사용자) | ✅ | 점검 완료: UEFI·Secure Boot 꺼짐·BitLocker 꺼짐·디스크 1개 → B안, 빈 D:(234 GB)를 Ubuntu에 사용 → 설치 완료, GRUB 정상, 드라이버 620.73.04·`nvidia-smi` 정상 , Windows 부팅·시계 틀어짐 해결 확인(사용자, 12.07) |
 | 1. P1 원격 접속 절차서 | ✅ | [`docs/procedures/P1_REMOTE_ACCESS.md`](docs/procedures/P1_REMOTE_ACCESS.md) |

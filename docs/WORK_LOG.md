@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-23 17:40] GitHub 저장소 이름 변경 반영 (by Claude)
+- 상태: 완료
+- 한 일: 사용자가 저장소 이름을 `physical-ai-portfolio` → `so101-sim2real-act`로 바꿈. 노트북 `origin` 주소와 AGENTS·PROGRESS·절차서 2개의 이름을 고침(아래 옛 일지는 그대로 둠).
+- 남은 이슈: 데스크톱 `~/Project`의 `origin`은 아직 옛 주소(GitHub가 넘겨줌). 켰을 때 `git remote set-url origin https://github.com/Kimsoohyeun/so101-sim2real-act.git`.
+
 ## [2026-12-23 17:30] 휴대폰 사진·영상 넣기 (by Claude)
 - 상태: 완료
 - 한 일: 사용자가 찍은 영상 6개(무음 mp4 + 움짤)와 사진 5장을 줄여 `docs/media/`에 넣고 README 1·3절, `real_so101/README.md`, `ROLLOUT.md`에 배치. 소리·메타데이터 제거, 노트북 화면·택배 상자·알림판은 흐리게.

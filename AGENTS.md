@@ -29,7 +29,7 @@ description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴
 - 커밋 메시지에 어느 에이전트가 했는지 적는다. 예: `docs: Week1 체크리스트 갱신 (Claude)`
 
 ### push 규칙
-- 원격: `origin` = `github.com/Kimsoohyeun/physical-ai-portfolio` (비공개), 브랜치 `main`.
+- 원격: `origin` = `github.com/Kimsoohyeun/so101-sim2real-act` (비공개), 브랜치 `main`.
 - push 전에 `git status`로 올라갈 파일을 보고, 비밀(`.env`, 키, 토큰)·데이터셋·모델 가중치가 섞이지 않았는지 확인한다.
 - push가 거절되면(원격이 앞섬) `git pull --ff-only`를 한 번 시도한다. 그래도 안 되면 멈추고 사용자에게 알린다.
 - **`git push --force`, `git reset --hard`, 이미 push한 커밋의 이력 변경(`--amend`, `rebase`)은 하지 않는다.** 꼭 필요하면 이유를 말하고 사용자의 승인을 받는다.

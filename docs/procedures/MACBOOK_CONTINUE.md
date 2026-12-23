@@ -1,6 +1,6 @@
 # 맥북에서 이어서 작업하기
 
-> **이 파일 보는 법 (맥북에서 처음):** 브라우저로 https://github.com/Kimsoohyeun/physical-ai-portfolio 에 로그인 → `docs/procedures/MACBOOK_CONTINUE.md`
+> **이 파일 보는 법 (맥북에서 처음):** 브라우저로 https://github.com/Kimsoohyeun/so101-sim2real-act 에 로그인 → `docs/procedures/MACBOOK_CONTINUE.md`
 > **핵심:** 노트북의 Claude 대화는 맥북으로 넘어오지 않는다. 대신 결정·규칙·진행 상황이 모두 저장소 파일에 있으므로, 맥북에서 저장소를 받고 새 세션이 그 파일을 읽게 하면 이어진다.
 
 ---
@@ -39,7 +39,7 @@ git config --global user.email "92854883+Kimsoohyeun@users.noreply.github.com"
 ## 3. 저장소 받기 (처음 한 번)
 
 ```bash
-git clone https://github.com/Kimsoohyeun/physical-ai-portfolio.git ~/Project
+git clone https://github.com/Kimsoohyeun/so101-sim2real-act.git ~/Project
 ```
 - 이후에는 매번 `cd ~/Project && git pull --ff-only` 로 최신 상태를 받는다.
 
