@@ -52,6 +52,8 @@ parser.add_argument("--out", type=Path, required=True, help="결과 JSONL (있�
 parser.add_argument("--only", nargs="*", default=None, help="이 조건만 (eval_conditions.DEFAULT_COUNTS 이름)")
 parser.add_argument("--count", type=int, default=0, help="조건마다 시도 수 (0이면 DEFAULT_COUNTS)")
 parser.add_argument("--max-frames", type=int, default=1200)
+parser.add_argument("--start-poses", type=Path, default=None,
+                    help="시작 자세 JSON {\"poses\": [[6개 값], ...]} — 시드 순서로 돌려 쓴다 (없으면 시연 평균 START_POSE)")
 parser.add_argument("--save-video", action="store_true", help="시도마다 정면·손목 프레임 저장 (JPEG npz, 느리다)")
 args, _ = parser.parse_known_args()
 
@@ -61,6 +63,16 @@ SUCCESS_HOLD_FRAMES = 30  # 놓는 구역 안 책상 위에 1 s 가만히 있으
 STILL_SPEED_M_S = 0.01
 START_POSE = np.array([DEMO_START_POSE[j][0] for j in
                        ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")], dtype=np.float32)
+
+
+def load_start_poses(path: Path | None) -> np.ndarray:
+    """(N, 6) LeRobot 단위. 실물에서 처진 채 시작한 자세(LOG-031)를 시뮬에서 되살릴 때 파일로 준다."""
+    if path is None:
+        return START_POSE[None]
+    poses = np.array(json.loads(path.read_text(encoding="utf-8"))["poses"], dtype=np.float32)
+    if poses.ndim != 2 or poses.shape[1] != START_POSE.size:
+        raise ValueError(f"{path}: poses는 (N, {START_POSE.size})이어야 한다, 받은 shape {poses.shape}")
+    return poses
 
 
 def place_tray() -> pj.TrayRegion:
@@ -76,9 +88,9 @@ def clamp_relative(goal: np.ndarray, present: np.ndarray) -> np.ndarray:
     return present + np.clip(goal - present, -MAX_RELATIVE_TARGET, MAX_RELATIVE_TARGET)
 
 
-def reset_scene(ctx: dict, trial: ec.Trial) -> None:
+def reset_scene(ctx: dict, trial: ec.Trial, start_pose: np.ndarray) -> None:
     robot, bar, base = ctx["robot"], ctx["bar"], ctx["base"]
-    q0 = rs.to_dof(ctx["names"], ctx["jmap"], START_POSE)
+    q0 = rs.to_dof(ctx["names"], ctx["jmap"], start_pose)
     robot.set_dof_positions(q0)
     robot.set_dof_position_targets(q0)
     robot.set_dof_velocities(np.zeros_like(q0))
@@ -101,11 +113,12 @@ def placed_still(base: c.BasePose, tray: pj.TrayRegion, traj: list[np.ndarray]) 
     return tray.contains(end[0], end[1]) and resting and speed < STILL_SPEED_M_S
 
 
-def run_trial(ctx: dict, client: pl.PolicyClient, trial: ec.Trial, tray: pj.TrayRegion, snapshot_dir: Path | None) -> dict:
+def run_trial(ctx: dict, client: pl.PolicyClient, trial: ec.Trial, tray: pj.TrayRegion, snapshot_dir: Path | None,
+              start_pose: np.ndarray) -> dict:
     robot, bar, names, jmap, sensors, base = (ctx[x] for x in ("robot", "bar", "names", "jmap", "sensors", "base"))
     rng = np.random.default_rng(trial.seed + 777)
     sigma = float(rng.uniform(*WRIST_BLUR_SIGMA_PX))
-    reset_scene(ctx, trial)
+    reset_scene(ctx, trial, start_pose)
     client.reset()
     traj, infer_ms, clamped, video = [], [], 0, {"front": [], "wrist": []}
     lifted_once, start_z = False, None
@@ -154,7 +167,7 @@ def run_trial(ctx: dict, client: pl.PolicyClient, trial: ec.Trial, tray: pj.Tray
             "bar_yaw_deg": round(float(np.degrees(trial.bar_yaw_table_rad)), 1),
             "bar_end_table_mm": (traj[-1] * 1000).round(1).tolist(), "end_gripper_pct": round(gripper_pct, 1),
             "wrist_sigma_px": round(sigma, 2), "clamped_frac": round(clamped / (frame + 1), 3),
-            "infer_ms_mean": round(float(np.mean(infer_ms)), 1)}
+            "infer_ms_mean": round(float(np.mean(infer_ms)), 1), "start_pose": np.round(start_pose.astype(float), 1).tolist()}
 
 
 def save_video(trial: ec.Trial, video: dict[str, list[np.ndarray]]) -> None:
@@ -188,6 +201,7 @@ def main() -> None:
     ctx = rs.setup()
     print(f"[eval] 겉모습 고정 {ctx['look'].nominal()}", flush=True)
     tray = place_tray()
+    start_poses = load_start_poses(args.start_poses)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if args.out.exists():
@@ -204,7 +218,7 @@ def main() -> None:
             continue
         snap = None if trial.condition in seen_conditions else snapshot_dir
         seen_conditions.add(trial.condition)
-        result = run_trial(ctx, client, trial, tray, snap)
+        result = run_trial(ctx, client, trial, tray, snap, start_poses[trial.seed % len(start_poses)])
         with args.out.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(result, ensure_ascii=False) + "\n")
         print(f"[eval] {i + 1}/{len(trials)} {result} ({time.time() - rs.t_start:.0f}s)", flush=True)
