@@ -1,10 +1,12 @@
-# Physical AI & Robotics Engineering Portfolio
+# SO-101 Sim-to-Real: 시뮬 시연을 더하면 실물 로봇이 더 잘 집을까?
 
-> **목표 직군**: 로보틱스 / 피지컬 AI 연구·개발 (Physical AI · Robot Vision · Manipulation)
-> **핵심 역량**: NVIDIA Isaac Sim 6.2 · LeRobot 모방학습(ACT) · 실물 SO-101 텔레옵·데이터 수집·정책 학습 · Sim-to-Real 정량 평가 (고정 시드·신뢰구간·실패 분류)
-> **상태**: 메인 프로젝트 종료 (2026-12-23) · 상세 현황은 [`PROGRESS.md`](PROGRESS.md), 날짜별 기록은 [`docs/WORK_LOG.md`](docs/WORK_LOG.md)
-
----
+> 실물 시연 29개로만 학습한 ACT 정책과, Isaac Sim 시연 200개를 더해 학습한 정책을 **실물 SO-101 로봇팔**에서 비교했다.
+>
+> **결과**: 시연과 다른 각도·위치에 놓인 막대 집기 30회에서 실물만 **8/30 (27 %)**, 실물 + 시뮬 **17/30 (57 %)** (Fisher p = 0.035)
+>
+> **사용 기술**: SO-101 · LeRobot (ACT) · NVIDIA Isaac Sim 6.2 · PyTorch
+>
+> **상태**: 완료 (2026-12-23) · 진행 현황 [`PROGRESS.md`](PROGRESS.md) · 작업 기록 [`docs/WORK_LOG.md`](docs/WORK_LOG.md)
 
 ## 1. 핵심 질문과 결론
 
