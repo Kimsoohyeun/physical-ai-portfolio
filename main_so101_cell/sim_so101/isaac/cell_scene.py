@@ -112,6 +112,7 @@ APPEARANCE_RANGES = {
     "key_tilt_deg": (20.0, 70.0),  # 수직에서 기울기
     "tint": 0.08,  # 채널별 곱하기 ±8 % (어두운 색에서 더하기로 흔들면 색이 바뀐다)
 }
+NOMINAL_KEY_AZIM_DEG = 0.0  # 평가용 고정 주광 방위 (임의값 — 실물 방 조명 방향은 재지 않았다)
 
 
 def _material(path: str, rgb: list[float], roughness: float = 0.7) -> PreviewSurfaceMaterial:
@@ -142,16 +143,27 @@ class Appearance:
 
     def randomize(self, rng: np.random.Generator) -> dict:
         r = APPEARANCE_RANGES
-        chosen = {}
+        colors = {}
         for name in self.targets:
             level = rng.uniform(*r[f"{name}_rgb"])
-            rgb = np.clip(level * (1 + rng.uniform(-r["tint"], r["tint"], 3)), 0.0, 1.0).round(4).tolist()
-            self.materials[name].set_input_values("diffuseColor", [rgb])
-            chosen[name] = rgb
+            colors[name] = np.clip(level * (1 + rng.uniform(-r["tint"], r["tint"], 3)), 0.0, 1.0).round(4).tolist()
         dome, key = rng.uniform(*r["dome_intensity"]), rng.uniform(*r["key_intensity"])
+        tilt_deg, azim = rng.uniform(*r["key_tilt_deg"]), rng.uniform(0, 2 * np.pi)
+        return self._apply(colors, dome, key, tilt_deg, azim)
+
+    def nominal(self) -> dict:
+        """정책 평가용 고정 겉모습: 각 범위의 가운데, 색조 없음, 주광은 NOMINAL_KEY_AZIM_DEG에서 범위 가운데 기울기."""
+        r = APPEARANCE_RANGES
+        colors = {name: [round(float(np.mean(r[f"{name}_rgb"])), 4)] * 3 for name in self.targets}
+        return self._apply(colors, float(np.mean(r["dome_intensity"])), float(np.mean(r["key_intensity"])),
+                           float(np.mean(r["key_tilt_deg"])), np.radians(NOMINAL_KEY_AZIM_DEG))
+
+    def _apply(self, colors: dict[str, list[float]], dome: float, key: float, tilt_deg: float, azim: float) -> dict:
+        for name, rgb in colors.items():
+            self.materials[name].set_input_values("diffuseColor", [rgb])
         self.dome.set_intensities(float(dome))
         self.key.set_intensities(float(key))
-        tilt, azim = np.radians(rng.uniform(*r["key_tilt_deg"])), rng.uniform(0, 2 * np.pi)
+        tilt = np.radians(tilt_deg)
         # DistantLight는 자기 −Z 방향으로 빛을 보낸다: z축을 위로 기울인 방향으로 돌린다
         q_azim = [float(np.cos(azim / 2)), 0.0, 0.0, float(np.sin(azim / 2))]
         q_tilt = [float(np.cos(tilt / 2)), float(np.sin(tilt / 2)), 0.0, 0.0]
@@ -160,7 +172,8 @@ class Appearance:
         q = [w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
              w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2]
         self.key_xform.set_world_poses(orientations=[q])
-        chosen.update({"dome": round(float(dome)), "key": round(float(key)), "key_tilt_deg": round(float(np.degrees(tilt)), 1),
+        chosen = dict(colors)
+        chosen.update({"dome": round(float(dome)), "key": round(float(key)), "key_tilt_deg": round(float(tilt_deg), 1),
                        "key_azim_deg": round(float(np.degrees(azim)), 1)})
         return chosen
 

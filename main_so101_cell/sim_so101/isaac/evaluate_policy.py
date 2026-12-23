@@ -1,8 +1,9 @@
 """학습된 ACT를 Isaac SO-101 셀에서 평가한다 (데스크톱, conda `isaacsim`). 시뮬 ↔ 실물 격차표용.
 
 먼저 다른 터미널에서 추론 서버(conda `lerobot`)를 띄운다: `sim_so101/policy_server.py --ckpt ... --port 5560`.
-셀·카메라·구동은 `record_scripted.py`를 그대로 불러 쓴다(같은 setup). 그래서 그 스크립트의 인자도 받는다 —
-격차표는 겉모습을 고정해서 `--no-randomize`로 돌린다.
+셀·카메라·구동은 `record_scripted.py`를 그대로 불러 쓴다(같은 setup). 그래서 그 스크립트의 인자도 받는다.
+겉모습은 시뮬 시연의 무작위 범위 가운데로 고정한다(`cell_scene.Appearance.nominal`: 검은 팔, 어두운 배경), 정면 카메라는 기준 자세.
+`--no-randomize`를 주면 URDF 기본 겉모습(노란 팔·밝은 배경)이 되어 실물과 크게 다르다 — 쓰지 않는다.
 
 실물 lerobot-rollout과 맞춘 것:
 - 시작 자세: 시연 첫 프레임 평균(`so101_preflight.DEMO_START_POSE`) — 실물 평가 실행기(LOG-031 수정)와 같다
@@ -13,9 +14,9 @@
 
 실행 (저장소 밖 폴더에서):
     cd ~/isaac_runs && ~/miniforge3/envs/isaacsim/bin/python \
-        ~/Project/main_so101_cell/sim_so101/isaac/evaluate_policy.py --headless --no-randomize \
+        ~/Project/main_so101_cell/sim_so101/isaac/evaluate_policy.py --headless \
         --policy-name act80k --port 5560 --out ~/isaac_runs/so101_eval/act80k.jsonl [--only base --count 1]
-출력: 시도마다 JSONL 한 줄, 조건마다 첫 시도의 첫 프레임 PNG(부호 확인용)
+출력: 시도마다 JSONL 한 줄, 조건마다 첫 시도의 첫 프레임 PNG(부호 확인용), --save-video면 프레임 npz
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ parser.add_argument("--out", type=Path, required=True, help="결과 JSONL (있�
 parser.add_argument("--only", nargs="*", default=None, help="이 조건만 (eval_conditions.DEFAULT_COUNTS 이름)")
 parser.add_argument("--count", type=int, default=0, help="조건마다 시도 수 (0이면 DEFAULT_COUNTS)")
 parser.add_argument("--max-frames", type=int, default=1200)
-parser.add_argument("--save-video", action="store_true", help="시도마다 정면·손목 mp4 저장 (느리다)")
+parser.add_argument("--save-video", action="store_true", help="시도마다 정면·손목 프레임 저장 (JPEG npz, 느리다)")
 args, _ = parser.parse_known_args()
 
 MAX_RELATIVE_TARGET = 10.0  # LeRobot 단위 (관절 deg, 그리퍼 %) — 실물 평가 명령과 같다
@@ -114,7 +115,8 @@ def run_trial(ctx: dict, client: pl.PolicyClient, trial: ec.Trial, tray: pj.Tray
         imgs = {name: rs.grab(s) for name, s in sensors.items()}
         if any(v is None for v in imgs.values()):
             raise RuntimeError("카메라 영상이 비었다 (렌더 준비 전)")
-        imgs["wrist"] = degrade_wrist([imgs["wrist"]], rng, (sigma, sigma), WRIST_NOISE_STD)[0]
+        degraded, _sigma = degrade_wrist([imgs["wrist"]], rng, (sigma, sigma), WRIST_NOISE_STD)
+        imgs["wrist"] = degraded[0]
         if frame == 0 and snapshot_dir is not None:
             for name, img in imgs.items():
                 cv2.imwrite(str(snapshot_dir / f"{trial.condition}_{name}.png"), img[..., ::-1])
@@ -156,15 +158,14 @@ def run_trial(ctx: dict, client: pl.PolicyClient, trial: ec.Trial, tray: pj.Tray
 
 
 def save_video(trial: ec.Trial, video: dict[str, list[np.ndarray]]) -> None:
+    """정면·손목 프레임을 JPEG로 묶어 npz로 저장한다 (isaacsim 환경의 cv2는 mp4를 쓰지 못한다 — 12-23 확인).
+    형식은 record_scripted 시연과 같다: <cam>_jpg (이어 붙인 바이트), <cam>_offsets (T+1,)."""
     out_dir = args.out.parent / f"{args.policy_name}_video"
     out_dir.mkdir(parents=True, exist_ok=True)
-    frames = [np.concatenate([f, w], axis=1) for f, w in zip(video["front"], video["wrist"])]
-    h, w = frames[0].shape[:2]
-    writer = cv2.VideoWriter(str(out_dir / f"{trial.condition}_{trial.index:02d}_seed{trial.seed}.mp4"),
-                             cv2.VideoWriter_fourcc(*"mp4v"), 30, (w, h))
-    for f in frames:
-        writer.write(np.ascontiguousarray(f[..., ::-1]))
-    writer.release()
+    packed = {}
+    for cam, frames in video.items():
+        packed[f"{cam}_jpg"], packed[f"{cam}_offsets"] = rs.jpeg_pack(frames)
+    np.savez(out_dir / f"{trial.condition}_{trial.index:02d}_seed{trial.seed}.npz", **packed)
 
 
 def select_trials() -> list[ec.Trial]:
@@ -182,9 +183,10 @@ def select_trials() -> list[ec.Trial]:
 
 
 def main() -> None:
-    if not rs.args.no_randomize:
-        print("[eval] 경고: --no-randomize 없이 돈다 (팔 색·조명이 시도마다 바뀐다)", flush=True)
+    if rs.args.no_randomize:
+        raise SystemExit("--no-randomize는 노란 팔·밝은 배경이라 실물과 다르다. 빼고 돌린다 (겉모습은 nominal로 고정)")
     ctx = rs.setup()
+    print(f"[eval] 겉모습 고정 {ctx['look'].nominal()}", flush=True)
     tray = place_tray()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
