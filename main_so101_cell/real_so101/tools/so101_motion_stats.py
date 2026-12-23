@@ -2,7 +2,8 @@
 
 팔 5관절만 쓴다 (observation.state·action, deg, 30 fps). 에피소드마다 구해 정책별로 평균한다.
 - 속도: |관절 속도| 평균 (deg/s)
-- 가속도: |관절 가속도| 평균 (deg/s^2) — 엔코더 눈금(약 0.09 deg) 잡음도 섞인다
+- 가속도: |관절 가속도| 평균 (deg/s^2) — 엔코더 눈금 하나(약 0.09 deg)가 약 79 deg/s^2라 잡음이 크다
+- 가속도/속도: 빠를수록 가속도도 커지는 것을 나눠 본 값 (1/s) — 느리면 잡음 때문에 커진다
 - 계획 경계 튐: 100스텝마다 새 chunk로 넘어갈 때 목표가 한 프레임에 바뀐 최대 관절 각도 (deg), 에피소드 중앙값
 
 실행: python so101_motion_stats.py [--root C:/Users/Admin/lerobot_datasets]
@@ -27,7 +28,8 @@ def episode_stats(state_deg: np.ndarray, action_deg: np.ndarray) -> dict[str, fl
     velocity = np.diff(state_deg, axis=0) * FPS
     goal_step = np.abs(np.diff(action_deg, axis=0)).max(axis=1)
     boundaries = np.arange(CHUNK_STEPS, len(action_deg), CHUNK_STEPS) - 1
-    return {"속도": np.abs(velocity).mean(), "가속도": np.abs(np.diff(velocity, axis=0) * FPS).mean(),
+    speed, accel = np.abs(velocity).mean(), np.abs(np.diff(velocity, axis=0) * FPS).mean()
+    return {"속도": speed, "가속도": accel, "가속도/속도": accel / speed,
             "경계 튐": float(np.median(goal_step[boundaries]))}
 
 
@@ -46,7 +48,7 @@ def main() -> None:
                 state, action = (np.stack(ep[c])[:, :ARM_JOINTS] for c in ("observation.state", "action"))
                 rows.append({"정책": label, "일찍 끝남": len(ep) < SUCCESS_MAX_FRAMES, **episode_stats(state, action)})
     table = pd.DataFrame(rows)
-    metrics = ["속도", "가속도", "경계 튐"]
+    metrics = ["속도", "가속도", "가속도/속도", "경계 튐"]
     print(table.groupby("정책")[metrics].agg(["size", "mean"]).round(1).to_string())
     print(table.groupby(["일찍 끝남", "정책"])[metrics].agg(["size", "mean"]).round(1).to_string())
 
