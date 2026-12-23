@@ -13,7 +13,7 @@ description: Claude Code·Antigravity 공통 규칙 — 한 번에 하나씩 릴
 
 - **한 번에 한 에이전트만 작업한다.** Claude Code와 Antigravity를 동시에 열어 같은 파일을 고치지 않는다.
 - 한쪽이 5시간 제한·토큰 한도에 걸리면 다른 쪽이 이어받는다.
-- **프로젝트 순서:** `main_so101_cell/`(메인)을 먼저 끝낸 뒤 `sub_factory_twin/`(서브)로 넘어간다.
+- **프로젝트 순서:** `main_so101_cell/`(메인)을 먼저 끝낸 뒤 `sub_factory_twin/`(서브)로 넘어간다. **메인은 2026-12-23에 끝났다**(결론: `README.md` 1절). 서브는 사용자가 시작하자고 할 때만 시작한다.
 
 ### 세션을 시작할 때
 1. `git status` — 미커밋 변경이 있으면(같은 PC에서 한도로 끊긴 작업) `git diff`로 먼저 확인하고, pull 전에 이어서 마무리하거나 커밋한다.

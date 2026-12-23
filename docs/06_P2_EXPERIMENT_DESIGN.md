@@ -182,8 +182,8 @@ main_so101_cell/sim_p2/
 | 2 ✅ (12.08) | 규칙 기반 ①-a + 평가 스크립트 (`isaac/rule_policy.py`, `episode_runner.py`, `evaluate.py`) | 기본 조건 100회 **100/100** (95% 구간 96%~100%, 잡기 100/100, 평균 6.6 s, `results/p2/rule_oracle_base.jsonl`), 재현성 10/10 일치 (`rule_oracle_base_repro_summary.json`) |
 | 3 ✅ (12.08) | 시연 200개 수집 → LeRobot 형식 (`isaac/record_demos.py`, `convert_to_lerobot.py`) | 200에피소드 · 40,598프레임(30 fps, 132 MB, `~/lerobot_datasets/p2_franka_block_200`), `LeRobotDataset` 로드·형태·관절범위 검증 완료 (그리퍼 0.0104~0.0404 m) |
 | 4 ✅ (12.09) | ACT 학습 → 기본 조건 100회 | 성공률 + 실패 유형 표 — **ACT 50/100 (40~60%) vs 규칙 100/100**, 실패 전부 GRASP_MISS(들면 50/50 성공), McNemar p=1.8e-15. 표: `results/p2/report.md` |
-| 5 | 나머지 조건 3개 (규칙 기반 + ACT) | 01 문서 4절 (3) 표의 ①②행 |
-| 6 | 실패 분석 + 엔지니어링 로그 | `04_ENGINEERING_LOG_TEMPLATE.md` 양식 1건 이상 |
+| 5 ✅ (12.10 평가, 12.23 보고서) | 나머지 조건 3개 (규칙 기반 + ACT) | 조명 100 vs 28 · 방해물 97 vs 10 · 미지 배치 98 vs 0. `results/p2/report.md` |
+| 6 ✅ | 실패 분석 + 엔지니어링 로그 (LOG-009, 가림 확인 실험은 하지 않음) | `04_ENGINEERING_LOG_TEMPLATE.md` 양식 1건 이상 |
 
 - ①-b(비전 자세)는 P3 YOLO가 준비되면 추가한다 (P3 진행에 맞춤).
 
@@ -211,3 +211,4 @@ main_so101_cell/sim_p2/
 | 2026-12-07 | 8절 결정 1 갱신: 실물이 개인 제작 팔(URDF 없음)로 확인 → Franka는 파이프라인 검증용, URDF 완성 후 같은 틀로 교체 (A안) | 시뮬↔실물을 같은 로봇·같은 판정으로 짝지어 비교하려면 시뮬도 같은 팔이어야 한다. `p2core`는 부품 궤적으로 판정해 로봇과 무관 → 코드 변경 없음 |
 | 2026-12-08 | 8절 결정 1 재갱신: 실물이 **SO-101**(개인 출력·조립)로 확인 → 교체 대상은 공식 SO-101 URDF | 12.07의 "개인 제작 팔, URDF 없음"은 틀린 전달. URDF 직접 작성 불필요 |
 | 2026-12-08 | 장면 배치 정함 (`config/p2.yaml`): 테이블 윗면 z=0, Franka 받침 = 월드 원점, 영역 A 중심 (0.50, 0) m, 트레이 안쪽 12×12 cm를 영역 A 중심에서 y −0.25 m, 탑뷰 카메라를 y −0.08 m로 옮김(영역 A·트레이가 한 화면), 수평 화각 60°(가정) | 1단계 장면 구성. 카메라를 영역 A 바로 위에 두면 화각 안에 트레이가 안 들어온다 |
+| 2026-12-23 | P2 종료. ①-b 비전 자세, ③ SmolVLA, ④ Closed-Loop는 하지 않음 | 메인 프로젝트 마무리 (사용자 결정) |
