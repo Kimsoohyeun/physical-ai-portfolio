@@ -6,7 +6,7 @@
 `--no-randomize`를 주면 URDF 기본 겉모습(노란 팔·밝은 배경)이 되어 실물과 크게 다르다 — 쓰지 않는다.
 
 실물 lerobot-rollout과 맞춘 것:
-- 시작 자세: 시연 첫 프레임 평균(`so101_preflight.DEMO_START_POSE`) — 실물 평가 실행기(LOG-031 수정)와 같다
+- 시작 자세: 시연 첫 프레임 평균(`so101_preflight.DEMO_START_POSE`) — LOG-031을 고친 실물 실행기와 같다 (실물에서는 B 기본 15회만 해당, 어려운 조건 30회는 고치기 전)
 - 목표 제한: 매 프레임 목표를 지금 자세에서 ±MAX_RELATIVE_TARGET 안으로 자른다 (`--robot.max_relative_target=10`)
 - 30 fps, 40 s(1200프레임) 제한. 성공이 보이면 일찍 끝낸다(실물에서 사람이 → 누른 것에 해당)
 - 손목 영상: 시뮬 시연 변환 때와 같은 흐림·잡음(`so101core.wrist_degrade`), 에피소드마다 σ 하나
