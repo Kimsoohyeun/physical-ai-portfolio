@@ -129,7 +129,7 @@ A = 실물 시연 29개로 학습한 ACT, B = 실물 29개(3배 복제, 학습 �
 
 ## 4. 엔지니어링 기록
 
-문제를 만나면 **증상 → 가설·검증 → 원인 → 조치 → 결과(숫자)** 순서로 [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)에 남긴다(LOG-001~032). 예:
+문제를 만나면 **증상 → 가설·검증 → 원인 → 조치 → 결과(숫자)** 순서로 [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)에 남긴다(LOG-001~033). 예:
 
 - Isaac URDF 변환기가 `collision_type`을 무시하고 볼록 껍질로 만들어 그리퍼 턱 사이가 막혀 있었다 → `collision_from_visuals=True`로 해결 (LOG-021)
 - 실물 팔로워는 리더보다 5~6°(p95) 늦게 따라간다 → 시연 재생은 팔로워 실측 궤적을 쓴다 (LOG-022)
