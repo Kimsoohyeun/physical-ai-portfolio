@@ -8,6 +8,7 @@
 ## [2026-12-23 17:40] GitHub 저장소 이름 변경 반영 (by Claude)
 - 상태: 완료
 - 한 일: 사용자가 저장소 이름을 `physical-ai-portfolio` → `so101-sim2real-act`로 바꿈. 노트북 `origin` 주소와 AGENTS·PROGRESS·절차서 2개의 이름을 고침(아래 옛 일지는 그대로 둠).
+- 저장소가 공개 상태임을 확인(사용자 의도). AGENTS·PROGRESS의 "비공개" 표기를 고침. 토큰·키·개인 이메일은 검색에서 나오지 않음.
 - 남은 이슈: 데스크톱 `~/Project`의 `origin`은 아직 옛 주소(GitHub가 넘겨줌). 켰을 때 `git remote set-url origin https://github.com/Kimsoohyeun/so101-sim2real-act.git`.
 
 ## [2026-12-23 17:30] 휴대폰 사진·영상 넣기 (by Claude)
